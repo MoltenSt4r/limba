@@ -879,6 +879,14 @@
         }
 
         #sleep-overlay { position: fixed; inset: 0; background-color: #050508; opacity: 0; pointer-events: none; z-index: 500; transition: opacity 1.4s ease-in-out; }
+        #online-sleep-bar {
+            position: fixed; bottom: calc(var(--ui-padding) + var(--slot-size) + 28px); left: 50%;
+            transform: translateX(-50%);
+            display: none; align-items: center; gap: 12px;
+            padding: 10px 14px 10px 18px; border-radius: 999px; z-index: 120;
+            pointer-events: auto;
+        }
+        #online-sleep-text { font-size: 13px; font-weight: 600; color: var(--md-on-surface); white-space: nowrap; }
     </style>
 </head>
 
@@ -1163,6 +1171,7 @@
     <div id="game-container">
         <canvas id="game-canvas"></canvas>
         <div id="sleep-overlay"></div>
+        <div id="online-sleep-bar" class="m3-surface-tonal m3-modal-anim"><span class="material-symbols-rounded icon-filled" style="color:var(--md-primary);font-size:20px;">bedtime</span><span id="online-sleep-text" class="tabular-nums">Спят: 1 / 1</span><button id="wake-up-button" type="button" class="m3-btn-spring m3-btn-tonal" style="height:36px;padding:0 16px;font-size:13px;">Встать</button></div>
         <div id="notification-container"></div>
         <div id="biome-banner" class="m3-surface-tonal"><div id="biome-banner-title">Равнины Лимбо</div><div id="biome-banner-sub">Спокойные земли</div></div>
 
@@ -1910,18 +1919,24 @@
             document.getElementById('switch-joystick').setAttribute('aria-checked', String(uiSettings.forceJoystick));
             updateJoystickVisibility();
         }
+        function isAnyModalOpen() {
+            return inventoryScreen.style.display === 'flex' ||
+                   chestScreen.style.display === 'flex' ||
+                   handbookScreen.style.display === 'flex' ||
+                   settingsScreen.style.display === 'flex';
+        }
         function openSettings() {
             SFX.uiOpen();
             stateBeforeSettings = gameState;
             const inGame = gameState === 'playing' || gameState === 'paused';
             document.getElementById('settings-ingame-actions').style.display = inGame ? 'block' : 'none';
-            if (gameState === 'playing') gameState = 'paused';
+            if (gameState === 'playing' && gameMode === 'solo') gameState = 'paused';
             settingsScreen.style.display = 'flex';
         }
         function closeSettings() {
             SFX.uiClose();
             settingsScreen.style.display = 'none';
-            if (stateBeforeSettings === 'playing') gameState = 'playing';
+            if (stateBeforeSettings === 'playing' && gameMode === 'solo') gameState = 'playing';
         }
 
         document.getElementById('menu-settings-btn').addEventListener('click', openSettings);
@@ -2275,8 +2290,15 @@
             let app = null, db = null, uid = null, connected = false, connecting = false;
             let myPlayerRef = null, lastSentAt = 0, lastSentSig = '';
             let subscribedChunks = new Map(); // "cx_cy" -> { ref, cb }
-            let playersRef = null, objectsRef = null, dropsRef = null, metaRef = null;
-            let serverEpochOffset = 0, metaSynced = false;
+            let playersRef = null, objectsRef = null, dropsRef = null, metaRef = null, mobsRef = null;
+            let metaSynced = false, lastMobsPushAt = 0, lastSleepCycle = 0, sleepTriggering = false;
+
+            function isWorldHost() {
+                if (!connected || !uid) return true;
+                let minUid = uid;
+                remotePlayers.forEach((_, rUid) => { if (rUid < minUid) minUid = rUid; });
+                return minUid === uid;
+            }
 
             function getNickname() {
                 let n = (safeGetItem('limbo_nickname') || '').trim();
@@ -2336,12 +2358,12 @@
                 myPlayerRef = db.ref('players/' + uid);
                 try { myPlayerRef.onDisconnect().remove(); } catch (e) {}
 
-                // Shared world time & weather clock
+                // Shared world time, weather & synchronized all-player morning skip
                 metaRef = db.ref('meta/world');
                 metaRef.on('value', (snap) => {
                     const v = snap.val();
                     if (!v || !v.startedAt) {
-                        metaRef.set({ startedAt: Date.now() - Math.floor(gameTime * 1000), weather: weather.type }).catch(() => {});
+                        metaRef.set({ startedAt: Date.now() - Math.floor(gameTime * 1000), weather: weather.type, sleepCycle: 0 }).catch(() => {});
                     } else {
                         metaSynced = true;
                         const syncedTime = Math.max(0, (Date.now() - v.startedAt) / 1000);
@@ -2350,7 +2372,39 @@
                             lastDay = Math.floor(gameTime / DAY_DURATION_SECONDS);
                         }
                         if (v.weather && v.weather !== weather.type) weather.type = v.weather;
+                        if (v.sleepCycle && v.sleepCycle !== lastSleepCycle) {
+                            const wasFirst = lastSleepCycle === 0;
+                            lastSleepCycle = v.sleepCycle;
+                            if (!wasFirst) onAllPlayersSleptMorning();
+                        }
                     }
+                });
+
+                // Shared Mobs & Bosses (Host writes, non-hosts smoothly interpolate!)
+                mobsRef = db.ref('meta/mobs');
+                mobsRef.on('value', (snap) => {
+                    if (isWorldHost()) return;
+                    const val = snap.val();
+                    if (!val) { entities = []; return; }
+                    const seen = new Set();
+                    for (const mid in val) {
+                        const m = val[mid];
+                        if (!m || !m.type) continue;
+                        seen.add(mid);
+                        let ex = entities.find(e => e && e.netId === mid);
+                        if (ex) {
+                            ex.tx = m.x; ex.ty = m.y; ex.health = m.h; ex.maxHealth = m.mh;
+                            ex.aggressive = !!m.ag; ex.phase = m.ph || 1; ex.slowTimer = m.sl || 0;
+                        } else {
+                            spawnEntity(m.type, m.x, m.y, {
+                                x: m.x, y: m.y, health: m.h, maxHealth: m.mh,
+                                isBoss: !!m.b, aggressive: !!m.ag, phase: m.ph || 1, netId: mid
+                            });
+                            const created = entities[entities.length - 1];
+                            if (created) { created.netId = mid; created.tx = m.x; created.ty = m.y; }
+                        }
+                    }
+                    entities = entities.filter(e => e && seen.has(e.netId));
                 });
 
                 // Live players
@@ -2374,16 +2428,35 @@
                         });
                     }
                     updateBadge();
+                    checkOnlineSleepConsensus();
                 };
                 playersRef.on('child_added', upsertPlayer);
                 playersRef.on('child_changed', upsertPlayer);
-                playersRef.on('child_removed', (snap) => { remotePlayers.delete(snap.key); updateBadge(); });
+                playersRef.on('child_removed', (snap) => { remotePlayers.delete(snap.key); updateBadge(); checkOnlineSleepConsensus(); });
 
                 // Shared placed objects (campfires, doors, chests, beds)
                 objectsRef = db.ref('objects');
                 const upsertObj = (snap) => {
                     const id = snap.key, v = snap.val();
                     if (!id || !v) return;
+                    if (v.type === 'MOB_HIT') {
+                        if (isWorldHost()) {
+                            db.ref('objects/' + id).remove().catch(() => {});
+                            const mob = entities.find(e => e && e.netId === v.mobId);
+                            if (mob && mob.health > 0) {
+                                mob.health -= (v.dmg || 1);
+                                mob.lastDamageSource = 'player';
+                                mob.hitTimer = 0.22;
+                                mob._lootMult = Math.max(mob._lootMult || 1, v.lm || 1);
+                                mob.knockback.x = v.kbx || 0; mob.knockback.y = v.kby || 0;
+                                if (v.slow) mob.slowTimer = 3.5;
+                                if (mob.type === ENTITY_TYPES.HUMAN && !mob.isBoss) { mob.aggressive = true; mob.speed = 74; mob.aggressionTimer = 28; }
+                            }
+                        } else if (Date.now() - (v.ts || 0) > 10000) {
+                            db.ref('objects/' + id).remove().catch(() => {});
+                        }
+                        return;
+                    }
                     if (v.type === 'PVP_HIT') {
                         if (v.targetUid === uid) {
                             db.ref('objects/' + id).remove().catch(() => {});
@@ -2445,6 +2518,8 @@
                 if (objectsRef) { objectsRef.off(); objectsRef = null; }
                 if (dropsRef) { dropsRef.off(); dropsRef = null; }
                 if (metaRef) { metaRef.off(); metaRef = null; }
+                if (mobsRef) { mobsRef.off(); mobsRef = null; }
+                lastSleepCycle = 0; sleepTriggering = false;
                 subscribedChunks.forEach(({ ref, cb }) => ref.off('value', cb));
                 subscribedChunks.clear();
                 remotePlayers.clear();
@@ -2525,15 +2600,73 @@
             }
 
             function pushDrop(dropObj) {
-                if (gameMode !== 'online' || !connected || !db || !dropObj || !droppedItems.includes(dropObj)) return;
+                if (gameMode !== 'online' || !connected || !db || !dropObj || dropObj.netId) return;
                 const ref = db.ref('drops').push();
                 dropObj.netId = ref.key;
                 ref.set({ x: Math.round(dropObj.x), y: Math.round(dropObj.y), item: serializeItem(dropObj.item), ts: Date.now() }).catch(() => {});
             }
 
+            function updateDropPos(dropObj) {
+                if (gameMode !== 'online' || !connected || !db || !dropObj || !dropObj.netId) return;
+                db.ref('drops/' + dropObj.netId).update({ x: Math.round(dropObj.x), y: Math.round(dropObj.y) }).catch(() => {});
+            }
+
+            function claimDrop(netId, onClaimed) {
+                if (gameMode !== 'online' || !connected || !db || !netId) { onClaimed(); return; }
+                let won = false;
+                db.ref('drops/' + netId).transaction((cur) => {
+                    if (!cur) return; // already claimed by someone else
+                    won = true;
+                    return null;
+                }, (err, committed) => {
+                    if (!err && committed && won) onClaimed();
+                });
+            }
+
             function removeDrop(netId) {
                 if (!connected || !db || !netId) return;
                 db.ref('drops/' + netId).remove().catch(() => {});
+            }
+
+            function pushMobsSnapshot() {
+                if (gameMode !== 'online' || !connected || !db || !mobsRef || !isWorldHost()) return;
+                const now = performance.now();
+                if (now - lastMobsPushAt < 220) return;
+                lastMobsPushAt = now;
+                const snap = {};
+                let count = 0;
+                for (let i = 0; i < entities.length && count < 36; i++) {
+                    const e = entities[i];
+                    if (!e) continue;
+                    if (!e.netId) e.netId = `m_${Date.now()}_${i}_${Math.floor(Math.random() * 999)}`;
+                    snap[e.netId] = {
+                        type: e.type, x: Math.round(e.x), y: Math.round(e.y),
+                        h: Math.ceil(e.health), mh: Math.ceil(e.maxHealth),
+                        b: e.isBoss ? 1 : 0, ag: e.aggressive ? 1 : 0,
+                        ph: e.phase || 1, sl: e.slowTimer > 0 ? Number(e.slowTimer.toFixed(1)) : 0
+                    };
+                    count++;
+                }
+                mobsRef.set(count > 0 ? snap : null).catch(() => {});
+            }
+
+            function sendMobHit(mobId, dmg, kbx, kby, slow = false, lm = 1) {
+                if (gameMode !== 'online' || !connected || !db || !mobId) return;
+                const hitId = `mobhit_${Date.now()}_${Math.floor(Math.random() * 9999)}`;
+                db.ref('objects/' + hitId).set({
+                    type: 'MOB_HIT', mobId, dmg: Math.round(dmg),
+                    kbx: Math.round(kbx), kby: Math.round(kby),
+                    slow: !!slow, lm, ts: Date.now()
+                }).catch(() => {});
+            }
+
+            function triggerMorningSkip() {
+                if (gameMode !== 'online' || !connected || !db || !metaRef || !isWorldHost() || sleepTriggering) return;
+                sleepTriggering = true;
+                const nextMorningGameTime = (Math.floor(gameTime / DAY_DURATION_SECONDS) + 1) * DAY_DURATION_SECONDS + DAY_DURATION_SECONDS * (6.5 / 24);
+                const newStartedAt = Date.now() - Math.floor(nextMorningGameTime * 1000);
+                metaRef.update({ startedAt: newStartedAt, sleepCycle: Date.now() }).catch(() => {});
+                setTimeout(() => { sleepTriggering = false; }, 4000);
             }
 
             function syncWeather(wType) {
@@ -2558,7 +2691,7 @@
 
             return {
                 connect, disconnect, updateChunkSubscriptions, pushMyState,
-                syncTile, syncObject, removeObject, pushDrop, removeDrop, syncWeather, sendPvpHit, leaveWorld, getNickname,
+                syncTile, syncObject, removeObject, pushDrop, updateDropPos, claimDrop, removeDrop, syncWeather, sendPvpHit, pushMobsSnapshot, sendMobHit, triggerMorningSkip, isWorldHost, leaveWorld, getNickname,
                 isConnected: () => connected
             };
         })();
@@ -3132,6 +3265,7 @@
             }
             if (selectedCharacterId === 'halfbreed' && sourceType === 'SHADOW') return;
             if (isDirectHit) {
+                if (gameMode === 'online' && player.isSleeping) wakeUpFromOnlineSleep();
                 player.invulnTimer = 0.65;
                 cameraShake = Math.max(cameraShake, 7);
                 damageFlash = 0.45;
@@ -3156,7 +3290,7 @@
             if (cameraShake > 0) cameraShake = Math.max(0, cameraShake - dt * 28);
 
             // Continuous LMB (mine / attack / break) and RMB (fast build) hold
-            if (gameState === 'playing' && !joystick.active) {
+            if (gameState === 'playing' && !joystick.active && !isAnyModalOpen() && !player.isSleeping) {
                 if (isMouseDown && player.attackCooldown <= 0) handleInteraction(mousePos.x, mousePos.y, true, false);
                 if (isRightMouseDown && actionTimer <= 0) { handleInteraction(mousePos.x, mousePos.y, true, true); actionTimer = 0.14; }
             }
@@ -3242,6 +3376,8 @@
                 if (keys['KeyA'] || keys['ArrowLeft']) dx -= 1;
                 if (keys['KeyD'] || keys['ArrowRight']) dx += 1;
                 if (joystick.active) { dx += joystick.dx; dy += joystick.dy; }
+                if (isAnyModalOpen()) { dx = 0; dy = 0; }
+                if (player.isSleeping && (dx !== 0 || dy !== 0)) { wakeUpFromOnlineSleep(); }
                 if (dx !== 0 || dy !== 0) {
                     const mag = Math.sqrt(dx * dx + dy * dy), mm = Math.min(mag, 1.0);
                     player.facingAngle = Math.atan2(dy, dx);
@@ -3305,6 +3441,7 @@
 
             updateWeather(dt, activeBiome);
             Online.pushMyState(false);
+            Online.pushMobsSnapshot();
             Online.updateChunkSubscriptions(player.x, player.y);
             updatePlacedObjects(dt); updateGrowables(dt); updateDroppedItems(dt); updateProjectiles(dt);
             handleFlashlight(dt); updateEntities(dt); spawnEntities(); despawnEntities(); spawnTraps();
@@ -3349,7 +3486,7 @@
                     const lootSlots = player.inventory.filter(Boolean);
                     for (let k = 0; k < Math.min(2, lootSlots.length); k++) {
                         const pick = lootSlots.splice(Math.floor(Math.random() * lootSlots.length), 1)[0];
-                        if (pick) { const d = { x: player.x + (Math.random() - 0.5) * 40, y: player.y + (Math.random() - 0.5) * 40, item: pick }; Online.pushDrop(d); }
+                        if (pick) Online.pushDrop({ x: player.x + (Math.random() - 0.5) * 44, y: player.y + (Math.random() - 0.5) * 44, item: pick });
                     }
                 }
                 Online.disconnect();
@@ -3408,7 +3545,10 @@
                 item: { ...item }
             };
             droppedItems.push(dropObj);
-            if (tossFromPlayer) setTimeout(() => Online.pushDrop(dropObj), 450);
+            if (gameMode === 'online' && Online.isConnected()) {
+                Online.pushDrop(dropObj);
+                setTimeout(() => { if (droppedItems.includes(dropObj)) Online.updateDropPos(dropObj); }, 520);
+            }
             if (tossFromPlayer) { SFX.drop(); Haptics.trigger('medium'); }
         }
         function updateDroppedItems(dt) {
@@ -3434,11 +3574,22 @@
                     d.x += ((player.x - d.x) / dist) * pull;
                     d.y += ((player.y - d.y) / dist) * pull;
                 }
-                if (dist < TILE_SIZE * 0.72 && addItemToInventory(d.item.type, d.item.count, d.item.durability, d.item.maxDurability, false)) {
-                    SFX.pickup(); Haptics.trigger('light');
-                    spawnFloatingText(player.x, player.y - 18, `+${d.item.count} ${d.item.type.name}`, '#d8c2ff');
-                    if (d.netId) Online.removeDrop(d.netId);
-                    droppedItems.splice(i, 1);
+                if (dist < TILE_SIZE * 0.72 && !d._claiming) {
+                    if (gameMode === 'online' && d.netId && Online.isConnected()) {
+                        d._claiming = true;
+                        const claimedItem = d.item;
+                        const netId = d.netId;
+                        Online.claimDrop(netId, () => {
+                            if (addItemToInventory(claimedItem.type, claimedItem.count, claimedItem.durability, claimedItem.maxDurability, false)) {
+                                SFX.pickup(); Haptics.trigger('light');
+                                spawnFloatingText(player.x, player.y - 18, `+${claimedItem.count} ${claimedItem.type.name}`, '#d8c2ff');
+                            }
+                        });
+                    } else if (addItemToInventory(d.item.type, d.item.count, d.item.durability, d.item.maxDurability, false)) {
+                        SFX.pickup(); Haptics.trigger('light');
+                        spawnFloatingText(player.x, player.y - 18, `+${d.item.count} ${d.item.type.name}`, '#d8c2ff');
+                        droppedItems.splice(i, 1);
+                    }
                 }
             }
         }
@@ -3470,27 +3621,55 @@
             });
         }
 
+        function giveOrDropMobLoot(e, itemType, count = 1) {
+            if (gameMode === 'online' && Online.isConnected()) {
+                spawnDroppedItem({ type: itemType, count, durability: itemType.durability, maxDurability: itemType.durability }, false, e.x, e.y);
+            } else {
+                addItemToInventory(itemType, count);
+            }
+        }
+
         function updateEntities(dt) {
             const it = player.inventory[selectedHotbarSlot];
             const isInVoidMode = it && it.type === ITEM_TYPES.VOID_ARTIFACT;
+            const isHost = gameMode !== 'online' || Online.isWorldHost();
+            if (!isHost) {
+                // Non-host smoothly interpolates shared mobs from Host + handles local proximity aura/damage
+                const mobLerp = 1 - Math.exp(-10 * dt);
+                entities.forEach(e => {
+                    if (!e) return;
+                    if (e.tx !== undefined) { e.x += (e.tx - e.x) * mobLerp; e.y += (e.ty - e.y) * mobLerp; }
+                    if (e.hitTimer > 0) e.hitTimer -= dt;
+                    if (e.attackCooldown > 0) e.attackCooldown -= dt;
+                    const dist = Math.hypot(e.x - player.x, e.y - player.y);
+                    if (e.type === ENTITY_TYPES.ANGEL && dist < ANGEL_HEAL_RADIUS && selectedCharacterId !== 'killer' && selectedCharacterId !== 'halfbreed') {
+                        player.mentalHealth = Math.min(player.maxMentalHealth, player.mentalHealth + ANGEL_HEAL_RATE * dt);
+                    } else if (e.type === ENTITY_TYPES.HUMAN && !e.aggressive && dist < HUMAN_HEAL_RADIUS && selectedCharacterId !== 'killer') {
+                        player.mentalHealth = Math.min(player.maxMentalHealth, player.mentalHealth + HUMAN_HEAL_RATE * dt);
+                    } else if (!isInVoidMode && e.attackCooldown <= 0 && dist < TILE_SIZE * 1.4 && (e.isBoss || e.type === ENTITY_TYPES.SHADOW || e.aggressive)) {
+                        damagePlayer(e.damage || 6, e.type, true); e.attackCooldown = 1.4;
+                    }
+                });
+                return;
+            }
             for (let i = entities.length - 1; i >= 0; i--) {
                 const e = entities[i]; if (!e) continue;
                 if (e.health <= 0) {
                     const mult = e._lootMult || 1;
                     spawnParticles(e.x, e.y, e.isBoss ? '#f0f' : '#aaa', e.isBoss ? 18 : 8, 120); SFX.mobDeath(e.isBoss); if (e.isBoss) Haptics.trigger('success', true);
-                    if (e.type === ENTITY_TYPES.STATUE) { addItemToInventory(ITEM_TYPES.STONE, 5 * mult); if (Math.random() < 0.2) addItemToInventory(ITEM_TYPES.DARK_ORB, mult); }
-                    else if (e.type === ENTITY_TYPES.MIMIC) { addItemToInventory(ITEM_TYPES.WOOD, 3 * mult); if (Math.random() < 0.5) addItemToInventory(ITEM_TYPES.TECHNOLOGY_SHARD, mult); }
-                    else if (e.type === ENTITY_TYPES.SHADOW && e.lastDamageSource === 'player' && Math.random() < 1 / 3) { addItemToInventory(ITEM_TYPES.DARK_ORB, mult); showNotification(`+${mult} Шар Тьмы`, "dark_mode"); }
-                    else if (e.type === ENTITY_TYPES.ANGEL) { addItemToInventory(ITEM_TYPES.LIGHT_ORB, mult); showNotification(`+${mult} Орб Света`, "light_mode"); if (e.lastDamageSource === 'player') damagePlayer(25, 'ANGEL', true); }
+                    if (e.type === ENTITY_TYPES.STATUE) { giveOrDropMobLoot(e, ITEM_TYPES.STONE, 5 * mult); if (Math.random() < 0.2) giveOrDropMobLoot(e, ITEM_TYPES.DARK_ORB, mult); }
+                    else if (e.type === ENTITY_TYPES.MIMIC) { giveOrDropMobLoot(e, ITEM_TYPES.WOOD, 3 * mult); if (Math.random() < 0.5) giveOrDropMobLoot(e, ITEM_TYPES.TECHNOLOGY_SHARD, mult); }
+                    else if (e.type === ENTITY_TYPES.SHADOW && e.lastDamageSource === 'player' && Math.random() < 1 / 3) { giveOrDropMobLoot(e, ITEM_TYPES.DARK_ORB, mult); if (gameMode === 'solo') showNotification(`+${mult} Шар Тьмы`, "dark_mode"); }
+                    else if (e.type === ENTITY_TYPES.ANGEL) { giveOrDropMobLoot(e, ITEM_TYPES.LIGHT_ORB, mult); if (gameMode === 'solo') showNotification(`+${mult} Орб Света`, "light_mode"); if (e.lastDamageSource === 'player') damagePlayer(25, 'ANGEL', true); }
                     else if (e.type === ENTITY_TYPES.HUMAN && !e.isBoss) {
                         const tools = [ITEM_TYPES.STONE_AXE, ITEM_TYPES.STONE_PICKAXE, ITEM_TYPES.STONE_SWORD];
-                        addItemToInventory(tools[Math.floor(Math.random() * tools.length)]);
-                        addItemToInventory(Math.random() < 0.5 ? ITEM_TYPES.WOOD : ITEM_TYPES.STONE, 30 * mult);
+                        giveOrDropMobLoot(e, tools[Math.floor(Math.random() * tools.length)], 1);
+                        giveOrDropMobLoot(e, Math.random() < 0.5 ? ITEM_TYPES.WOOD : ITEM_TYPES.STONE, 20 * mult);
                     }
                     if (e.isBoss) {
-                        if (e.type === ENTITY_TYPES.VOID) { addItemToInventory(ITEM_TYPES.ASTRAL_ARTIFACT, 1); showNotification("+1 Астральный артефакт", "auto_awesome"); }
+                        if (e.type === ENTITY_TYPES.VOID) { giveOrDropMobLoot(e, ITEM_TYPES.ASTRAL_ARTIFACT, 1); showNotification("+1 Астральный артефакт", "auto_awesome"); }
                         const drops = [ITEM_TYPES.FIRE_AXE, ITEM_TYPES.FIRE_PICKAXE, ITEM_TYPES.FIRE_SWORD, ITEM_TYPES.FIRE_SICKLE];
-                        addItemToInventory(drops[Math.floor(Math.random() * drops.length)]);
+                        giveOrDropMobLoot(e, drops[Math.floor(Math.random() * drops.length)], 1);
                         showNotification(`Босс повержен!`, "emoji_events");
                     }
                     entities.splice(i, 1); continue;
@@ -3609,6 +3788,7 @@
             }
         }
         function spawnEntities() {
+            if (gameMode === 'online' && !Online.isWorldHost()) return;
             const day = Math.floor(gameTime / DAY_DURATION_SECONDS) + 1;
             const hour = Math.floor((gameTime % DAY_DURATION_SECONDS) / (DAY_DURATION_SECONDS / 24));
             const isNight = hour >= 20 || hour < 5;
@@ -3642,7 +3822,7 @@
             // Synced with Handbook!
             const hpMap = { SHADOW: 20, ANGEL: 20, FALSE_ANGEL: 50, HUMAN: 100, MUTANT_HUMAN: 900, ARCHANGEL: 800, DEMON: 700, VOID: 1500, STATUE: 1500, MIMIC: 300 };
             const maxH = save?.maxHealth || hpMap[type] || 100;
-            const base = { x, y, health: save ? save.health : maxH, maxHealth: maxH, hitTimer: 0, knockback: { x: 0, y: 0 }, isBoss: Boolean(save && save.isBoss), path: null, pathUpdateTimer: 0, moveTimer: 0, angle: 0, attackCooldown: 0, lastDamageSource: null, phase: save?.phase || 1 };
+            const base = { netId: save?.netId || `m_${Date.now()}_${Math.floor(Math.random() * 99999)}`, x, y, health: save ? save.health : maxH, maxHealth: maxH, hitTimer: 0, knockback: { x: 0, y: 0 }, isBoss: Boolean(save && save.isBoss), path: null, pathUpdateTimer: 0, moveTimer: 0, angle: 0, attackCooldown: 0, lastDamageSource: null, phase: save?.phase || 1 };
             if (type === ENTITY_TYPES.SHADOW) entities.push({ ...base, type, speed: 118, damage: 6 });
             else if (type === ENTITY_TYPES.ANGEL) entities.push({ ...base, type, speed: 30 });
             else if (type === ENTITY_TYPES.FALSE_ANGEL) entities.push({ ...base, type, speed: 40 });
@@ -4499,8 +4679,8 @@
 
         function toggleInventory() {
             if (gameState === 'start' || gameState === 'game_over' || handbookScreen.style.display === 'flex' || chestScreen.style.display === 'flex' || settingsScreen.style.display === 'flex' || gameState === 'sleeping') return;
-            const isOpening = gameState !== 'paused';
-            gameState = isOpening ? 'paused' : 'playing';
+            const isOpening = inventoryScreen.style.display !== 'flex';
+            if (gameMode === 'solo') gameState = isOpening ? 'paused' : 'playing';
             inventoryScreen.style.display = isOpening ? 'flex' : 'none';
             isOpening ? SFX.uiOpen() : SFX.uiClose();
             if (isOpening) { selectedRecipe = null; selectedInvSlot = -1; updateInventoryScreen(); }
@@ -4508,8 +4688,8 @@
         function toggleChestScreen(chest = null) {
             if (gameState === 'start' || gameState === 'game_over' || handbookScreen.style.display === 'flex' || inventoryScreen.style.display === 'flex' || gameState === 'sleeping') return;
             const isOpening = chestScreen.style.display === 'none';
-            if (isOpening && chest) { activeChest = chest; gameState = 'paused'; chestScreen.style.display = 'flex'; updateChestScreen(); }
-            else { activeChest = null; gameState = 'playing'; chestScreen.style.display = 'none'; }
+            if (isOpening && chest) { activeChest = chest; if (gameMode === 'solo') gameState = 'paused'; chestScreen.style.display = 'flex'; updateChestScreen(); }
+            else { activeChest = null; if (gameMode === 'solo') gameState = 'playing'; chestScreen.style.display = 'none'; }
         }
         function updateInventoryScreen() {
             const g = document.getElementById('inventory-grid'); g.innerHTML = '';
@@ -4627,8 +4807,82 @@
             }
         }
 
+        let onlineSleepContext = null; // { type: 'bag' | 'bed', bed: null }
+
+        function wakeUpFromOnlineSleep() {
+            if (!player || !player.isSleeping) return;
+            player.isSleeping = false;
+            onlineSleepContext = null;
+            const bar = document.getElementById('online-sleep-bar');
+            if (bar) bar.style.display = 'none';
+            Online.pushMyState(true);
+            SFX.uiClose();
+        }
+
+        function checkOnlineSleepConsensus() {
+            if (gameMode !== 'online' || !Online.isConnected() || !player) return;
+            const total = remotePlayers.size + 1;
+            let sleeping = player.isSleeping ? 1 : 0;
+            remotePlayers.forEach(rp => { if (rp && rp.sleeping) sleeping++; });
+            const bar = document.getElementById('online-sleep-bar');
+            const txt = document.getElementById('online-sleep-text');
+            if (player.isSleeping && bar && txt) {
+                bar.style.display = 'flex';
+                txt.textContent = sleeping >= total
+                    ? `Все спят (${sleeping}/${total}) • Наступает утро...`
+                    : `Спят: ${sleeping} / ${total} • Ждём остальных`;
+            } else if (bar) {
+                bar.style.display = 'none';
+            }
+            if (sleeping >= total && total >= 1 && player.isSleeping) {
+                Online.triggerMorningSkip();
+            }
+        }
+
+        function onAllPlayersSleptMorning() {
+            sleepOverlay.style.opacity = '1';
+            const bar = document.getElementById('online-sleep-bar');
+            if (bar) bar.style.display = 'none';
+            setTimeout(() => {
+                if (player && player.isSleeping) {
+                    player.mentalHealth = player.maxMentalHealth;
+                    if (onlineSleepContext?.type === 'bag') {
+                        removeItemFromInventory(player.inventory, ITEM_TYPES.SLEEPING_BAG, 1);
+                    } else if (onlineSleepContext?.type === 'bed' && onlineSleepContext.bed) {
+                        const bed = onlineSleepContext.bed;
+                        bed.uses--;
+                        if (bed.uses <= 0) { Online.removeObject(bed); const idx = placedObjects.indexOf(bed); if (idx > -1) placedObjects.splice(idx, 1); showNotification("Кровать сломалась.", "bed"); }
+                        else Online.syncObject(bed);
+                    }
+                    player.isSleeping = false;
+                    onlineSleepContext = null;
+                    Online.pushMyState(true);
+                    lastHotbarSig = ''; updateUI();
+                }
+                SFX.daybreak();
+                showNotification("Все выспались — наступило утро!", "wb_sunny");
+                sleepOverlay.style.opacity = '0';
+            }, 900);
+        }
+
+        function startOnlineSleep(type, bed = null) {
+            const hour = Math.floor((gameTime % DAY_DURATION_SECONDS) / (DAY_DURATION_SECONDS / 24));
+            if (hour >= 5 && hour < 19) {
+                showNotification("В онлайне спать можно только ночью (с 19:00).", "dark_mode");
+                return;
+            }
+            player.isSleeping = true;
+            onlineSleepContext = { type, bed };
+            Online.pushMyState(true);
+            SFX.uiOpen();
+            checkOnlineSleepConsensus();
+        }
+
+        document.getElementById('wake-up-button').addEventListener('click', wakeUpFromOnlineSleep);
+
         function startSleepAnimation() {
             if (gameState !== 'playing') return;
+            if (gameMode === 'online' && Online.isConnected()) { startOnlineSleep('bag'); return; }
             gameState = 'sleeping'; player.isSleeping = true;
             setTimeout(() => {
                 sleepOverlay.style.opacity = '1';
@@ -4653,13 +4907,14 @@
         }
         function useBed(bed) {
             if (gameState !== 'playing' || !bed || bed.uses <= 0) return;
+            if (gameMode === 'online' && Online.isConnected()) { startOnlineSleep('bed', bed); return; }
             gameState = 'sleeping'; player.isSleeping = true;
             setTimeout(() => {
                 sleepOverlay.style.opacity = '1';
                 setTimeout(() => {
                     gameTime += (DAY_DURATION_SECONDS / 24) * 8; bed.uses--;
-                    if (bed.uses <= 0) { Online.removeObject(bed); const idx = placedObjects.indexOf(bed); if (idx > -1) placedObjects.splice(idx, 1); showNotification("Кровать сломалась.", "bed"); }
-                    else { Online.syncObject(bed); showNotification("Вы отдохнули.", "bed"); }
+                    if (bed.uses <= 0) { const idx = placedObjects.indexOf(bed); if (idx > -1) placedObjects.splice(idx, 1); showNotification("Кровать сломалась.", "bed"); }
+                    else showNotification("Вы отдохнули.", "bed");
                     sleepOverlay.style.opacity = '0';
                     setTimeout(() => { player.isSleeping = false; gameState = 'playing'; }, 1500);
                 }, 1500);
@@ -4694,7 +4949,7 @@
         }
 
         function handleInteraction(clientX, clientY, isContinuous = false, isRightClick = false) {
-            if (gameState !== 'playing' || player.attackCooldown > 0 || player.stunTimer > 0) return;
+            if (gameState !== 'playing' || isAnyModalOpen() || player.isSleeping || player.attackCooldown > 0 || player.stunTimer > 0) return;
             if (joystickContainer.style.display === 'flex') {
                 const jr = joystickContainer.getBoundingClientRect();
                 if (clientX >= jr.left && clientX <= jr.right && clientY >= jr.top && clientY <= jr.bottom) return;
@@ -4801,9 +5056,15 @@
                     let dmg = dmgB, isCrit = false;
                     if (cc > 0 && Math.random() < cc) { dmg *= cm; isCrit = true; anyCrit = true; cameraShake = Math.max(cameraShake, 4.5); }
                     if (tid.startsWith('SILVER_') && isUnholy(e.type)) dmg *= 2;
-                    e.health -= dmg; e.lastDamageSource = 'player'; e.hitTimer = 0.2; e._lootMult = lm;
-                    if (tid === 'ICE_SWORD') { e.slowTimer = 3.5; spawnParticles(e.x, e.y, '#7dd3fc', 7, 80); }
-                    const a = Math.atan2(e.y - player.y, e.x - player.x); e.knockback.x = Math.cos(a) * kb; e.knockback.y = Math.sin(a) * kb;
+                    const a = Math.atan2(e.y - player.y, e.x - player.x);
+                    if (gameMode === 'online' && !Online.isWorldHost() && e.netId) {
+                        Online.sendMobHit(e.netId, dmg, Math.cos(a) * kb, Math.sin(a) * kb, tid === 'ICE_SWORD', lm);
+                        e.hitTimer = 0.2;
+                    } else {
+                        e.health -= dmg; e.lastDamageSource = 'player'; e.hitTimer = 0.2; e._lootMult = lm;
+                        if (tid === 'ICE_SWORD') { e.slowTimer = 3.5; spawnParticles(e.x, e.y, '#7dd3fc', 7, 80); }
+                        e.knockback.x = Math.cos(a) * kb; e.knockback.y = Math.sin(a) * kb;
+                    }
                     spawnFloatingText(e.x, e.y - 18, isCrit ? `КРИТ -${dmg}!` : `-${dmg}`, isCrit ? '#fde047' : '#ffffff');
                     spawnParticles(e.x, e.y, isCrit ? '#fde047' : '#f87171', isCrit ? 10 : 5, 98);
                     didAttack = true;
@@ -4954,8 +5215,8 @@
             if (gameState === 'start' || gameState === 'game_over' || inventoryScreen.style.display === 'flex' || chestScreen.style.display === 'flex' || settingsScreen.style.display === 'flex' || gameState === 'sleeping') return;
             const isOpening = handbookScreen.style.display === 'none';
             isOpening ? SFX.uiOpen() : SFX.uiClose();
-            if (isOpening) { gameState = 'paused'; handbookScreen.style.display = 'flex'; populateHandbook(Object.keys(HANDBOOK_DATA)[0]); }
-            else { gameState = 'playing'; handbookScreen.style.display = 'none'; }
+            if (isOpening) { if (gameMode === 'solo') gameState = 'paused'; handbookScreen.style.display = 'flex'; populateHandbook(Object.keys(HANDBOOK_DATA)[0]); }
+            else { if (gameMode === 'solo') gameState = 'playing'; handbookScreen.style.display = 'none'; }
         }
         function populateHandbook(activeCat) {
             const tabs = document.getElementById('handbook-tabs'), content = document.getElementById('handbook-content');
@@ -5149,6 +5410,7 @@
                 if (inventoryScreen.style.display === 'flex') { toggleInventory(); return; }
                 if (handbookScreen.style.display === 'flex') { toggleHandbook(); return; }
                 if (chestScreen.style.display === 'flex') { toggleChestScreen(); return; }
+                if (gameMode === 'online' && player && player.isSleeping) { wakeUpFromOnlineSleep(); return; }
             }
             if (gameState !== 'playing') return;
             keys[e.code] = true;
