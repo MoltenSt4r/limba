@@ -806,17 +806,21 @@
         }
 
         @media (max-width: 680px) {
-            #top-bar { gap: 6px; align-items: center; }
-            #health-bars-container { width: auto; padding: 5px 8px; border-radius: 999px; gap: 0; }
+            #top-bar { gap: 4px; align-items: center; max-width: 100%; }
+            #health-bars-container { width: auto; padding: 4px 6px; border-radius: 999px; gap: 0; flex-shrink: 0; }
             #health-bars-container .stat-bar-row, #frost-badge { display: none !important; }
-            #mobile-wavy-stats { display: flex; }
-            #clock-container { padding: 6px 10px; gap: 6px; }
-            #day-counter { font-size: 10px; }
-            #time-display { font-size: 12.5px; }
-            #hud-online-chip { padding-left: 6px; font-size: 11px; }
+            #mobile-wavy-stats { display: flex; gap: 4px; }
+            .wavy-ring-wrap { width: 38px; height: 38px; }
+            .wavy-ring-icon { font-size: 17px !important; }
+            #clock-container { padding: 5px 8px; gap: 5px; min-width: 0; flex-shrink: 1; }
+            #day-counter { font-size: 9.5px; }
+            #time-display { font-size: 12px; }
+            #hud-online-chip { padding-left: 5px; font-size: 10.5px; gap: 3px; }
+            #hud-online-chip .material-symbols-rounded { font-size: 14px !important; }
             #inventory-button-hud { display: none !important; }
-            .hud-action-pill { padding: 3px; gap: 1px; }
-            .hud-action-btn { width: 34px; height: 34px; }
+            .hud-action-pill { padding: 3px; gap: 1px; flex-shrink: 0; }
+            .hud-action-btn { width: 31px; height: 31px; }
+            .hud-action-btn .material-symbols-rounded { font-size: 18px !important; }
         }
 
         #boss-bar-container {
@@ -1265,6 +1269,179 @@
             pointer-events: auto;
         }
         #online-sleep-text { font-size: 13px; font-weight: 600; color: var(--md-on-surface); white-space: nowrap; }
+
+        /* === ADMIN-ONLY DRAGGABLE DEV FAB & MD3 EXPRESSIVE DEV CONSOLE === */
+        #dev-fab {
+            position: fixed;
+            top: 42%;
+            right: 12px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 160;
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            color: var(--md-primary);
+            transition: left 0.34s var(--md-spring-smooth), top 0.34s var(--md-spring-smooth), transform 0.28s var(--md-spring), border-radius 0.24s ease;
+        }
+        #dev-fab.is-dragging {
+            cursor: grabbing;
+            transition: transform 0.16s ease, border-radius 0.16s ease;
+            transform: scale(1.1);
+            border-radius: 18px;
+        }
+        #dev-fab .material-symbols-rounded { font-size: 22px; pointer-events: none; }
+
+        #dev-console-screen { z-index: 420; }
+        #dev-console-panel {
+            border-radius: 32px;
+            width: min(470px, 94vw);
+            max-height: 84dvh;
+            padding: 18px 20px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            text-align: left;
+            overflow-y: auto;
+        }
+        .dev-slider-row {
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .dev-slider-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--md-on-surface);
+        }
+        .dev-speed-pill {
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background: var(--md-primary-container);
+            color: var(--md-on-primary-container);
+        }
+        .dev-range {
+            width: 100%;
+            accent-color: var(--md-primary);
+            height: 6px;
+            cursor: pointer;
+        }
+        .dev-quick-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+        .dev-quick-btn {
+            height: 40px;
+            padding: 0 12px;
+            border-radius: 16px;
+            font-size: 12.5px;
+            font-weight: 600;
+            background: var(--md-surface-container-high);
+            color: var(--md-on-surface);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .dev-quick-btn .material-symbols-rounded { font-size: 18px; color: var(--md-primary); }
+        .dev-player-row {
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .dev-player-meta { min-width: 0; flex: 1; }
+        .dev-player-name { font-size: 13.5px; font-weight: 700; color: var(--md-on-surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .dev-player-coords { font-size: 11px; color: var(--md-on-surface-variant); }
+        .dev-player-actions { display: flex; gap: 6px; flex-shrink: 0; }
+        .dev-tp-btn {
+            height: 32px;
+            padding: 0 10px;
+            border-radius: 12px;
+            font-size: 11.5px;
+            font-weight: 700;
+            background: var(--md-secondary-container);
+            color: var(--md-on-secondary-container);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .dev-tp-btn.primary {
+            background: var(--md-primary-container);
+            color: var(--md-on-primary-container);
+        }
+        .dev-form-row { display: flex; gap: 8px; align-items: center; }
+        .dev-select {
+            flex: 1;
+            min-width: 0;
+            height: 42px;
+            padding: 0 12px;
+            border-radius: 16px;
+            background: var(--md-surface-container);
+            color: var(--md-on-surface);
+            font-size: 13px;
+            font-weight: 600;
+            outline: none;
+            border: none;
+        }
+        .dev-num-input {
+            width: 72px;
+            height: 42px;
+            padding: 0 10px;
+            border-radius: 16px;
+            background: var(--md-surface-container);
+            color: var(--md-on-surface);
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            border: none;
+        }
+        .dev-qty-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+        .dev-qty-chip {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11.5px;
+            font-weight: 700;
+            background: var(--md-surface-container);
+            color: var(--md-on-surface-variant);
+            cursor: pointer;
+        }
+        .dev-qty-chip:hover { background: var(--md-surface-container-high); color: var(--md-on-surface); }
+        #settings-uid-bar {
+            margin-top: 6px;
+            padding: 8px 12px;
+            border-radius: 14px;
+            background: var(--md-surface-container);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--md-on-surface-variant);
+            cursor: pointer;
+        }
+        #settings-uid-value {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 11px;
+            color: var(--md-on-surface);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
     </style>
 </head>
 
@@ -1437,6 +1614,22 @@
                     </div>
                     <button id="switch-joystick" type="button" role="switch" aria-checked="false" class="m3-switch"><span class="m3-switch-thumb"></span></button>
                 </div>
+                <div id="settings-dev-row" class="m3-group-item settings-row" style="display: none;">
+                    <div class="settings-row-left">
+                        <div class="settings-row-icon"><span class="material-symbols-rounded">terminal</span></div>
+                        <div>
+                            <div class="settings-row-title">Консоль разработчика</div>
+                            <div class="settings-row-sub">Плавающая кнопка инструментов</div>
+                        </div>
+                    </div>
+                    <button id="switch-dev-fab" type="button" role="switch" aria-checked="true" class="m3-switch"><span class="m3-switch-thumb"></span></button>
+                </div>
+            </div>
+
+            <div id="settings-uid-bar" title="Нажмите, чтобы скопировать ID">
+                <span>Ваш ID:</span>
+                <span id="settings-uid-value">подключение...</span>
+                <span class="material-symbols-rounded" style="font-size: 15px;">content_copy</span>
             </div>
 
             <div id="settings-ingame-actions" style="display: none; margin-top: 4px;">
@@ -1445,6 +1638,100 @@
                     <span>Сохранить и выйти в меню</span>
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- ADMIN-ONLY DRAGGABLE DEV FAB -->
+    <button id="dev-fab" type="button" class="m3-surface-tonal m3-btn-spring" title="Консоль разработчика">
+        <span class="material-symbols-rounded">terminal</span>
+    </button>
+
+    <!-- ADMIN-ONLY MD3 EXPRESSIVE DEV CONSOLE -->
+    <div id="dev-console-screen" class="screen-overlay modal-scrim" style="display: none;">
+        <div id="dev-console-panel" class="m3-surface-tonal m3-modal-anim m3-scroll">
+            <div class="panel-header">
+                <div class="panel-title-group">
+                    <div class="panel-icon-box"><span class="material-symbols-rounded icon-filled">terminal</span></div>
+                    <h2>Dev Console</h2>
+                </div>
+                <button id="dev-close-button" type="button" class="m3-btn-spring m3-icon-btn" title="Закрыть">
+                    <span class="material-symbols-rounded">close</span>
+                </button>
+            </div>
+
+            <div class="settings-section-label" style="margin-top: 0;">Физика и состояние</div>
+            <div class="m3-group">
+                <div class="m3-group-item settings-row">
+                    <div class="settings-row-left">
+                        <div class="settings-row-icon"><span class="material-symbols-rounded">blur_on</span></div>
+                        <div>
+                            <div class="settings-row-title">Ноуклип (Noclip)</div>
+                            <div class="settings-row-sub">Прохождение сквозь стены и объекты</div>
+                        </div>
+                    </div>
+                    <button id="switch-dev-noclip" type="button" role="switch" aria-checked="false" class="m3-switch"><span class="m3-switch-thumb"></span></button>
+                </div>
+                <div class="m3-group-item settings-row">
+                    <div class="settings-row-left">
+                        <div class="settings-row-icon"><span class="material-symbols-rounded">shield</span></div>
+                        <div>
+                            <div class="settings-row-title">Бессмертие (God Mode)</div>
+                            <div class="settings-row-sub">Иммунитет к урону, холоду и тьме</div>
+                        </div>
+                    </div>
+                    <button id="switch-dev-god" type="button" role="switch" aria-checked="false" class="m3-switch"><span class="m3-switch-thumb"></span></button>
+                </div>
+                <div class="m3-group-item dev-slider-row">
+                    <div class="dev-slider-head">
+                        <span>Скорость передвижения</span>
+                        <span id="dev-speed-val" class="dev-speed-pill">1.0×</span>
+                    </div>
+                    <input id="dev-speed-slider" class="dev-range" type="range" min="1" max="5" step="0.25" value="1">
+                </div>
+            </div>
+
+            <div class="dev-quick-grid">
+                <button id="dev-btn-fullhp" type="button" class="m3-btn-spring dev-quick-btn">
+                    <span class="material-symbols-rounded">favorite</span><span>Полное HP</span>
+                </button>
+                <button id="dev-btn-shield" type="button" class="m3-btn-spring dev-quick-btn">
+                    <span class="material-symbols-rounded">verified_user</span><span>Щит +200</span>
+                </button>
+                <button id="dev-btn-killmobs" type="button" class="m3-btn-spring dev-quick-btn">
+                    <span class="material-symbols-rounded">bolt</span><span>Убить мобов</span>
+                </button>
+                <button id="dev-btn-time" type="button" class="m3-btn-spring dev-quick-btn">
+                    <span class="material-symbols-rounded">contrast</span><span>День / Ночь</span>
+                </button>
+            </div>
+
+            <div class="settings-section-label">Телепортация</div>
+            <div id="dev-players-list" class="m3-group"></div>
+            <div class="dev-form-row">
+                <input id="dev-tp-x" type="number" class="dev-num-input" placeholder="X" title="Тайл X">
+                <input id="dev-tp-y" type="number" class="dev-num-input" placeholder="Y" title="Тайл Y">
+                <button id="dev-tp-coords-btn" type="button" class="m3-btn-spring m3-btn-tonal" style="flex: 1; height: 42px;">
+                    <span class="material-symbols-rounded" style="font-size: 18px;">my_location</span><span>ТП</span>
+                </button>
+                <button id="dev-tp-spawn-btn" type="button" class="m3-btn-spring m3-btn-tonal" style="height: 42px; padding: 0 12px;" title="В центр мира">
+                    <span class="material-symbols-rounded" style="font-size: 18px;">home</span>
+                </button>
+            </div>
+
+            <div class="settings-section-label">Выдача предметов</div>
+            <div class="dev-form-row">
+                <select id="dev-item-select" class="dev-select"></select>
+                <input id="dev-item-qty" type="number" class="dev-num-input" min="1" max="999" value="1">
+            </div>
+            <div class="dev-qty-chips">
+                <button type="button" class="m3-btn-spring dev-qty-chip" data-qty="1">×1</button>
+                <button type="button" class="m3-btn-spring dev-qty-chip" data-qty="10">×10</button>
+                <button type="button" class="m3-btn-spring dev-qty-chip" data-qty="50">×50</button>
+                <button type="button" class="m3-btn-spring dev-qty-chip" data-qty="99">×99</button>
+            </div>
+            <button id="dev-give-btn" type="button" class="m3-btn-spring m3-btn-primary" style="width: 100%; height: 44px;">
+                <span class="material-symbols-rounded">inventory_2</span><span>Выдать предмет</span>
+            </button>
         </div>
     </div>
 
@@ -1830,7 +2117,14 @@
             blurEnabled: safeGetItem('limbo_blur') !== 'off',
             soundEnabled: safeGetItem('limbo_sound') !== 'off',
             hapticsEnabled: safeGetItem('limbo_haptics') !== 'off',
-            forceJoystick: safeGetItem('limbo_joystick') === 'on'
+            forceJoystick: safeGetItem('limbo_joystick') === 'on',
+            devFabVisible: safeGetItem('limbo_dev_fab') !== 'off'
+        };
+        const devState = {
+            isAdmin: false,
+            noclip: false,
+            godMode: false,
+            speedMult: 1.0
         };
 
         // Cross-platform Haptics (Android Vibration API with palpable ERM/LRA pulses + iOS Safari 17.4+ native switch Taptic Engine)
@@ -2550,6 +2844,7 @@
         }
         function setMenuWallpaperVisible(visible) {
             nimbusActive = visible;
+            if (typeof updateDevFabVisibility === 'function') updateDevFabVisibility(!visible);
             menuBgCanvas.classList.toggle('hidden-bg', !visible);
             document.getElementById('menu-settings-btn').style.display = visible ? 'inline-flex' : 'none';
             if (visible) applyBiomeTheme('MENU');
@@ -2587,6 +2882,8 @@
             document.getElementById('switch-sound').setAttribute('aria-checked', String(uiSettings.soundEnabled));
             document.getElementById('switch-haptics').setAttribute('aria-checked', String(uiSettings.hapticsEnabled));
             document.getElementById('switch-joystick').setAttribute('aria-checked', String(uiSettings.forceJoystick));
+            const swDevFab = document.getElementById('switch-dev-fab');
+            if (swDevFab) swDevFab.setAttribute('aria-checked', String(uiSettings.devFabVisible));
             updateJoystickVisibility();
         }
         function isAnyModalOpen() {
@@ -2594,6 +2891,7 @@
                    chestScreen.style.display === 'flex' ||
                    handbookScreen.style.display === 'flex' ||
                    settingsScreen.style.display === 'flex' ||
+                   document.getElementById('dev-console-screen')?.style.display === 'flex' ||
                    document.getElementById('chat-input-bar')?.style.display === 'flex';
         }
         function openSettings() {
@@ -2962,7 +3260,7 @@
             let app = null, db = null, uid = null, connected = false, connecting = false;
             let myPlayerRef = null, lastSentAt = 0, lastSentSig = '';
             let subscribedChunks = new Map(); // "cx_cy" -> { ref, cb }
-            let playersRef = null, objectsRef = null, dropsRef = null, metaRef = null, mobsRef = null;
+            let playersRef = null, objectsRef = null, dropsRef = null, metaRef = null, mobsRef = null, adminCmdRef = null;
             let metaSynced = false, lastMobsPushAt = 0, lastSleepCycle = 0, sleepTriggering = false;
             let lastSubCx = -99999, lastSubCy = -99999;
 
@@ -2983,7 +3281,38 @@
                     const cred = await firebase.auth().signInAnonymously();
                     uid = cred.user.uid;
                 }
+                const uidEl = document.getElementById('settings-uid-value');
+                if (uidEl && uid) uidEl.textContent = uid;
                 return uid;
+            }
+
+            async function verifyAdmin() {
+                try {
+                    const myUid = await ensureAuth();
+                    if (!myUid || !db) return false;
+                    const snap = await db.ref('admins/' + myUid).once('value');
+                    devState.isAdmin = snap.val() === true;
+                } catch (e) {
+                    devState.isAdmin = false;
+                }
+                const devRow = document.getElementById('settings-dev-row');
+                if (devRow) devRow.style.display = devState.isAdmin ? 'flex' : 'none';
+                updateDevFabVisibility();
+                return devState.isAdmin;
+            }
+
+            function sendAdminTeleport(targetUid, x, y) {
+                if (!devState.isAdmin || !connected || !db || !targetUid) return;
+                db.ref('adminCmds/' + targetUid).set({
+                    type: 'TP',
+                    roomId: currentRoom.id,
+                    x: Math.round(x),
+                    y: Math.round(y),
+                    fromUid: uid,
+                    ts: Date.now()
+                }).catch(() => {
+                    showNotification('Нет прав записи в adminCmds (проверь Rules)', 'warning');
+                });
             }
 
             async function fetchRoomsList() {
@@ -3303,6 +3632,26 @@
                     const idx = droppedItems.findIndex(d => d.netId === snap.key);
                     if (idx >= 0) droppedItems.splice(idx, 1);
                 });
+
+                // Listen for server-verified admin teleport commands addressed to this player
+                if (uid) {
+                    adminCmdRef = db.ref('adminCmds/' + uid);
+                    adminCmdRef.on('value', (snap) => {
+                        const cmd = snap.val();
+                        if (!cmd || cmd.type !== 'TP') return;
+                        if (Date.now() - (cmd.ts || 0) > 15000) { adminCmdRef.remove().catch(() => {}); return; }
+                        if ((cmd.roomId || 'public') !== currentRoom.id) return;
+                        if (player && Number.isFinite(cmd.x) && Number.isFinite(cmd.y)) {
+                            player.x = Math.max(TILE_SIZE, Math.min((WORLD_WIDTH - 1) * TILE_SIZE, cmd.x));
+                            player.y = Math.max(TILE_SIZE, Math.min((WORLD_HEIGHT - 1) * TILE_SIZE, cmd.y));
+                            updateChunkSubscriptions(player.x, player.y, true);
+                            spawnParticles(player.x, player.y, '#a78bfa', 16, 130);
+                            SFX.uiOpen();
+                            showNotification('Телепортация администратором', 'bolt');
+                        }
+                        adminCmdRef.remove().catch(() => {});
+                    });
+                }
             }
 
             function disconnect() {
@@ -3312,6 +3661,7 @@
                 if (dropsRef) { dropsRef.off(); dropsRef = null; }
                 if (metaRef) { metaRef.off(); metaRef = null; }
                 if (mobsRef) { mobsRef.off(); mobsRef = null; }
+                if (adminCmdRef) { adminCmdRef.off(); adminCmdRef = null; }
                 lastSleepCycle = 0; sleepTriggering = false;
                 subscribedChunks.forEach(({ ref, cb }) => { ref.off('child_added', cb); ref.off('child_changed', cb); });
                 subscribedChunks.clear();
@@ -3565,8 +3915,9 @@
             }
 
             return {
-                connect, disconnect, updateChunkSubscriptions, pushMyState,
+                connect, disconnect, updateChunkSubscriptions, pushMyState, verifyAdmin, sendAdminTeleport,
                 fetchRoomsList, createRoom, lookupRoomByCode, checkRoomCapacity, syncTile, syncObject, removeObject, pushDrop, updateDropPos, claimDrop, removeDrop, syncWeather, sendPvpHit, sendChatMessage, pushMobsSnapshot, sendMobHit, triggerMorningSkip, isWorldHost, leaveWorld, getNickname,
+                getUid: () => uid,
                 isConnected: () => connected
             };
         })();
@@ -4423,6 +4774,11 @@
         }
 
         function movePlayerWithSlide(dx, dy, isPhasing) {
+            if (devState.isAdmin && devState.noclip) {
+                player.x = Math.max(TILE_SIZE, Math.min((WORLD_WIDTH - 1) * TILE_SIZE, player.x + dx));
+                player.y = Math.max(TILE_SIZE, Math.min((WORLD_HEIGHT - 1) * TILE_SIZE, player.y + dy));
+                return;
+            }
             if (dx !== 0 && canPlayerOccupy(player.x + dx, player.y, isPhasing)) player.x += dx;
             if (dy !== 0 && canPlayerOccupy(player.x, player.y + dy, isPhasing)) player.y += dy;
         }
@@ -4453,6 +4809,7 @@
         }
 
         function damagePlayer(amount, sourceType, isDirectHit = false) {
+            if (devState.isAdmin && devState.godMode) return;
             if (isDirectHit && player.invulnTimer > 0) return;
             const sel = player.inventory[selectedHotbarSlot];
             if (sel && (sel.type === ITEM_TYPES.PLATINUM_SHIELD || sel.type === ITEM_TYPES.FIRE_SHIELD || sel.type === ITEM_TYPES.VOID_SHIELD)) {
@@ -4567,6 +4924,7 @@
                 if (player.slowTimer > 0) spd *= 0.55;
                 if (sel && sel.type === ITEM_TYPES.FIRE_AXE) spd *= 0.78;
                 if (isHoldingAstral) spd *= 2;
+                if (devState.isAdmin && devState.speedMult > 1) spd *= devState.speedMult;
                 let dx = 0, dy = 0;
                 if (keys['KeyW'] || keys['ArrowUp']) dy -= 1;
                 if (keys['KeyS'] || keys['ArrowDown']) dy += 1;
@@ -7289,8 +7647,267 @@
             } catch (e) {}
         })();
 
+        const devFabEl = document.getElementById('dev-fab');
+        const devConsoleScreen = document.getElementById('dev-console-screen');
+        let devStateBeforeModal = 'playing';
+
+        function updateDevFabVisibility(forceInGame) {
+            if (!devFabEl) return;
+            const show = devState.isAdmin && uiSettings.devFabVisible && (typeof forceInGame === 'boolean' ? forceInGame : gameState === 'playing');
+            devFabEl.style.display = show ? 'flex' : 'none';
+        }
+
+        function populateDevItemSelect() {
+            const sel = document.getElementById('dev-item-select');
+            if (!sel || sel.options.length > 0) return;
+            const entries = Object.entries(ITEM_TYPES).sort((a, b) => (a[1].name || a[0]).localeCompare(b[1].name || b[0], 'ru'));
+            entries.forEach(([key, item]) => {
+                const opt = document.createElement('option');
+                opt.value = key;
+                opt.textContent = item.name || key;
+                sel.appendChild(opt);
+            });
+        }
+
+        function refreshDevPlayersList() {
+            const box = document.getElementById('dev-players-list');
+            if (!box) return;
+            box.innerHTML = '';
+            if (gameMode !== 'online' || remotePlayers.size === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'm3-group-item dev-player-row';
+                empty.innerHTML = `<div class="dev-player-meta"><div class="dev-player-name" style="opacity:0.65;">${gameMode === 'online' ? 'Нет других игроков в мире' : 'Одиночный режим'}</div></div>`;
+                box.appendChild(empty);
+                return;
+            }
+            remotePlayers.forEach((rp, rUid) => {
+                if (!rp) return;
+                const row = document.createElement('div');
+                row.className = 'm3-group-item dev-player-row';
+                const tx = Math.floor((rp.x || 0) / TILE_SIZE), ty = Math.floor((rp.y || 0) / TILE_SIZE);
+                row.innerHTML = `
+                    <div class="dev-player-meta">
+                        <div class="dev-player-name"></div>
+                        <div class="dev-player-coords">Тайл ${tx}, ${ty}</div>
+                    </div>
+                    <div class="dev-player-actions">
+                        <button type="button" class="m3-btn-spring dev-tp-btn" data-act="to">К игроку</button>
+                        <button type="button" class="m3-btn-spring dev-tp-btn primary" data-act="here">Ко мне</button>
+                    </div>`;
+                row.querySelector('.dev-player-name').textContent = rp.name || rUid.slice(0, 8);
+                row.querySelector('[data-act="to"]').addEventListener('click', () => {
+                    if (!devState.isAdmin || !player) return;
+                    player.x = rp.x; player.y = rp.y;
+                    Online.updateChunkSubscriptions(player.x, player.y, true);
+                    spawnParticles(player.x, player.y, '#a78bfa', 14, 120);
+                    SFX.uiTap(); Haptics.trigger('medium');
+                    showNotification(`ТП к ${rp.name || 'игроку'}`, 'my_location');
+                    closeDevConsole();
+                });
+                row.querySelector('[data-act="here"]').addEventListener('click', () => {
+                    if (!devState.isAdmin || !player) return;
+                    Online.sendAdminTeleport(rUid, player.x, player.y);
+                    SFX.uiTap(); Haptics.trigger('medium');
+                    showNotification(`${rp.name || 'Игрок'} телепортирован к вам`, 'bolt');
+                });
+                box.appendChild(row);
+            });
+        }
+
+        function openDevConsole() {
+            if (!devState.isAdmin || gameState === 'start' || gameState === 'game_over') return;
+            populateDevItemSelect();
+            refreshDevPlayersList();
+            const tx = document.getElementById('dev-tp-x'), ty = document.getElementById('dev-tp-y');
+            if (tx && ty && player) {
+                tx.value = Math.floor(player.x / TILE_SIZE);
+                ty.value = Math.floor(player.y / TILE_SIZE);
+            }
+            document.getElementById('switch-dev-noclip').setAttribute('aria-checked', String(devState.noclip));
+            document.getElementById('switch-dev-god').setAttribute('aria-checked', String(devState.godMode));
+            document.getElementById('dev-speed-slider').value = String(devState.speedMult);
+            document.getElementById('dev-speed-val').textContent = `${devState.speedMult.toFixed(2).replace(/\.00$/, '.0')}×`;
+            devStateBeforeModal = gameState;
+            if (gameMode === 'solo') gameState = 'paused';
+            devConsoleScreen.style.display = 'flex';
+            SFX.uiOpen(); Haptics.trigger('light', true);
+        }
+
+        function closeDevConsole() {
+            if (devConsoleScreen.style.display !== 'flex') return;
+            devConsoleScreen.style.display = 'none';
+            if (gameMode === 'solo' && gameState === 'paused') gameState = devStateBeforeModal || 'playing';
+            SFX.uiClose();
+        }
+
+        // Draggable Floating Dev Circle (snaps to nearest left/right edge, distinguishes tap vs drag)
+        (function initDraggableDevFab() {
+            if (!devFabEl) return;
+            const savedPos = safeGetItem('limbo_dev_fab_pos');
+            if (savedPos) {
+                try {
+                    const p = JSON.parse(savedPos);
+                    if (p.side === 'left') { devFabEl.style.left = '12px'; devFabEl.style.right = 'auto'; }
+                    else { devFabEl.style.left = 'auto'; devFabEl.style.right = '12px'; }
+                    if (Number.isFinite(p.topPct)) devFabEl.style.top = `${Math.max(12, Math.min(82, p.topPct))}%`;
+                } catch (e) {}
+            }
+            let dragging = false, moved = 0, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+            devFabEl.addEventListener('pointerdown', (e) => {
+                if (!devState.isAdmin) return;
+                dragging = true; moved = 0;
+                startX = e.clientX; startY = e.clientY;
+                const r = devFabEl.getBoundingClientRect();
+                origLeft = r.left; origTop = r.top;
+                devFabEl.style.left = `${origLeft}px`;
+                devFabEl.style.top = `${origTop}px`;
+                devFabEl.style.right = 'auto';
+                devFabEl.classList.add('is-dragging');
+                try { devFabEl.setPointerCapture(e.pointerId); } catch (err) {}
+            });
+            devFabEl.addEventListener('pointermove', (e) => {
+                if (!dragging) return;
+                const dx = e.clientX - startX, dy = e.clientY - startY;
+                moved = Math.max(moved, Math.hypot(dx, dy));
+                const nx = Math.max(8, Math.min(window.innerWidth - 56, origLeft + dx));
+                const ny = Math.max(64, Math.min(window.innerHeight - 96, origTop + dy));
+                devFabEl.style.left = `${nx}px`;
+                devFabEl.style.top = `${ny}px`;
+            });
+            const finishDrag = (e) => {
+                if (!dragging) return;
+                dragging = false;
+                devFabEl.classList.remove('is-dragging');
+                try { devFabEl.releasePointerCapture(e.pointerId); } catch (err) {}
+                if (moved < 7) {
+                    openDevConsole();
+                    return;
+                }
+                const r = devFabEl.getBoundingClientRect();
+                const midX = r.left + r.width / 2;
+                const snapLeft = midX < window.innerWidth / 2;
+                const topPct = Math.max(12, Math.min(82, (r.top / window.innerHeight) * 100));
+                if (snapLeft) { devFabEl.style.left = '12px'; devFabEl.style.right = 'auto'; }
+                else { devFabEl.style.left = `${window.innerWidth - 60}px`; devFabEl.style.right = 'auto'; }
+                devFabEl.style.top = `${topPct.toFixed(1)}%`;
+                safeSetItem('limbo_dev_fab_pos', JSON.stringify({ side: snapLeft ? 'left' : 'right', topPct: Number(topPct.toFixed(1)) }));
+                Haptics.trigger('light', true);
+            };
+            devFabEl.addEventListener('pointerup', finishDrag);
+            devFabEl.addEventListener('pointercancel', finishDrag);
+        })();
+
+        // Wire Dev Console Controls
+        document.getElementById('dev-close-button')?.addEventListener('click', closeDevConsole);
+        devConsoleScreen?.addEventListener('click', (e) => { if (e.target === devConsoleScreen) closeDevConsole(); });
+        document.getElementById('switch-dev-fab')?.addEventListener('click', () => {
+            uiSettings.devFabVisible = !uiSettings.devFabVisible;
+            safeSetItem('limbo_dev_fab', uiSettings.devFabVisible ? 'on' : 'off');
+            applyUiSettings(); updateDevFabVisibility(); SFX.uiSwitch(uiSettings.devFabVisible); Haptics.trigger('light', true);
+        });
+        document.getElementById('settings-uid-bar')?.addEventListener('click', () => {
+            const val = Online.getUid();
+            if (!val) { showNotification('ID ещё не получен', 'info'); return; }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(val).then(() => showNotification('ID скопирован!', 'content_copy')).catch(() => showNotification(val, 'info'));
+            } else {
+                showNotification(val, 'info');
+            }
+            SFX.uiTap(); Haptics.trigger('light', true);
+        });
+        document.getElementById('switch-dev-noclip')?.addEventListener('click', (e) => {
+            if (!devState.isAdmin) return;
+            devState.noclip = !devState.noclip;
+            e.currentTarget.setAttribute('aria-checked', String(devState.noclip));
+            SFX.uiSwitch(devState.noclip); Haptics.trigger('light', true);
+        });
+        document.getElementById('switch-dev-god')?.addEventListener('click', (e) => {
+            if (!devState.isAdmin) return;
+            devState.godMode = !devState.godMode;
+            e.currentTarget.setAttribute('aria-checked', String(devState.godMode));
+            SFX.uiSwitch(devState.godMode); Haptics.trigger('light', true);
+        });
+        document.getElementById('dev-speed-slider')?.addEventListener('input', (e) => {
+            if (!devState.isAdmin) return;
+            devState.speedMult = Math.max(1, Math.min(5, parseFloat(e.target.value) || 1));
+            document.getElementById('dev-speed-val').textContent = `${devState.speedMult.toFixed(2).replace(/\.00$/, '.0')}×`;
+        });
+        document.getElementById('dev-btn-fullhp')?.addEventListener('click', () => {
+            if (!devState.isAdmin || !player) return;
+            player.mentalHealth = player.maxMentalHealth;
+            player.cold = 0;
+            SFX.heal(); Haptics.trigger('light', true);
+            showNotification('Рассудок восстановлен на 100%', 'favorite');
+        });
+        document.getElementById('dev-btn-shield')?.addEventListener('click', () => {
+            if (!devState.isAdmin || !player) return;
+            player.maxShield = Math.max(player.maxShield || 0, (player.shield || 0) + 200);
+            player.shield = (player.shield || 0) + 200;
+            SFX.shieldBlock(); Haptics.trigger('light', true);
+            showNotification('Щит +200', 'verified_user');
+        });
+        document.getElementById('dev-btn-killmobs')?.addEventListener('click', () => {
+            if (!devState.isAdmin || !player) return;
+            let n = 0;
+            entities.forEach(e => {
+                if (e && Math.hypot(e.x - player.x, e.y - player.y) < TILE_SIZE * 16) {
+                    e.health = 0; e.lastDamageSource = 'player'; n++;
+                }
+            });
+            SFX.boss(); Haptics.trigger('medium', true);
+            showNotification(`Уничтожено существ рядом: ${n}`, 'bolt');
+        });
+        document.getElementById('dev-btn-time')?.addEventListener('click', () => {
+            if (!devState.isAdmin) return;
+            gameTime += DAY_DURATION_SECONDS * 0.5;
+            SFX.uiTap(); Haptics.trigger('light', true);
+            showNotification('Время суток переключено', 'contrast');
+        });
+        document.getElementById('dev-tp-coords-btn')?.addEventListener('click', () => {
+            if (!devState.isAdmin || !player) return;
+            const tx = parseInt(document.getElementById('dev-tp-x').value, 10);
+            const ty = parseInt(document.getElementById('dev-tp-y').value, 10);
+            if (!Number.isFinite(tx) || !Number.isFinite(ty)) return;
+            player.x = Math.max(TILE_SIZE, Math.min((WORLD_WIDTH - 1) * TILE_SIZE, tx * TILE_SIZE + 16));
+            player.y = Math.max(TILE_SIZE, Math.min((WORLD_HEIGHT - 1) * TILE_SIZE, ty * TILE_SIZE + 16));
+            Online.updateChunkSubscriptions(player.x, player.y, true);
+            spawnParticles(player.x, player.y, '#a78bfa', 14, 120);
+            SFX.uiTap(); Haptics.trigger('medium');
+            showNotification(`ТП → ${tx}, ${ty}`, 'my_location');
+            closeDevConsole();
+        });
+        document.getElementById('dev-tp-spawn-btn')?.addEventListener('click', () => {
+            if (!devState.isAdmin || !player) return;
+            player.x = Math.floor(WORLD_WIDTH / 2) * TILE_SIZE + 16;
+            player.y = Math.floor(WORLD_HEIGHT / 2) * TILE_SIZE + 16;
+            Online.updateChunkSubscriptions(player.x, player.y, true);
+            spawnParticles(player.x, player.y, '#a78bfa', 14, 120);
+            SFX.uiTap(); Haptics.trigger('medium');
+            showNotification('Телепортация на спавн', 'home');
+            closeDevConsole();
+        });
+        document.querySelectorAll('.dev-qty-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.getElementById('dev-item-qty').value = btn.dataset.qty;
+                SFX.uiTap();
+            });
+        });
+        document.getElementById('dev-give-btn')?.addEventListener('click', () => {
+            if (!devState.isAdmin || !player) return;
+            const key = document.getElementById('dev-item-select').value;
+            const qty = Math.max(1, Math.min(999, parseInt(document.getElementById('dev-item-qty').value, 10) || 1));
+            const it = ITEM_TYPES[key];
+            if (!it) return;
+            addItemToInventory(it, qty);
+            updateHotbar();
+            if (inventoryScreen.style.display === 'flex') updateInventoryScreen();
+            SFX.pickup(); Haptics.trigger('light', true);
+            showNotification(`Выдано: ${it.name} ×${qty}`, 'inventory_2');
+        });
+
         window.addEventListener('load', () => {
             applyUiSettings();
+            Online.verifyAdmin();
             updateStartMenuUI();
             resizeCanvas();
             initNimbusWebGL();
