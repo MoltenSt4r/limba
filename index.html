@@ -541,13 +541,45 @@
             pointer-events: none; z-index: 20;
         }
         .hud-pill { pointer-events: auto; border-radius: 24px; padding: 10px 14px; }
-        #health-bars-container { width: min(260px, 48vw); display: flex; flex-direction: column; gap: 8px; }
+        #health-bars-container { width: min(260px, 46vw); display: flex; flex-direction: column; gap: 8px; }
         .stat-bar-row { display: flex; align-items: center; gap: 10px; }
         .stat-bar-track { flex: 1; height: 11px; background-color: var(--md-surface-container-highest); border-radius: 999px; overflow: hidden; }
         .stat-bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s var(--md-ease-decelerate), background-color 0.3s ease; }
         #mental-health-bar { background-color: var(--md-primary); width: 100%; }
         #shield-bar { background-color: var(--md-shield); width: 0%; }
         .stat-value-label { font-size: 12px; font-weight: 700; min-width: 30px; text-align: right; color: var(--md-on-surface); }
+
+        /* MD3 Expressive Wavy Circular Progress Rings (Mobile HUD) */
+        #mobile-wavy-stats { display: none; align-items: center; gap: 6px; }
+        .wavy-ring-wrap {
+            position: relative; width: 44px; height: 44px;
+            display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .wavy-ring-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+        .wavy-ring-track { fill: none; stroke: var(--md-surface-container-highest); stroke-width: 3.2; opacity: 0.72; }
+        .wavy-ring-arc { fill: none; stroke-width: 3.4; stroke-linecap: round; transition: stroke 0.25s ease; }
+        .wavy-ring-icon { position: relative; z-index: 2; font-size: 19px !important; }
+        .wavy-ring-frost {
+            position: absolute; bottom: -2px; right: -2px; z-index: 3;
+            width: 16px; height: 16px; border-radius: 50%;
+            background-color: #0284c7; color: #e0f2fe;
+            display: none; align-items: center; justify-content: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+        }
+
+        @media (max-width: 680px) {
+            #top-bar { gap: 6px; align-items: center; }
+            #health-bars-container { width: auto; padding: 5px 8px; border-radius: 999px; gap: 0; }
+            #health-bars-container .stat-bar-row, #frost-badge { display: none !important; }
+            #mobile-wavy-stats { display: flex; }
+            #clock-container { padding: 6px 10px; gap: 6px; }
+            #day-counter { font-size: 10px; }
+            #time-display { font-size: 12.5px; }
+            #hud-online-chip { padding-left: 6px; font-size: 11px; }
+            #inventory-button-hud { display: none !important; }
+            .hud-action-pill { padding: 3px; gap: 1px; }
+            .hud-action-btn { width: 34px; height: 34px; }
+        }
 
         #boss-bar-container {
             position: fixed;
@@ -1112,12 +1144,7 @@
                 </button>
             </div>
 
-            <div class="world-code-row">
-                <input id="join-code-input" class="world-input" type="text" maxlength="10" placeholder="Код приватного мира (напр. 4821)..." autocomplete="off">
-                <button id="join-code-btn" type="button" class="m3-btn-spring m3-btn-tonal" style="height: 44px; padding: 0 18px;">Войти</button>
-            </div>
-
-            <div class="settings-section-label" style="margin-top: 0;">Открытые миры</div>
+            <div class="settings-section-label" style="margin-top: 0;">Доступные миры</div>
             <div id="worlds-list" class="worlds-list m3-group m3-scroll"></div>
 
             <div class="world-create-box">
@@ -1133,10 +1160,7 @@
                         <button type="button" class="m3-btn-spring world-limit-chip" data-limit="8">8 чел.</button>
                         <button type="button" class="m3-btn-spring world-limit-chip" data-limit="16">16 чел.</button>
                     </div>
-                    <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--md-on-surface-variant); cursor: pointer;">
-                        <input id="new-world-private" type="checkbox" style="accent-color: var(--md-primary); width: 15px; height: 15px;">
-                        <span>По коду</span>
-                    </label>
+
                 </div>
                 <button id="create-world-btn" type="button" class="m3-btn-spring m3-btn-primary" style="height: 44px; width: 100%;">
                     <span class="material-symbols-rounded icon-filled">add_circle</span>
@@ -1278,6 +1302,23 @@
                     <span id="shield-value" class="stat-value-label tabular-nums">0</span>
                 </div>
                 <div id="frost-badge"><span class="material-symbols-rounded" style="font-size:14px;">ac_unit</span><span id="frost-badge-text">Холодно</span></div>
+                <div id="mobile-wavy-stats">
+                    <div class="wavy-ring-wrap" title="Рассудок">
+                        <svg class="wavy-ring-svg" viewBox="0 0 48 48">
+                            <circle class="wavy-ring-track" cx="24" cy="24" r="19"></circle>
+                            <path id="wavy-hp-arc" class="wavy-ring-arc" stroke="var(--md-primary)" d=""></path>
+                        </svg>
+                        <span id="wavy-hp-icon" class="material-symbols-rounded icon-filled wavy-ring-icon" style="color: var(--md-primary);">psychology</span>
+                        <span id="wavy-frost-dot" class="wavy-ring-frost"><span class="material-symbols-rounded" style="font-size:11px;">ac_unit</span></span>
+                    </div>
+                    <div id="wavy-shield-wrap" class="wavy-ring-wrap" style="display: none;" title="Щит">
+                        <svg class="wavy-ring-svg" viewBox="0 0 48 48">
+                            <circle class="wavy-ring-track" cx="24" cy="24" r="19"></circle>
+                            <path id="wavy-shield-arc" class="wavy-ring-arc" stroke="var(--md-shield)" d=""></path>
+                        </svg>
+                        <span class="material-symbols-rounded icon-filled wavy-ring-icon" style="color: var(--md-shield);">shield</span>
+                    </div>
+                </div>
             </div>
 
             <div id="hud-right-group">
@@ -1477,27 +1518,35 @@
             const iosLabel = document.getElementById('ios-haptic-label');
             let lastPulse = 0;
             function trigger(style = 'light', force = false) {
-                if (!uiSettings.hapticsEnabled) return;
+                if (!uiSettings.hapticsEnabled) return false;
                 const now = performance.now();
-                const minGap = style === 'tick' ? 18 : 30;
-                if (!force && now - lastPulse < minGap) return;
+                const minGap = style === 'tick' ? 16 : 26;
+                if (!force && now - lastPulse < minGap) return false;
                 lastPulse = now;
                 try {
                     if (hasVibrate()) {
-                        let pattern = 25;
-                        if (style === 'tick') pattern = 18;
-                        else if (style === 'light') pattern = 26;
-                        else if (style === 'medium') pattern = 42;
-                        else if (style === 'heavy') pattern = [55, 28, 75];
-                        else if (style === 'success') pattern = [28, 32, 46];
-                        navigator.vibrate(pattern);
+                        let pattern = 35;
+                        if (style === 'tick') pattern = 24;
+                        else if (style === 'light') pattern = 35;
+                        else if (style === 'medium') pattern = 55;
+                        else if (style === 'heavy') pattern = [70, 35, 95];
+                        else if (style === 'success') pattern = [40, 35, 65];
+                        return Boolean(navigator.vibrate(pattern));
                     } else if (iosLabel) {
                         iosLabel.click();
+                        return true;
                     }
                 } catch (e) {}
+                return false;
             }
-            return { trigger };
+            return { trigger, hasVibrate };
         })();
+        // Direct click/touchstart haptic hook for strict Android Chrome user-gesture requirement
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('button, .hotbar-slot, .recipe-item, .world-row, .m3-carousel-card')) {
+                Haptics.trigger('light');
+            }
+        }, true);
 
         // Atmospheric Foley & Acoustic Web Audio Engine (Compressor + Synthesized Room Reverb + Pink/White Noise + Layered Subtractive/FM)
         let audioCtx = null, masterOut = null, reverbSend = null, whiteNoiseBuf = null, pinkNoiseBuf = null;
@@ -2061,7 +2110,7 @@
         document.getElementById('switch-haptics').addEventListener('click', () => {
             uiSettings.hapticsEnabled = !uiSettings.hapticsEnabled;
             safeSetItem('limbo_haptics', uiSettings.hapticsEnabled ? 'on' : 'off'); applyUiSettings(); SFX.uiSwitch(uiSettings.hapticsEnabled);
-            if (uiSettings.hapticsEnabled) Haptics.trigger('success', true);
+            if (uiSettings.hapticsEnabled) { const ok = Haptics.trigger('success', true); if (!ok && Haptics.hasVibrate()) showNotification('Включите виброотклик в настройках телефона', 'vibration'); }
         });
         document.getElementById('switch-joystick').addEventListener('click', () => {
             uiSettings.forceJoystick = !uiSettings.forceJoystick;
@@ -2665,13 +2714,16 @@
                     if (v.type === 'DOOR') obj.isOpen = !!v.isOpen;
                     if (v.type === 'BED') obj.uses = v.uses ?? 3;
                     if (v.type === 'CHEST') {
-                        const rawInv = v.inventory || [];
-                        obj.inventory = Array.from({ length: 15 }, (_, i) => deserializeItem(rawInv[i] || null));
+                        const rawInv = v.inventory || {};
+                        obj.inventory = Array.from({ length: 15 }, (_, i) => deserializeItem(rawInv[i] || rawInv[String(i)] || null));
                     }
                     const idx = placedObjects.findIndex(o => o.id === id);
                     if (idx >= 0) {
                         placedObjects[idx] = obj;
-                        if (activeChest && activeChest.id === id) { activeChest = obj; if (chestScreen.style.display === 'flex') { updateChestScreen(); if (activeChest) Online.syncObject(activeChest); } }
+                        if (activeChest && activeChest.id === id) {
+                            activeChest = obj;
+                            if (chestScreen.style.display === 'flex') updateChestScreen();
+                        }
                     } else {
                         placedObjects.push(obj);
                     }
@@ -2683,17 +2735,27 @@
                     if (idx >= 0) placedObjects.splice(idx, 1);
                 });
 
-                // Shared dropped items
+                // Shared dropped items (auto-purges stale drops & strictly prevents dupes!)
+                const claimedDropIds = new Set();
                 dropsRef = db.ref('drops');
                 dropsRef.on('child_added', (snap) => {
                     const id = snap.key, v = snap.val();
-                    if (!id || !v || !v.item) return;
+                    if (!id || !v) return;
+                    if (!v.item || Date.now() - (v.ts || 0) > 180000) {
+                        db.ref('drops/' + id).remove().catch(() => {});
+                        return;
+                    }
                     if ((v.roomId || 'public') !== currentRoom.id || !Number.isFinite(v.x) || !Number.isFinite(v.y)) return;
-                    if (droppedItems.some(d => d.netId === id)) return;
+                    if (claimedDropIds.has(id) || droppedItems.some(d => d.netId === id)) return;
+                    if (droppedItems.length >= 35) {
+                        const oldest = droppedItems.shift();
+                        if (oldest && oldest.netId) db.ref('drops/' + oldest.netId).remove().catch(() => {});
+                    }
                     const it = deserializeItem(v.item);
-                    if (it) droppedItems.push({ netId: id, x: v.x, y: v.y, vx: 0, vy: 0, z: 0, vz: 0, pickupDelay: 0.4, item: it });
+                    if (it) droppedItems.push({ netId: id, x: v.x, y: v.y, vx: 0, vy: 0, z: 0, vz: 0, pickupDelay: 0.45, item: it });
                 });
                 dropsRef.on('child_removed', (snap) => {
+                    claimedDropIds.add(snap.key);
                     const idx = droppedItems.findIndex(d => d.netId === snap.key);
                     if (idx >= 0) droppedItems.splice(idx, 1);
                 });
@@ -2786,7 +2848,11 @@
                 if (obj.type === 'CAMPFIRE') payload.fuel = Math.round(obj.fuel);
                 if (obj.type === 'DOOR') payload.isOpen = !!obj.isOpen;
                 if (obj.type === 'BED') payload.uses = obj.uses;
-                if (obj.type === 'CHEST') payload.inventory = obj.inventory.map(serializeItem);
+                if (obj.type === 'CHEST') {
+                    const invMap = {};
+                    (obj.inventory || []).forEach((it, idx) => { const s = serializeItem(it); if (s) invMap[String(idx)] = s; });
+                    payload.inventory = invMap;
+                }
                 db.ref('objects/' + obj.id).set(payload).catch(() => {});
             }
 
@@ -2811,16 +2877,16 @@
                 db.ref('drops/' + dropObj.netId).update({ x: Math.round(dropObj.x), y: Math.round(dropObj.y) }).catch(() => {});
             }
 
+            const localClaimedDrops = new Set();
             function claimDrop(netId, onClaimed) {
-                if (gameMode !== 'online' || !connected || !db || !netId) { onClaimed(); return; }
-                let won = false;
-                db.ref('drops/' + netId).transaction((cur) => {
-                    if (!cur) return; // already claimed by someone else
-                    won = true;
-                    return null;
-                }, (err, committed) => {
-                    if (!err && committed && won) onClaimed();
-                });
+                if (!netId) { onClaimed(); return; }
+                if (localClaimedDrops.has(netId)) return;
+                localClaimedDrops.add(netId);
+                if (localClaimedDrops.size > 300) localClaimedDrops.clear();
+                if (gameMode === 'online' && connected && db) {
+                    db.ref('drops/' + netId).remove().catch(() => {});
+                }
+                onClaimed();
             }
 
             function removeDrop(netId) {
@@ -3069,6 +3135,21 @@
                 "Руины": { description: "Древние строения с ящиками технологий.", art: art.ruins_wall },
                 "Снежная Пустошь": { description: "Холодный зимний биом. Костёр, огненные инструменты или согревающий отвар спасают от мороза.", art: art.pine_tree },
                 "Ледяная жила": { description: "Добывается любой киркой. Даёт Осколок льда для Ледяного клинка.", art: art.ice_node }
+            },
+            "Биомы": {
+                "Равнины и Лес": { description: "Стартовые биомы с деревом, камнем, ягодами и травой. Днём здесь спокойно.", art: art.tree },
+                "Берёзовая Роща": { description: "Светлый лес. С берёз падает в 2 раза больше древесины.", art: art.birch },
+                "Дубрава": { description: "Древние дубы — источник древесины и желудей.", art: art.oak },
+                "Роща Сакуры": { description: "Мирный биом: днём мягко восстанавливает рассудок и даёт лепестки сакуры.", art: art.sakura },
+                "Снежная Пустошь": { description: "Морозный биом с елями и ледяными жилами. Согревайтесь у костра, отваром или огненным оружием.", art: art.pine_tree },
+                "Глубокие Шахты": { description: "Тёмные пещеры с богатыми жилами серебра, золота и платины. Нужен фонарь или костёр.", art: art.silver_node },
+                "Странная Долина": { description: "Опасные земли с Деревьями Бездны, Статуями, Мимиками и сундуками с артефактами.", art: art.void_tree }
+            },
+            "Погода и Онлайн": {
+                "Дождь и Гроза": { description: "Ягоды растут в 1.6x быстрее, костёр тратит дрова чуть быстрее. В грозу возможны молнии и холод.", art: art.berry_bush(true) },
+                "Снегопад и Мороз": { description: "В Снежной Пустоши и грозу копится холод — при замерзании рассудок тает быстрее.", art: art.ice_shard },
+                "Миры и Комнаты": { description: "В режиме Онлайн можно зайти в Общий мир (16000×16000) или создать свой мир на 2–16 человек.", art: art.chest },
+                "Общий сон и PvP": { description: "Ночь в онлайне пропускается только когда спят все игроки. В PvP работают мечи, щиты и Ледяной клинок.", art: art.bed }
             }
         };
 
@@ -3772,7 +3853,6 @@
             droppedItems.push(dropObj);
             if (gameMode === 'online' && Online.isConnected()) {
                 Online.pushDrop(dropObj);
-                setTimeout(() => { if (droppedItems.includes(dropObj)) Online.updateDropPos(dropObj); }, 520);
             }
             if (tossFromPlayer) { SFX.drop(); Haptics.trigger('medium'); }
         }
@@ -3801,15 +3881,16 @@
                 }
                 if (dist < TILE_SIZE * 0.72 && !d._claiming) {
                     if (gameMode === 'online' && d.netId && Online.isConnected()) {
-                        d._claiming = true;
-                        const claimedItem = d.item;
-                        const netId = d.netId;
-                        Online.claimDrop(netId, () => {
-                            if (addItemToInventory(claimedItem.type, claimedItem.count, claimedItem.durability, claimedItem.maxDurability, false)) {
+                        if (addItemToInventory(d.item.type, d.item.count, d.item.durability, d.item.maxDurability, false)) {
+                            d._claiming = true;
+                            const netId = d.netId;
+                            const nm = d.item.type.name, cnt = d.item.count;
+                            droppedItems.splice(i, 1);
+                            Online.claimDrop(netId, () => {
                                 SFX.pickup(); Haptics.trigger('light');
-                                spawnFloatingText(player.x, player.y - 18, `+${claimedItem.count} ${claimedItem.type.name}`, '#d8c2ff');
-                            }
-                        });
+                                spawnFloatingText(player.x, player.y - 18, `+${cnt} ${nm}`, '#d8c2ff');
+                            });
+                        }
                     } else if (addItemToInventory(d.item.type, d.item.count, d.item.durability, d.item.maxDurability, false)) {
                         SFX.pickup(); Haptics.trigger('light');
                         spawnFloatingText(player.x, player.y - 18, `+${d.item.count} ${d.item.type.name}`, '#d8c2ff');
@@ -4552,16 +4633,52 @@
             if (!player) return;
             const hpPct = Math.max(0, Math.min(100, (player.mentalHealth / player.maxMentalHealth) * 100));
             const hpBar = document.getElementById('mental-health-bar');
+            const hpColor = hpPct < 25 ? 'var(--md-error)' : 'var(--md-primary)';
             hpBar.style.width = `${hpPct}%`;
-            hpBar.style.backgroundColor = hpPct < 25 ? 'var(--md-error)' : 'var(--md-primary)';
+            hpBar.style.backgroundColor = hpColor;
             document.getElementById('mental-health-value').textContent = Math.ceil(player.mentalHealth);
 
+            const shieldPct = player.maxShield > 0 ? Math.max(0, Math.min(100, (player.shield / player.maxShield) * 100)) : 0;
             const shieldWrap = document.getElementById('shield-bar-container');
             if (player.shield > 0) {
                 shieldWrap.style.display = 'flex';
-                document.getElementById('shield-bar').style.width = `${(player.shield / player.maxShield) * 100}%`;
+                document.getElementById('shield-bar').style.width = `${shieldPct}%`;
                 document.getElementById('shield-value').textContent = Math.ceil(player.shield);
             } else shieldWrap.style.display = 'none';
+
+            // Update MD3 Expressive Wavy Circular Progress Rings on Mobile
+            const wavyHpArc = document.getElementById('wavy-hp-arc');
+            if (wavyHpArc) {
+                const phase = performance.now() * 0.0042;
+                const buildWavyArc = (pct, amp) => {
+                    if (pct <= 0.5) return '';
+                    const totalAngle = Math.min(Math.PI * 1.999, (pct / 100) * Math.PI * 2);
+                    const steps = Math.max(12, Math.round(pct * 0.72));
+                    let d = '';
+                    for (let i = 0; i <= steps; i++) {
+                        const a = -Math.PI / 2 + (i / steps) * totalAngle;
+                        const r = 19 + Math.sin(a * 9 + phase) * amp;
+                        const px = 24 + r * Math.cos(a), py = 24 + r * Math.sin(a);
+                        d += (i === 0 ? 'M ' : ' L ') + px.toFixed(2) + ' ' + py.toFixed(2);
+                    }
+                    return d;
+                };
+                wavyHpArc.setAttribute('d', buildWavyArc(hpPct, 1.55));
+                wavyHpArc.setAttribute('stroke', hpColor);
+                const wavyHpIcon = document.getElementById('wavy-hp-icon');
+                if (wavyHpIcon) wavyHpIcon.style.color = hpColor;
+                const frostDot = document.getElementById('wavy-frost-dot');
+                if (frostDot) frostDot.style.display = (player.frostLevel || 0) > 0.25 ? 'inline-flex' : 'none';
+
+                const wavyShieldWrap = document.getElementById('wavy-shield-wrap');
+                const wavyShieldArc = document.getElementById('wavy-shield-arc');
+                if (wavyShieldWrap && wavyShieldArc) {
+                    if (player.shield > 0) {
+                        wavyShieldWrap.style.display = 'inline-flex';
+                        wavyShieldArc.setAttribute('d', buildWavyArc(shieldPct, 1.45));
+                    } else wavyShieldWrap.style.display = 'none';
+                }
+            }
 
             const day = Math.floor(gameTime / DAY_DURATION_SECONDS) + 1;
             const timeInDay = gameTime % DAY_DURATION_SECONDS;
@@ -4919,7 +5036,7 @@
             if (gameState === 'start' || gameState === 'game_over' || handbookScreen.style.display === 'flex' || inventoryScreen.style.display === 'flex' || gameState === 'sleeping') return;
             const isOpening = chestScreen.style.display === 'none';
             if (isOpening && chest) { activeChest = chest; if (gameMode === 'solo') gameState = 'paused'; chestScreen.style.display = 'flex'; updateChestScreen(); }
-            else { activeChest = null; if (gameMode === 'solo') gameState = 'playing'; chestScreen.style.display = 'none'; }
+            else { if (activeChest) Online.syncObject(activeChest); activeChest = null; if (gameMode === 'solo') gameState = 'playing'; chestScreen.style.display = 'none'; }
         }
         function updateInventoryScreen() {
             const g = document.getElementById('inventory-grid'); g.innerHTML = '';
@@ -5231,7 +5348,7 @@
                             if (placedObjects.some(o => o.type === 'CAMPFIRE' && Math.hypot(ox - o.x, oy - o.y) < CAMPFIRE_PLACEMENT_RANGE)) showNotification("Слишком близко к другому костру!", "local_fire_department");
                             else { const co = { id: `CAMPFIRE_${gx}_${gy}`, type: 'CAMPFIRE', x: ox, y: oy, fuel: CAMPFIRE_FUEL_PER_WOOD }; placedObjects.push(co); Online.syncObject(co); removeItemFromInventory(player.inventory, ITEM_TYPES.CAMPFIRE, 1); }
                         } else if (!isContinuous && sel.type === ITEM_TYPES.DOOR && countItems(ITEM_TYPES.DOOR) > 0) { const doo = { id: `DOOR_${gx}_${gy}`, type: 'DOOR', x: ox, y: oy, isOpen: false }; placedObjects.push(doo); Online.syncObject(doo); removeItemFromInventory(player.inventory, ITEM_TYPES.DOOR, 1); }
-                        else if (!isContinuous && sel.type === ITEM_TYPES.CHEST && countItems(ITEM_TYPES.CHEST) > 0) { const cho = { id: `CHEST_${gx}_${gy}`, type: 'CHEST', x: ox, y: oy, inventory: Array(15).fill(null) }; placedObjects.push(cho); Online.syncObject(cho); removeItemFromInventory(player.inventory, ITEM_TYPES.CHEST, 1); }
+                        else if (!isContinuous && sel.type === ITEM_TYPES.CHEST && countItems(ITEM_TYPES.CHEST) > 0) { const cho = { id: `${currentRoom.id === 'public' ? '' : currentRoom.id + '_'}CHEST_${gx}_${gy}`, type: 'CHEST', x: ox, y: oy, inventory: Array(15).fill(null) }; placedObjects.push(cho); Online.syncObject(cho); removeItemFromInventory(player.inventory, ITEM_TYPES.CHEST, 1); }
                         else if (!isContinuous && sel.type === ITEM_TYPES.BED && countItems(ITEM_TYPES.BED) > 0) { const bdo = { id: `BED_${gx}_${gy}`, type: 'BED', x: ox, y: oy, uses: 3 }; placedObjects.push(bdo); Online.syncObject(bdo); removeItemFromInventory(player.inventory, ITEM_TYPES.BED, 1); }
                     }
                 }
@@ -5719,21 +5836,13 @@
         document.getElementById('worlds-close-button').addEventListener('click', () => { SFX.uiClose(); worldsScreen.style.display = 'none'; });
         worldsScreen.addEventListener('click', (e) => { if (e.target === worldsScreen) { SFX.uiClose(); worldsScreen.style.display = 'none'; } });
 
-        document.getElementById('join-code-btn').addEventListener('click', async () => {
-            const code = document.getElementById('join-code-input').value;
-            const room = await Online.lookupRoomByCode(code);
-            if (!room) { showNotification('Мир с таким кодом не найден', 'search_off'); return; }
-            enterSelectedRoom(room);
-        });
-
         document.getElementById('create-world-btn').addEventListener('click', async () => {
             const name = document.getElementById('new-world-name').value;
             const seed = document.getElementById('new-world-seed').value;
-            const isPrivate = document.getElementById('new-world-private').checked;
             try {
-                const room = await Online.createRoom(name, selectedRoomLimit, isPrivate, seed);
+                const room = await Online.createRoom(name, selectedRoomLimit, false, seed);
                 SFX.craft(); Haptics.trigger('success', true);
-                showNotification(isPrivate ? `Создан приватный мир • Код: ${room.code}` : `Мир «${room.name}» создан!`, 'public');
+                showNotification(`Мир «${room.name}» создан!`, 'public');
                 enterSelectedRoom(room);
             } catch (e) {
                 showNotification('Не удалось создать мир (нет сети)', 'wifi_off');
@@ -6019,4 +6128,4 @@
     </script>
 </body>
 
-</html>n
+</html>
