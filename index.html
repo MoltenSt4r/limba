@@ -2797,9 +2797,13 @@
 
             function pushDrop(dropObj) {
                 if (gameMode !== 'online' || !connected || !db || !dropObj || dropObj.netId) return;
-                const ref = db.ref('drops').push();
-                dropObj.netId = ref.key;
-                ref.set({ roomId: currentRoom.id, x: Math.round(dropObj.x), y: Math.round(dropObj.y), item: serializeItem(dropObj.item), ts: Date.now() }).catch(() => {});
+                try {
+                    const serialized = serializeItem(dropObj.item);
+                    if (!serialized) return;
+                    const ref = db.ref('drops').push();
+                    dropObj.netId = ref.key;
+                    ref.set({ roomId: currentRoom.id, x: Math.round(dropObj.x || 0), y: Math.round(dropObj.y || 0), item: serialized, ts: Date.now() }).catch(() => {});
+                } catch (err) {}
             }
 
             function updateDropPos(dropObj) {
@@ -3134,7 +3138,13 @@
         }
 
         // Save / Load (now properly saves biomeMap, traps, lastDay, entity maxHealth/phase/aggressionTimer!)
-        function serializeItem(item) { return item ? { typeId: item.type.id, count: item.count, durability: item.durability, maxDurability: item.maxDurability } : null; }
+        function serializeItem(item) {
+            if (!item || !item.type) return null;
+            const out = { typeId: item.type.id, count: item.count || 1 };
+            if (item.durability !== undefined && Number.isFinite(item.durability)) out.durability = item.durability;
+            if (item.maxDurability !== undefined && Number.isFinite(item.maxDurability)) out.maxDurability = item.maxDurability;
+            return out;
+        }
         function deserializeItem(d) {
             if (!d) return null;
             const t = Object.values(ITEM_TYPES).find(it => it.id === d.typeId);
@@ -3758,6 +3768,7 @@
                 pickupDelay: tossFromPlayer ? 1.35 : 0.75,
                 item: { ...item }
             };
+            if (droppedItems.length > 80) droppedItems.shift();
             droppedItems.push(dropObj);
             if (gameMode === 'online' && Online.isConnected()) {
                 Online.pushDrop(dropObj);
@@ -3837,7 +3848,9 @@
 
         function giveOrDropMobLoot(e, itemType, count = 1) {
             if (gameMode === 'online' && Online.isConnected()) {
-                spawnDroppedItem({ type: itemType, count, durability: itemType.durability, maxDurability: itemType.durability }, false, e.x, e.y);
+                const lootObj = { type: itemType, count };
+                if (itemType.durability !== undefined) { lootObj.durability = itemType.durability; lootObj.maxDurability = itemType.durability; }
+                spawnDroppedItem(lootObj, false, e.x, e.y);
             } else {
                 addItemToInventory(itemType, count);
             }
@@ -3869,6 +3882,9 @@
             for (let i = entities.length - 1; i >= 0; i--) {
                 const e = entities[i]; if (!e) continue;
                 if (e.health <= 0) {
+                    entities.splice(i, 1);
+                    if (e._dead) continue;
+                    e._dead = true;
                     const mult = e._lootMult || 1;
                     spawnParticles(e.x, e.y, e.isBoss ? '#f0f' : '#aaa', e.isBoss ? 18 : 8, 120); SFX.mobDeath(e.isBoss); if (e.isBoss) Haptics.trigger('success', true);
                     if (e.type === ENTITY_TYPES.STATUE) { giveOrDropMobLoot(e, ITEM_TYPES.STONE, 5 * mult); if (Math.random() < 0.2) giveOrDropMobLoot(e, ITEM_TYPES.DARK_ORB, mult); }
@@ -3886,7 +3902,7 @@
                         giveOrDropMobLoot(e, drops[Math.floor(Math.random() * drops.length)], 1);
                         showNotification(`Босс повержен!`, "emoji_events");
                     }
-                    entities.splice(i, 1); continue;
+                    continue;
                 }
 
                 if (e.hitTimer > 0) e.hitTimer -= dt;
@@ -6003,4 +6019,4 @@
     </script>
 </body>
 
-</html>
+</html>n
