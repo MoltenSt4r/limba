@@ -138,9 +138,15 @@
 
         .m3-group { display: flex; flex-direction: column; gap: 3px; }
         .m3-group-item {
+            position: relative;
+            overflow: hidden;
             background-color: color-mix(in srgb, var(--md-surface-container) 82%, transparent);
             border-radius: 6px;
             transition: background-color 0.22s ease, transform 0.28s var(--md-spring-smooth);
+        }
+        .m3-group-item.is-pressed {
+            transform: scale(0.982);
+            background-color: var(--md-surface-container-high);
         }
         html[data-blur="off"] .m3-group-item { background-color: var(--md-surface-container); }
         .m3-group-item:first-child { border-top-left-radius: 22px; border-top-right-radius: 22px; }
@@ -875,27 +881,55 @@
             box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
         }
 
-        /* === BIOME TRANSITION BANNER === */
+        /* === BIOME TRANSITION BANNER (BOTTOM ABOVE HOTBAR) === */
         #biome-banner {
             position: fixed;
-            top: calc(var(--ui-padding) + 58px);
+            bottom: calc(var(--ui-padding) + var(--slot-size) + 26px);
             left: 50%;
-            transform: translate(-50%, -14px) scale(0.95);
-            padding: 10px 22px;
+            transform: translate(-50%, 14px) scale(0.95);
+            padding: 9px 20px;
             border-radius: 999px;
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 2px;
             pointer-events: none;
-            z-index: 30;
+            z-index: 25;
             opacity: 0;
-            transition: opacity 0.48s var(--md-ease-decelerate), transform 0.56s var(--md-spring-smooth);
+            transition: opacity 0.45s var(--md-ease-decelerate), transform 0.52s var(--md-spring-smooth);
         }
         #biome-banner.visible {
             opacity: 1;
             transform: translate(-50%, 0) scale(1);
         }
+        .notification-message.toast-bump {
+            animation: m3ToastBump 0.28s var(--md-spring);
+        }
+        @keyframes m3ToastBump {
+            0% { transform: scale(0.95); }
+            55% { transform: scale(1.07); }
+            100% { transform: scale(1); }
+        }
+        /* === EPHEMERAL OVERHEAD CHAT BAR === */
+        #chat-input-bar {
+            position: fixed;
+            bottom: calc(var(--ui-padding) + var(--slot-size) + 24px);
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(360px, 88vw);
+            padding: 6px 6px 6px 14px;
+            border-radius: 999px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            z-index: 150;
+            pointer-events: auto;
+        }
+        #chat-text-input {
+            flex: 1; min-width: 0; background: transparent;
+            color: var(--md-on-surface); font-size: 13.5px; font-weight: 500; outline: none;
+        }
+        #chat-text-input::placeholder { color: var(--md-on-surface-variant); opacity: 0.72; }
         #biome-banner-title {
             font-size: 14px;
             font-weight: 700;
@@ -1095,10 +1129,20 @@
                         <div class="settings-row-icon"><span class="material-symbols-rounded">volume_up</span></div>
                         <div>
                             <div class="settings-row-title">Звуковые эффекты</div>
-                            <div class="settings-row-sub">Шаги, удары, крафт и атмосфера</div>
+                            <div class="settings-row-sub">Шаги, удары, гроза, костёр и существа</div>
                         </div>
                     </div>
                     <button id="switch-sound" type="button" role="switch" aria-checked="true" class="m3-switch"><span class="m3-switch-thumb"></span></button>
+                </div>
+                <div class="m3-group-item settings-row">
+                    <div class="settings-row-left">
+                        <div class="settings-row-icon"><span class="material-symbols-rounded">music_note</span></div>
+                        <div>
+                            <div class="settings-row-title">Музыка</div>
+                            <div class="settings-row-sub">Адаптивный саундтрек под биом и бой</div>
+                        </div>
+                    </div>
+                    <button id="switch-music" type="button" role="switch" aria-checked="true" class="m3-switch"><span class="m3-switch-thumb"></span></button>
                 </div>
                 <div class="m3-group-item settings-row">
                     <div class="settings-row-left">
@@ -1283,6 +1327,7 @@
         <div id="online-sleep-bar" class="m3-surface-tonal m3-modal-anim"><span class="material-symbols-rounded icon-filled" style="color:var(--md-primary);font-size:20px;">bedtime</span><span id="online-sleep-text" class="tabular-nums">Спят: 1 / 1</span><button id="wake-up-button" type="button" class="m3-btn-spring m3-btn-tonal" style="height:36px;padding:0 16px;font-size:13px;">Встать</button></div>
         <div id="notification-container"></div>
         <div id="biome-banner" class="m3-surface-tonal"><div id="biome-banner-title">Равнины Лимбо</div><div id="biome-banner-sub">Спокойные земли</div></div>
+        <div id="chat-input-bar" class="m3-surface-tonal m3-modal-anim"><input id="chat-text-input" type="text" maxlength="64" placeholder="Сказать рядом (без истории)..." autocomplete="off"><button id="chat-send-btn" type="button" class="m3-btn-spring m3-icon-btn" style="width:36px;height:36px;background:var(--md-primary);color:var(--md-on-primary);"><span class="material-symbols-rounded icon-filled" style="font-size:18px;">send</span></button></div>
 
         <!-- TOP HUD -->
         <div id="top-bar">
@@ -1338,6 +1383,9 @@
                 <div class="hud-action-pill m3-surface-tonal">
                     <button id="inventory-button-hud" type="button" class="m3-btn-spring hud-action-btn" title="Инвентарь (E)">
                         <span class="material-symbols-rounded">backpack</span>
+                    </button>
+                    <button id="chat-open-button" type="button" class="m3-btn-spring hud-action-btn" style="display: none;" title="Чат (T)">
+                        <span class="material-symbols-rounded">chat_bubble</span>
                     </button>
                     <button id="handbook-button" type="button" class="m3-btn-spring hud-action-btn" title="Справочник">
                         <span class="material-symbols-rounded">menu_book</span>
@@ -1508,6 +1556,7 @@
         const uiSettings = {
             blurEnabled: safeGetItem('limbo_blur') !== 'off',
             soundEnabled: safeGetItem('limbo_sound') !== 'off',
+            musicEnabled: safeGetItem('limbo_music') !== 'off',
             hapticsEnabled: safeGetItem('limbo_haptics') !== 'off',
             forceJoystick: safeGetItem('limbo_joystick') === 'on'
         };
@@ -1746,16 +1795,81 @@
                     playTone(1175, 0.20, 'sine', 0.055, 1568, 0.04, 0.48);
                 }
             },
-            mobDeath: (isBoss = false) => {
-                if (isBoss) {
-                    playTone(88, 0.55, 'sine', 0.24, 28, 0, 0.5);
-                    playFoley(0.45, 900, 120, 'lowpass', 0.22, 1.0, true, 0.03, 0.55);
-                    playTone(330, 0.45, 'sine', 0.08, 495, 0.12, 0.55);
-                    playTone(495, 0.55, 'sine', 0.07, 660, 0.22, 0.6);
-                } else {
-                    playFoley(0.18, 1200, 220, 'bandpass', 0.13, 1.3, true, 0, 0.32);
-                    playTone(170, 0.15, 'sine', 0.09, 54, 0, 0.28);
+            mobHurt: (type) => {
+                const j = 0.9 + Math.random() * 0.2;
+                if (type === 'SHADOW') {
+                    playFoley(0.14, 1600 * j, 420, 'bandpass', 0.16, 2.8, true, 0, 0.4);
+                    playTone(210 * j, 0.11, 'sine', 0.08, 95, 0, 0.3);
+                } else if (type === 'HUMAN' || type === 'MUTANT_HUMAN') {
+                    const low = type === 'MUTANT_HUMAN' ? 0.62 : 1.0;
+                    playTone(155 * low * j, 0.12, 'triangle', 0.14, 92 * low, 0, 0.22);
+                    playFoley(0.08, 620 * low, 240, 'bandpass', 0.12, 1.8, true, 0, 0.18);
+                } else if (type === 'ANGEL' || type === 'ARCHANGEL') {
+                    playTone(987 * j, 0.20, 'sine', 0.08, 784 * j, 0, 0.55);
+                    playTone(1480 * j, 0.16, 'sine', 0.05, 1175 * j, 0.02, 0.55);
+                } else if (type === 'FALSE_ANGEL') {
+                    playTone(932 * j, 0.18, 'triangle', 0.07, 660 * j, 0, 0.5);
+                    playTone(995 * j, 0.18, 'sine', 0.05, 622 * j, 0.01, 0.5);
+                } else if (type === 'STATUE') {
+                    playTone(165 * j, 0.09, 'sine', 0.16, 68, 0, 0.32);
+                    playFoley(0.09, 1900 * j, 520, 'bandpass', 0.20, 2.2, false, 0, 0.35);
+                } else if (type === 'MIMIC') {
+                    playTone(215 * j, 0.09, 'triangle', 0.14, 110, 0, 0.25);
+                    playFoley(0.08, 1250 * j, 420, 'bandpass', 0.18, 2.0, true, 0, 0.25);
+                } else if (type === 'DEMON') {
+                    playTone(96 * j, 0.16, 'sawtooth', 0.12, 54, 0, 0.38);
+                    playFoley(0.12, 540 * j, 180, 'lowpass', 0.16, 1.2, true, 0, 0.35);
+                } else if (type === 'VOID') {
+                    playTone(76 * j, 0.22, 'sine', 0.16, 148, 0, 0.55);
+                    playFoley(0.16, 2200 * j, 340, 'bandpass', 0.14, 3.0, true, 0, 0.55);
                 }
+            },
+            mobAttack: (type) => {
+                const j = 0.9 + Math.random() * 0.2;
+                if (type === 'SHADOW') {
+                    playFoley(0.16, 2100 * j, 380, 'bandpass', 0.14, 3.2, true, 0, 0.45);
+                } else if (type === 'HUMAN' || type === 'MUTANT_HUMAN') {
+                    const low = type === 'MUTANT_HUMAN' ? 0.55 : 1.0;
+                    playTone(130 * low * j, 0.15, 'triangle', 0.15, 70 * low, 0, 0.25);
+                    playFoley(0.11, 900 * low, 280, 'bandpass', 0.14, 1.4, true, 0, 0.22);
+                } else if (type === 'STATUE') {
+                    playTone(95 * j, 0.18, 'sine', 0.22, 36, 0, 0.38);
+                    playFoley(0.14, 1300 * j, 260, 'bandpass', 0.22, 1.5, false, 0, 0.38);
+                } else if (type === 'MIMIC') {
+                    playFoley(0.07, 2400 * j, 620, 'bandpass', 0.22, 2.2, false, 0, 0.25);
+                    playTone(190 * j, 0.08, 'triangle', 0.14, 82, 0.015, 0.25);
+                } else if (type === 'DEMON') {
+                    playTone(84 * j, 0.28, 'sawtooth', 0.14, 48, 0, 0.48);
+                } else if (type === 'VOID') {
+                    playTone(68 * j, 0.32, 'sine', 0.18, 38, 0, 0.6);
+                    playFoley(0.22, 1800, 260, 'bandpass', 0.15, 2.5, true, 0, 0.55);
+                }
+            },
+            mobDeath: (isBoss = false, type = 'SHADOW') => {
+                if (isBoss) {
+                    playTone(78, 0.72, 'sine', 0.26, 24, 0, 0.6);
+                    playFoley(0.60, 1100, 100, 'lowpass', 0.26, 1.0, true, 0.03, 0.62);
+                    playTone(330, 0.50, 'sine', 0.08, 495, 0.14, 0.6);
+                    playTone(495, 0.62, 'sine', 0.07, 660, 0.25, 0.65);
+                } else if (type === 'STATUE') {
+                    playFoley(0.32, 1400, 180, 'bandpass', 0.26, 1.2, false, 0, 0.45);
+                    playTone(92, 0.28, 'sine', 0.18, 34, 0.02, 0.4);
+                } else if (type === 'MIMIC') {
+                    playFoley(0.22, 1100, 260, 'bandpass', 0.22, 1.5, true, 0, 0.32);
+                    playTone(165, 0.18, 'triangle', 0.12, 58, 0.03, 0.3);
+                } else if (type === 'ANGEL' || type === 'FALSE_ANGEL') {
+                    [784, 659, 523].forEach((f, idx) => playTone(f, 0.32, 'sine', 0.06, f * 0.94, idx * 0.08, 0.6));
+                } else if (type === 'HUMAN') {
+                    playTone(140, 0.24, 'triangle', 0.13, 62, 0, 0.28);
+                    playFoley(0.18, 520, 160, 'lowpass', 0.14, 1.0, true, 0.03, 0.25);
+                } else {
+                    playFoley(0.26, 1500, 180, 'bandpass', 0.15, 2.2, true, 0, 0.45);
+                    playTone(165, 0.20, 'sine', 0.10, 48, 0, 0.35);
+                }
+            },
+            caveDrip: () => {
+                const f = 920 + Math.random() * 520;
+                playTone(f, 0.09, 'sine', 0.045, f * 1.48, 0, 0.72);
             },
             hurt: () => {
                 playTone(95, 0.20, 'sine', 0.22, 34, 0, 0.28);
@@ -1834,19 +1948,284 @@
                 playFoley(0.45, 340, 90, 'lowpass', 0.18, 1.2, true, 0, 0.45);
             },
             thunder: () => {
-                playTone(58, 0.95, 'sine', 0.24, 28, 0, 0.65);
-                playFoley(0.85, 280, 65, 'lowpass', 0.26, 0.9, true, 0.04, 0.65);
-                playFoley(0.55, 620, 140, 'bandpass', 0.12, 1.1, true, 0.12, 0.6);
+                const ac = ensureAudio(); if (!ac || !masterOut || !pinkNoiseBuf) return;
+                // Stage 1: sharp lightning crack transient
+                playFoley(0.09, 3400, 680, 'bandpass', 0.24, 1.1, false, 0, 0.5);
+                playFoley(0.16, 1400, 260, 'bandpass', 0.20, 0.9, true, 0.03, 0.6);
+                // Stage 2: deep rolling multi-wave thunder rumble (2.3s)
+                playTone(56, 1.85, 'sine', 0.26, 24, 0.05, 0.72);
+                playFoley(1.6, 220, 58, 'lowpass', 0.30, 0.8, true, 0.08, 0.75);
+                playFoley(1.4, 340, 82, 'bandpass', 0.18, 1.0, true, 0.32, 0.75);
+                playFoley(1.3, 180, 48, 'lowpass', 0.22, 0.7, true, 0.68, 0.8);
+            },
+            shieldBlock: () => {
+                playTone(290, 0.12, 'triangle', 0.16, 140, 0, 0.35);
+                playTone(860, 0.16, 'sine', 0.08, 620, 0.008, 0.42);
+                playFoley(0.07, 1900, 700, 'bandpass', 0.16, 2.0, false, 0, 0.25);
+            },
+            iceFreeze: () => {
+                playTone(1760, 0.22, 'sine', 0.07, 2349, 0, 0.5);
+                playTone(2637, 0.18, 'sine', 0.045, 3136, 0.03, 0.55);
+                playFoley(0.11, 4200, 1800, 'highpass', 0.09, 1.4, false, 0, 0.35);
+            },
+            berryEat: () => {
+                playFoley(0.055, 1900, 850, 'bandpass', 0.11, 1.8, false, 0, 0.08);
+                playFoley(0.05, 2200, 950, 'bandpass', 0.09, 1.8, false, 0.075, 0.08);
+                playTone(520, 0.07, 'sine', 0.045, 680, 0.09, 0.18);
+            },
+            brewDrink: () => {
+                playTone(260, 0.08, 'sine', 0.07, 420, 0, 0.2);
+                playTone(320, 0.09, 'sine', 0.065, 510, 0.09, 0.22);
+                playTone(523, 0.18, 'sine', 0.055, 784, 0.18, 0.42);
+            },
+            mobAlert: (type) => {
+                if (type === 'STATUE') {
+                    playFoley(0.28, 520, 160, 'bandpass', 0.18, 2.6, true, 0, 0.45);
+                    playTone(110, 0.25, 'triangle', 0.12, 74, 0, 0.4);
+                } else if (type === 'MIMIC') {
+                    playFoley(0.08, 1600, 480, 'bandpass', 0.20, 1.6, false, 0, 0.3);
+                    playTone(185, 0.14, 'sawtooth', 0.09, 92, 0.03, 0.32);
+                } else {
+                    playFoley(0.22, 950, 320, 'bandpass', 0.08, 2.2, true, 0, 0.5);
+                }
+            },
+            chatPop: () => {
+                playTone(540, 0.06, 'sine', 0.06, 820, 0, 0.22);
+                playFoley(0.025, 2200, 1100, 'bandpass', 0.04, 2.2, false, 0, 0.1);
             },
             caveEnter: () => {
                 playFoley(0.45, 320, 110, 'lowpass', 0.14, 1.4, true, 0, 0.65);
                 playTone(110, 0.75, 'sine', 0.09, 82, 0.02, 0.7);
                 playTone(164.8, 0.65, 'sine', 0.055, 146.8, 0.12, 0.7);
             },
+            campfireCrackle: () => {
+                const j = 0.8 + Math.random() * 0.4;
+                playFoley(0.032, 3200 * j, 1400, 'highpass', 0.055, 1.6, false, 0, 0.18);
+                if (Math.random() < 0.45) playFoley(0.06, 520 * j, 220, 'bandpass', 0.04, 1.2, true, 0.02, 0.22);
+            },
+            heartbeat: () => {
+                playTone(62, 0.12, 'sine', 0.20, 38, 0, 0.22);
+                playTone(54, 0.15, 'sine', 0.14, 32, 0.16, 0.25);
+            },
+            shadowWhisper: () => {
+                const j = 0.85 + Math.random() * 0.3;
+                playFoley(0.42, 1100 * j, 420, 'bandpass', 0.07, 4.5, true, 0, 0.65);
+                playFoley(0.35, 1800 * j, 760, 'bandpass', 0.045, 5.2, true, 0.08, 0.65);
+            },
+            angelChime: () => {
+                const notes = [880, 1108.7, 1318.5, 1760];
+                const f = notes[Math.floor(Math.random() * notes.length)];
+                playTone(f, 0.48, 'sine', 0.038, f * 1.005, 0, 0.65);
+            },
+            ambientWind: () => {
+                playFoley(1.35, 340, 160, 'bandpass', 0.045, 2.2, true, 0, 0.6);
+            },
+            projectileShoot: () => {
+                playFoley(0.14, 2400, 520, 'bandpass', 0.11, 1.6, true, 0, 0.35);
+                playTone(620, 0.15, 'sine', 0.075, 220, 0, 0.38);
+            },
+            compassPing: () => {
+                playTone(1046, 0.09, 'sine', 0.05, 1318, 0, 0.4);
+                playTone(1568, 0.14, 'sine', 0.035, 1568, 0.05, 0.45);
+            },
+            voidHum: () => {
+                playTone(82, 0.55, 'sine', 0.11, 64, 0, 0.6);
+                playTone(123, 0.48, 'triangle', 0.05, 98, 0.03, 0.6);
+            },
+            sleepLullaby: () => {
+                [392, 493.9, 587.3, 440].forEach((f, i) => playTone(f, 0.5, 'sine', 0.04, f * 0.99, i * 0.14, 0.6));
+            },
+            invMove: () => {
+                playFoley(0.032, 1350, 620, 'bandpass', 0.065, 1.8, true, 0, 0.1);
+                playTone(320, 0.04, 'sine', 0.035, 420, 0, 0.1);
+            },
             gameOver: () => {
                 [293.7, 261.6, 220, 174.6].forEach((f, idx) => playTone(f, 0.6, 'sine', 0.07, f * 0.96, idx * 0.18, 0.6));
             }
         };
+
+        // Real-Time Procedural Ambient Soundscape Engine (continuous living wind/cavern/void bed!)
+        const AmbientEngine = (() => {
+            let started = false, windGain = null, windFilter = null, droneOsc = null, droneGain = null, lfoOsc = null;
+            function start() {
+                if (started || !uiSettings.soundEnabled) return;
+                const ac = ensureAudio();
+                if (!ac || !masterOut || !pinkNoiseBuf) return;
+                try {
+                    started = true;
+                    const src = ac.createBufferSource();
+                    src.buffer = pinkNoiseBuf; src.loop = true;
+                    windFilter = ac.createBiquadFilter();
+                    windFilter.type = 'bandpass'; windFilter.frequency.value = 280; windFilter.Q.value = 1.6;
+                    windGain = ac.createGain(); windGain.gain.value = 0.0;
+
+                    // Slow LFO modulating wind pitch organically
+                    lfoOsc = ac.createOscillator();
+                    const lfoGain = ac.createGain();
+                    lfoOsc.frequency.value = 0.14; lfoGain.gain.value = 95;
+                    lfoOsc.connect(lfoGain); lfoGain.connect(windFilter.frequency);
+                    lfoOsc.start();
+
+                    src.connect(windFilter); windFilter.connect(windGain); windGain.connect(masterOut);
+                    if (reverbSend) windGain.connect(reverbSend);
+                    src.start();
+
+                    // Deep subtle sub-drone for Mines & Strange Valley
+                    droneOsc = ac.createOscillator();
+                    droneOsc.type = 'sine'; droneOsc.frequency.value = 55;
+                    droneGain = ac.createGain(); droneGain.gain.value = 0.0;
+                    droneOsc.connect(droneGain); droneGain.connect(masterOut);
+                    droneOsc.start();
+                } catch (e) { started = false; }
+            }
+
+            function update(gState, biomeId, weatherType, isNight) {
+                if (!uiSettings.soundEnabled) {
+                    if (windGain && audioCtx) windGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.3);
+                    if (droneGain && audioCtx) droneGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.3);
+                    return;
+                }
+                if (!started) return;
+                const t = audioCtx.currentTime;
+                if (gState !== 'playing') {
+                    windGain.gain.setTargetAtTime(0.018, t, 0.6);
+                    windFilter.frequency.setTargetAtTime(220, t, 0.6);
+                    droneGain.gain.setTargetAtTime(0.008, t, 0.6);
+                    return;
+                }
+                let wVol = 0.028, wFreq = 260, dVol = 0.0, dFreq = 55;
+                if (biomeId === BIOME_TYPES.SNOW_WASTE) { wVol = 0.068; wFreq = 520; }
+                else if (biomeId === BIOME_TYPES.MINE) { wVol = 0.022; wFreq = 140; dVol = 0.026; dFreq = 49; }
+                else if (biomeId === BIOME_TYPES.STRANGE_VALLEY) { wVol = 0.036; wFreq = 320; dVol = 0.032; dFreq = 62; }
+                else if (isNight) { wVol = 0.042; wFreq = 220; }
+                if (weatherType === 'RAIN') { wVol += 0.035; wFreq = Math.max(wFreq, 640); }
+                else if (weatherType === 'STORM') { wVol += 0.065; wFreq = Math.max(wFreq, 780); }
+                windGain.gain.setTargetAtTime(wVol, t, 0.5);
+                windFilter.frequency.setTargetAtTime(wFreq, t, 0.6);
+                droneGain.gain.setTargetAtTime(dVol, t, 0.8);
+                droneOsc.frequency.setTargetAtTime(dFreq, t, 0.8);
+            }
+
+            window.addEventListener('pointerdown', start, { passive: true });
+            window.addEventListener('keydown', start, { passive: true });
+            return { start, update };
+        })();
+
+        // Exact Event-Driven Soundtrack Engine (Biomes use ONLY real-time AmbientEngine; repo tracks trigger strictly on the 11 rules!)
+        const MusicPlayer = (() => {
+            const BASE = 'https://raw.githubusercontent.com/MoltenSt4r/limba/main/music/';
+            const TRACKS = {
+                menu:           { url: BASE + 'donot.wav', loop: true, vol: 0.34 },
+                gameover:       { url: BASE + 'die.wav', loop: false, vol: 0.42 },
+                ruins:          { url: BASE + 'likeinegypt.mp3', loop: true, vol: 0.34 },
+                boss_archangel: { url: BASE + 'clearly%20nothing.mp3', loop: true, vol: 0.40 },
+                boss_demon:     { url: BASE + 'night%20air.mp3', loop: true, vol: 0.40 },
+                boss_mutant:    { url: BASE + 'stranger%20with%20a%20shotgun.mp3', loop: true, vol: 0.40 },
+                boss_void:      { url: BASE + 'never%20mind.mp3', loop: true, vol: 0.40 },
+                low_hp_night:   { url: BASE + 'void.mp3', loop: true, vol: 0.36 },
+                low_hp_day:     { url: BASE + 'death%20is%20near.mp3', loop: true, vol: 0.36 },
+                rotting_20:     { url: BASE + 'ur%20mind%20is%20rotting%20flesh.mp3', loop: false, vol: 0.42 },
+                killer_50:      { url: BASE + 'chose%20now.wav', loop: true, vol: 0.38 }
+            };
+            const pool = {};
+            let currentKey = null, unlocked = false, fadeRaf = null, desiredKey = 'menu';
+            let rottingActive = false;
+
+            function getAudio(key) {
+                if (!TRACKS[key]) return null;
+                if (!pool[key]) {
+                    const a = new Audio(TRACKS[key].url);
+                    a.loop = TRACKS[key].loop;
+                    a.preload = 'none';
+                    a.volume = 0;
+                    if (key === 'rotting_20') {
+                        a.addEventListener('ended', () => {
+                            rottingActive = false;
+                            if (currentKey === 'rotting_20') currentKey = null;
+                        });
+                    }
+                    pool[key] = a;
+                }
+                return pool[key];
+            }
+
+            function stepFade() {
+                let active = false;
+                for (const k in pool) {
+                    const a = pool[k];
+                    const target = (uiSettings.musicEnabled && unlocked && k === currentKey) ? (TRACKS[k].vol || 0.36) : 0;
+                    const diff = target - a.volume;
+                    if (Math.abs(diff) > 0.008) {
+                        a.volume = Math.max(0, Math.min(1, a.volume + diff * 0.07));
+                        active = true;
+                    } else {
+                        a.volume = target;
+                        if (target === 0 && !a.paused) { a.pause(); if (!TRACKS[k].loop) a.currentTime = 0; }
+                    }
+                }
+                if (active) fadeRaf = requestAnimationFrame(stepFade);
+                else fadeRaf = null;
+            }
+            function kickFade() { if (!fadeRaf) fadeRaf = requestAnimationFrame(stepFade); }
+
+            function playTrack(key) {
+                desiredKey = key;
+                if (!uiSettings.musicEnabled || !unlocked) return;
+                if (key === null) {
+                    if (currentKey !== null) { currentKey = null; kickFade(); }
+                    return;
+                }
+                if (!TRACKS[key] || currentKey === key) return;
+                currentKey = key;
+                const next = getAudio(key);
+                if (next) {
+                    if (!TRACKS[key].loop) next.currentTime = 0;
+                    next.play().catch(() => {});
+                }
+                kickFade();
+            }
+
+            function triggerRottingFlesh() {
+                rottingActive = true;
+                playTrack('rotting_20');
+            }
+
+            function unlock() {
+                if (unlocked) return;
+                unlocked = true;
+                if (uiSettings.musicEnabled && desiredKey) playTrack(desiredKey);
+            }
+            function setEnabled(on) {
+                if (on) { unlocked = true; if (desiredKey) playTrack(desiredKey); }
+                else { currentKey = null; kickFade(); }
+            }
+
+            function updateContext(gState, hour, hpPct, activeBoss, nearRuins, killerPts, holdingSword) {
+                if (gState === 'game_over') { rottingActive = false; playTrack('gameover'); return; }
+                if (gState === 'start') { rottingActive = false; playTrack('menu'); return; }
+                if (rottingActive) { playTrack('rotting_20'); return; }
+                // Boss fights
+                if (activeBoss) {
+                    if (activeBoss.type === ENTITY_TYPES.ARCHANGEL) { playTrack('boss_archangel'); return; }
+                    if (activeBoss.type === ENTITY_TYPES.DEMON) { playTrack('boss_demon'); return; }
+                    if (activeBoss.type === ENTITY_TYPES.MUTANT_HUMAN) { playTrack('boss_mutant'); return; }
+                    if (activeBoss.type === ENTITY_TYPES.VOID) { playTrack('boss_void'); return; }
+                }
+                // Low HP (< 30%)
+                const isNight = hour >= 20 || hour < 5;
+                if (hpPct < 30) { playTrack(isNight ? 'low_hp_night' : 'low_hp_day'); return; }
+                // Killer 50+ kills holding a sword
+                if (selectedCharacterId === 'killer' && killerPts >= 50 && holdingSword) { playTrack('killer_50'); return; }
+                // Near ancient ruins
+                if (nearRuins) { playTrack('ruins'); return; }
+                // Otherwise: pure real-time procedural ambient (no music track!)
+                playTrack(null);
+            }
+
+            window.addEventListener('pointerdown', unlock, { passive: true });
+            window.addEventListener('keydown', unlock, { passive: true });
+            return { playTrack, triggerRottingFlesh, setEnabled, updateContext, unlock };
+        })();
 
         // =========================================================================
         // 1. FIXED MONOCHROME AUTO-MORPHING NIMBUS WALLPAPER + BIOME DYNAMIC MD3 THEME
@@ -2022,7 +2401,7 @@
         // Expressive ripple + press squircle state + subtle haptic tap
         let activePressedBtn = null;
         document.addEventListener('pointerdown', (e) => {
-            const target = e.target.closest('.m3-btn-spring');
+            const target = e.target.closest('.m3-btn-spring, .m3-group-item');
             if (!target || target.disabled) return;
             activePressedBtn = target; target.classList.add('is-pressed');
             Haptics.trigger('light');
@@ -2049,6 +2428,7 @@
             document.documentElement.setAttribute('data-blur', uiSettings.blurEnabled ? 'on' : 'off');
             document.getElementById('switch-blur').setAttribute('aria-checked', String(uiSettings.blurEnabled));
             document.getElementById('switch-sound').setAttribute('aria-checked', String(uiSettings.soundEnabled));
+            document.getElementById('switch-music').setAttribute('aria-checked', String(uiSettings.musicEnabled));
             document.getElementById('switch-haptics').setAttribute('aria-checked', String(uiSettings.hapticsEnabled));
             document.getElementById('switch-joystick').setAttribute('aria-checked', String(uiSettings.forceJoystick));
             updateJoystickVisibility();
@@ -2057,7 +2437,8 @@
             return inventoryScreen.style.display === 'flex' ||
                    chestScreen.style.display === 'flex' ||
                    handbookScreen.style.display === 'flex' ||
-                   settingsScreen.style.display === 'flex';
+                   settingsScreen.style.display === 'flex' ||
+                   document.getElementById('chat-input-bar')?.style.display === 'flex';
         }
         function openSettings() {
             SFX.uiOpen();
@@ -2106,6 +2487,12 @@
             uiSettings.soundEnabled = !uiSettings.soundEnabled;
             safeSetItem('limbo_sound', uiSettings.soundEnabled ? 'on' : 'off'); applyUiSettings(); Haptics.trigger('light', true);
             if (uiSettings.soundEnabled) SFX.uiSwitch(true);
+        });
+        document.getElementById('switch-music').addEventListener('click', () => {
+            uiSettings.musicEnabled = !uiSettings.musicEnabled;
+            safeSetItem('limbo_music', uiSettings.musicEnabled ? 'on' : 'off');
+            applyUiSettings(); SFX.uiSwitch(uiSettings.musicEnabled); Haptics.trigger('light', true);
+            MusicPlayer.setEnabled(uiSettings.musicEnabled);
         });
         document.getElementById('switch-haptics').addEventListener('click', () => {
             uiSettings.hapticsEnabled = !uiSettings.hapticsEnabled;
@@ -2547,11 +2934,14 @@
                 const dot = document.getElementById('online-dot');
                 const cnt = document.getElementById('online-count');
                 if (!chip || !dot || !cnt) return;
+                const chatBtn = document.getElementById('chat-open-button');
                 if (gameMode !== 'online') {
                     chip.style.display = 'none';
+                    if (chatBtn) chatBtn.style.display = 'none';
                     return;
                 }
                 chip.style.display = 'inline-flex';
+                if (chatBtn) chatBtn.style.display = 'inline-flex';
                 if (connected) {
                     dot.classList.add('is-live');
                     const total = remotePlayers.size + (gameState !== 'start' ? 1 : 0);
@@ -2653,6 +3043,10 @@
                         prev.charId = v.charId || 'base'; prev.item = v.item || null;
                         prev.hp = v.hp ?? 100; prev.maxHp = v.maxHp ?? 100;
                         prev.sleeping = !!v.sleeping; prev.ts = v.ts || Date.now();
+                        if (v.chat && v.chat.ts && v.chat.ts !== prev.lastChatTs) {
+                            prev.lastChatTs = v.chat.ts;
+                            decryptChat(v.chat).then(txt => { if (txt) { prev.chatBubble = { text: txt, until: performance.now() + 5500 }; SFX.chatPop(); } });
+                        }
                     } else {
                         remotePlayers.set(id, {
                             x: v.x, y: v.y, tx: v.x, ty: v.y,
@@ -2828,7 +3222,7 @@
                 const sig = `${rx},${ry},${itemKey},${hp},${player.isSleeping ? 1 : 0}`;
                 if (!force && sig === lastSentSig && now - lastSentAt < 4000) return;
                 lastSentAt = now; lastSentSig = sig;
-                myPlayerRef.set({
+                myPlayerRef.update({
                     roomId: currentRoom.id, x: rx, y: ry, name: getNickname(), charId: selectedCharacterId,
                     item: itemKey, hp, maxHp, sleeping: !!player.isSleeping, ts: Date.now()
                 }).catch(() => {});
@@ -2945,6 +3339,71 @@
                 updateBadge();
             }
 
+            // Ephemeral AES-GCM-256 chat encryption (derived per-room key, zero chat history stored!)
+            let cachedRoomKey = null, cachedRoomKeyId = null;
+            async function getRoomCryptoKey() {
+                const kId = `${currentRoom.id}_${currentRoom.seed}`;
+                if (cachedRoomKey && cachedRoomKeyId === kId) return cachedRoomKey;
+                if (typeof crypto !== 'undefined' && crypto.subtle) {
+                    const raw = new TextEncoder().encode(`limbo_e2e_${kId}_v1`);
+                    const hash = await crypto.subtle.digest('SHA-256', raw);
+                    cachedRoomKey = await crypto.subtle.importKey('raw', hash, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+                    cachedRoomKeyId = kId;
+                    return cachedRoomKey;
+                }
+                return null;
+            }
+            async function encryptChat(text) {
+                try {
+                    const key = await getRoomCryptoKey();
+                    if (key) {
+                        const iv = crypto.getRandomValues(new Uint8Array(12));
+                        const enc = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(text));
+                        const toB64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+                        return { m: 'aes', iv: toB64(iv), ct: toB64(enc), ts: Date.now() };
+                    }
+                } catch (e) {}
+                // Fallback obfuscation for non-HTTPS local file testing
+                const bytes = new TextEncoder().encode(text);
+                const k = (currentRoom.seed || 133742) & 255;
+                const obf = Array.from(bytes, (b, i) => b ^ ((k + i * 31) & 255));
+                return { m: 'obf', ct: btoa(String.fromCharCode(...obf)), ts: Date.now() };
+            }
+            async function decryptChat(pkt) {
+                if (!pkt || !pkt.ct || Date.now() - (pkt.ts || 0) > 7000) return null;
+                try {
+                    const fromB64 = (s) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+                    if (pkt.m === 'aes' && pkt.iv) {
+                        const key = await getRoomCryptoKey();
+                        if (!key) return null;
+                        const dec = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(pkt.iv) }, key, fromB64(pkt.ct));
+                        return new TextDecoder().decode(dec).slice(0, 64);
+                    }
+                    if (pkt.m === 'obf') {
+                        const arr = fromB64(pkt.ct);
+                        const k = (currentRoom.seed || 133742) & 255;
+                        const raw = Uint8Array.from(arr, (b, i) => b ^ ((k + i * 31) & 255));
+                        return new TextDecoder().decode(raw).slice(0, 64);
+                    }
+                } catch (e) {}
+                return null;
+            }
+
+            let chatClearTimer = null;
+            async function sendChatMessage(rawText) {
+                const msg = String(rawText || '').trim().slice(0, 64);
+                if (!msg || !player) return;
+                player.chatBubble = { text: msg, until: performance.now() + 5500 };
+                SFX.chatPop(); Haptics.trigger('light', true);
+                if (gameMode !== 'online' || !connected || !myPlayerRef) return;
+                const pkt = await encryptChat(msg);
+                myPlayerRef.child('chat').set(pkt).catch(() => {});
+                clearTimeout(chatClearTimer);
+                chatClearTimer = setTimeout(() => {
+                    if (myPlayerRef) myPlayerRef.child('chat').remove().catch(() => {});
+                }, 6000);
+            }
+
             function sendPvpHit(targetUid, dmg, kbx, kby, slow = false) {
                 if (gameMode !== 'online' || !connected || !db || !targetUid || targetUid === uid) return;
                 const hitId = `pvp_${targetUid}_${Date.now()}_${Math.floor(Math.random() * 999)}`;
@@ -2957,26 +3416,99 @@
 
             return {
                 connect, disconnect, updateChunkSubscriptions, pushMyState,
-                fetchRoomsList, createRoom, lookupRoomByCode, checkRoomCapacity, syncTile, syncObject, removeObject, pushDrop, updateDropPos, claimDrop, removeDrop, syncWeather, sendPvpHit, pushMobsSnapshot, sendMobHit, triggerMorningSkip, isWorldHost, leaveWorld, getNickname,
+                fetchRoomsList, createRoom, lookupRoomByCode, checkRoomCapacity, syncTile, syncObject, removeObject, pushDrop, updateDropPos, claimDrop, removeDrop, syncWeather, sendPvpHit, sendChatMessage, pushMobsSnapshot, sendMobHit, triggerMorningSkip, isWorldHost, leaveWorld, getNickname,
                 isConnected: () => connected
             };
         })();
 
         const art = {
-            player: [['#ccc', '#ccc'], ['#888', '#888'], ['#888', '#888'], ['#444', '#444']],
+            player: [['#d4d4d8', '#cccccc'], ['#9a9aa6', '#888894'], ['#82828e', '#747480'], ['#484852', '#3a3a42']],
             player_sleeping: [['#d88', '#d88', '#c66', '#c66'], [null, '#ccc', '#ccc', null], [null, '#888', '#888', null]],
-            human: [['#f0d2a4', '#f0d2a4'], ['#3e84d4', '#3e84d4'], ['#3e84d4', '#3e84d4'], ['#5a3d24', '#5a3d24']],
-            tree: [[null, '#292', '#292', null], ['#292', '#3a3', '#3a3', '#292'], [null, '#643', '#643', null], [null, '#643', '#643', null]],
-            birch: [[null, '#ddd', '#111', null], ['#ddd', '#fff', '#111', '#ddd'], [null, '#eee', '#eee', null], [null, '#eee', '#eee', null]],
-            oak: [[null, '#282', '#282', null], ['#282', '#3a3', '#3a3', '#282'], [null, '#754', '#754', null], [null, '#754', '#754', null]],
-            sakura: [[null, '#fbc', '#fbc', null], ['#fbc', '#fce', '#fce', '#fbc'], [null, '#532', '#532', null], [null, '#532', '#532', null]],
-            void_tree: [[null, '#505', '#505', null], ['#505', '#808', '#808', '#505'], [null, '#202', '#202', null], [null, '#202', '#202', null]],
-            rock: [[null, '#888', null], ['#aaa', '#888', '#aaa'], ['#aaa', '#aaa', '#aaa']],
-            gold_node: [[null, '#da0', null], ['#860', '#fc0', '#860'], ['#860', '#da0', '#860']],
-            silver_node: [[null, '#ddd', null], ['#aaa', '#fff', '#aaa'], ['#aaa', '#ddd', '#aaa']],
-            platinum_node: [[null, '#bce', null], ['#9ab', '#eef', '#9ab'], ['#9ab', '#bce', '#9ab']],
-            shadow: (f) => [[null, f ? '#222' : '#111', null], [f ? '#333' : '#222', '#111', f ? '#333' : '#222'], [null, f ? '#222' : '#111', null]],
-            angel: (f) => [[f ? '#fff' : '#eee', '#fff', f ? '#fff' : '#eee'], [null, '#ddd', null]],
+            human: [['#f2d5a8', '#e5c494'], ['#468be0', '#3a78c4'], ['#3a78c4', '#3168ad'], ['#5e4026', '#4a311c']],
+            tree: [
+                [null, null, '#3c8d40', '#2e7031', null, null],
+                [null, '#3c8d40', '#4caf50', '#3c8d40', '#255c28', null],
+                ['#2e7031', '#4caf50', '#3c8d40', '#2e7031', '#255c28', '#1d471f'],
+                [null, '#255c28', '#795548', '#5d4037', '#1d471f', null],
+                [null, null, '#6d4c41', '#4e342e', null, null],
+                [null, null, '#5d4037', '#3e2723', null, null]
+            ],
+            birch: [
+                [null, null, '#9ccc65', '#7cb342', null, null],
+                [null, '#aed581', '#c5e1a5', '#9ccc65', '#689f38', null],
+                ['#7cb342', '#9ccc65', '#8bc34a', '#7cb342', '#558b2f', null],
+                [null, null, '#f5f5f5', '#212121', null, null],
+                [null, null, '#212121', '#eeeeee', null, null],
+                [null, null, '#e0e0e0', '#bdbdbd', null, null]
+            ],
+            oak: [
+                [null, '#33691e', '#558b2f', '#33691e', '#2e591c', null],
+                ['#33691e', '#689f38', '#7cb342', '#558b2f', '#33691e', '#264d16'],
+                ['#264d16', '#558b2f', '#689f38', '#467326', '#2e591c', '#1b3810'],
+                [null, '#264d16', '#8d6e63', '#5d4037', '#1b3810', null],
+                [null, null, '#795548', '#4e342e', null, null],
+                [null, '#5d4037', '#6d4c41', '#4e342e', '#3e2723', null]
+            ],
+            sakura: [
+                [null, null, '#f8bbd0', '#f48fb1', null, null],
+                [null, '#fce4ec', '#f8bbd0', '#f48fb1', '#ec407a', null],
+                ['#f48fb1', '#fce4ec', '#f8bbd0', '#f06292', '#d81b60', null],
+                [null, '#ec407a', '#6d4c41', '#4e342e', '#ad1457', null],
+                [null, null, '#5d4037', '#3e2723', null, null],
+                [null, null, '#4e342e', '#3e2723', null, null]
+            ],
+            void_tree: [
+                [null, null, '#c084fc', '#9333ea', null, null],
+                [null, '#a855f7', '#d8b4fe', '#7e22ce', '#581c87', null],
+                ['#7e22ce', '#a855f7', '#6b21a8', '#581c87', '#3b0764', null],
+                [null, null, '#3b0764', '#1e0536', null, null],
+                [null, null, '#2e1065', '#170426', null, null],
+                [null, null, '#1e0536', '#0f021a', null, null]
+            ],
+            rock: [
+                [null, null, '#94a3b8', '#788496', null, null],
+                [null, '#cbd5e1', '#94a3b8', '#64748b', '#475569', null],
+                ['#94a3b8', '#cbd5e1', '#94a3b8', '#64748b', '#475569', null],
+                ['#64748b', '#94a3b8', '#64748b', '#475569', '#334155', '#334155'],
+                [null, '#475569', '#475569', '#334155', '#1e293b', null]
+            ],
+            gold_node: [
+                [null, null, '#94a3b8', '#facc15', null, null],
+                [null, '#cbd5e1', '#fde047', '#ca8a04', '#64748b', null],
+                ['#788496', '#facc15', '#eab308', '#64748b', '#facc15', null],
+                ['#64748b', '#94a3b8', '#ca8a04', '#475569', '#eab308', '#334155'],
+                [null, '#475569', '#64748b', '#334155', '#1e293b', null]
+            ],
+            silver_node: [
+                [null, null, '#cbd5e1', '#f8fafc', null, null],
+                [null, '#e2e8f0', '#ffffff', '#94a3b8', '#64748b', null],
+                ['#788496', '#f8fafc', '#cbd5e1', '#64748b', '#e2e8f0', null],
+                ['#64748b', '#94a3b8', '#e2e8f0', '#475569', '#cbd5e1', '#334155'],
+                [null, '#475569', '#64748b', '#334155', '#1e293b', null]
+            ],
+            platinum_node: [
+                [null, null, '#93c5fd', '#e0f2fe', null, null],
+                [null, '#bfdbfe', '#ffffff', '#60a5fa', '#475569', null],
+                ['#64748b', '#e0f2fe', '#93c5fd', '#475569', '#bfdbfe', null],
+                ['#475569', '#94a3b8', '#60a5fa', '#334155', '#93c5fd', '#1e293b'],
+                [null, '#334155', '#475569', '#1e293b', '#0f172a', null]
+            ],
+            shadow: (f) => [
+                [null, null, f ? '#1e1b2e' : '#14121f', f ? '#27233a' : '#1a1728', null, null],
+                [null, '#14121f', '#09080f', '#09080f', '#1e1b2e', null],
+                [f ? '#1e1b2e' : null, '#09080f', '#f43f5e', '#09080f', '#f43f5e', f ? null : '#1e1b2e'],
+                [null, '#09080f', '#14121f', '#09080f', '#14121f', null],
+                [null, f ? '#14121f' : null, '#09080f', '#14121f', f ? null : '#09080f', null],
+                [null, null, f ? null : '#09080f', f ? '#09080f' : null, null, null]
+            ],
+            angel: (f) => [
+                [null, '#fde047', '#fef08a', '#fef08a', '#fde047', null],
+                [f ? '#f8fafc' : null, '#e2e8f0', '#ffffff', '#ffffff', '#e2e8f0', f ? '#f8fafc' : null],
+                ['#ffffff', '#f1f5f9', '#fef9c3', '#fef9c3', '#f1f5f9', '#ffffff'],
+                [f ? null : '#e2e8f0', '#cbd5e1', '#ffffff', '#ffffff', '#cbd5e1', f ? null : '#e2e8f0'],
+                [null, null, '#e2e8f0', '#e2e8f0', null, null],
+                [null, null, '#cbd5e1', '#cbd5e1', null, null]
+            ],
             axe: [['#ccc', '#aaa', null], [null, '#643', '#ccc'], [null, '#643', null]],
             pickaxe: [['#ccc', '#ccc', '#ccc'], [null, '#643', null], [null, '#643', null]],
             sword: [[null, '#fff', null], [null, '#fff', null], [null, '#643', null]],
@@ -3017,12 +3549,47 @@
             sakura_petal: [[null, '#fde', null], ['#fde', '#fbc', '#fde']],
             despair_crystal: [[null, '#aaf', '#aaf', null], ['#aaf', '#fff', '#fff', '#aaf'], ['#aaf', '#fff', '#fff', '#aaf'], [null, '#aaf', '#aaf', null]],
             sleeping_bag: [[null, '#d88', '#d88', '#c66'], [null, '#d88', '#c66', '#c66'], ['#432', '#432', '#432', '#432']],
-            campfire: [[null, '#f80', '#fc0', null], ['#f80', '#a00', '#f80', '#fc0'], ['#888', '#777', '#888', '#777']],
-            flashlight: [[null, '#ddd', '#ddd'], ['#666', '#444', '#444'], ['#666', '#444', '#444'], [null, '#666', null]],
-            mutant_human: [['#bda', '#bda', null, null], ['#494', '#494', '#bda', '#bda'], ['#494', '#494', '#f00', '#494'], ['#bda', '#bda', '#494', '#494'], [null, null, '#864', '#864']],
-            archangel: [['#ff0', '#ff0', '#ff0', '#ff0'], ['#fff', '#ff0', '#ff0', '#fff'], [null, '#fff', '#fff', null], ['#eee', '#eee', '#eee', '#eee'], ['#eee', null, null, '#eee']],
-            demon: [['#f00', null, null, '#f00'], ['#400', '#f00', '#f00', '#400'], ['#400', '#200', '#200', '#400'], [null, '#200', '#200', null], ['#100', null, null, '#100']],
-            false_angel: (f) => [[f ? '#ccc' : '#bbb', '#ccc', f ? '#ccc' : '#bbb'], [null, '#aaa', null]],
+            campfire: [
+                [null, null, '#fef08a', '#fb923c', null, null],
+                [null, '#f97316', '#fde047', '#f97316', '#ea580c', null],
+                [null, '#ea580c', '#fbbf24', '#dc2626', '#f97316', null],
+                ['#78350f', '#92400e', '#78350f', '#451a03', '#92400e', '#78350f'],
+                ['#64748b', '#94a3b8', '#475569', '#64748b', '#94a3b8', '#475569'],
+                [null, '#475569', '#64748b', '#64748b', '#475569', null]
+            ],
+            flashlight: [[null, '#fef08a', '#e2e8f0', null], [null, '#94a3b8', '#64748b', null], [null, '#475569', '#334155', null], [null, '#334155', '#1e293b', null]],
+            mutant_human: [
+                [null, '#84cc16', '#a3e635', '#a3e635', '#65a30d', null],
+                ['#65a30d', '#a3e635', '#ef4444', '#a3e635', '#ef4444', '#4d7c0f'],
+                ['#4d7c0f', '#3f6212', '#84cc16', '#65a30d', '#3f6212', '#4d7c0f'],
+                ['#65a30d', '#4d7c0f', '#365314', '#4d7c0f', '#65a30d', '#3f6212'],
+                [null, '#3f6212', '#365314', '#365314', '#3f6212', null],
+                [null, '#78350f', null, null, '#78350f', null]
+            ],
+            archangel: [
+                [null, '#facc15', '#fef08a', '#fef08a', '#facc15', null],
+                ['#ffffff', '#fef9c3', '#ffffff', '#ffffff', '#fef9c3', '#ffffff'],
+                ['#fef08a', '#ffffff', '#38bdf8', '#ffffff', '#38bdf8', '#fef08a'],
+                ['#e2e8f0', '#f8fafc', '#facc15', '#facc15', '#f8fafc', '#e2e8f0'],
+                [null, '#cbd5e1', '#f8fafc', '#f8fafc', '#cbd5e1', null],
+                [null, '#94a3b8', null, null, '#94a3b8', null]
+            ],
+            demon: [
+                ['#ef4444', null, null, null, null, '#ef4444'],
+                ['#991b1b', '#dc2626', '#7f1d1d', '#7f1d1d', '#dc2626', '#991b1b'],
+                [null, '#7f1d1d', '#fde047', '#450a0a', '#fde047', null],
+                ['#450a0a', '#991b1b', '#7f1d1d', '#7f1d1d', '#991b1b', '#450a0a'],
+                [null, '#450a0a', '#7f1d1d', '#7f1d1d', '#450a0a', null],
+                [null, '#1c1917', null, null, '#1c1917', null]
+            ],
+            false_angel: (f) => [
+                [null, '#f5e169', '#f7ec99', '#f7ec99', '#f5e169', null],
+                [f ? '#eef1f6' : null, '#dde2ea', '#f7f8fb', '#f7f8fb', '#dde2ea', f ? '#eef1f6' : null],
+                ['#f5f7fa', '#e8ecf2', '#f3f0c8', '#f3f0c8', '#e8ecf2', '#f5f7fa'],
+                [f ? null : '#dde2ea', '#c7ced9', '#f2f4f8', '#f2f4f8', '#c7ced9', f ? null : '#dde2ea'],
+                [null, null, '#dde2ea', '#dde2ea', null, null],
+                [null, null, '#c7ced9', '#c7ced9', null, null]
+            ],
             fire_axe: [['#f80', '#f60', null], [null, '#643', '#f80'], [null, '#643', null], [null, '#643', null]],
             fire_pickaxe: [['#f80', '#f80', '#f80'], [null, '#643', null], [null, '#643', null], [null, '#643', null]],
             fire_sword: [[null, '#f80', null], [null, '#f60', null], [null, '#ff0', null], [null, '#643', null]],
@@ -3035,26 +3602,197 @@
             astral_artifact: [[null, '#a0f', '#f0f', null], ['#a0f', '#fff', '#fff', '#f0f'], ['#f0f', '#fff', '#fff', '#a0f'], [null, '#a0f', '#f0f', null]],
             void_artifact: [[null, '#505', '#a0a', null], ['#505', '#202', '#202', '#a0a'], ['#505', '#202', '#202', '#a0a'], [null, '#505', '#a0a', null]],
             light_orb: [[null, '#ff0', null], ['#ff0', '#fff', '#ff0'], [null, '#ff0', null]],
-            door: [['#864', '#975', '#864', '#975'], ['#864', '#975', '#dd0', '#975'], ['#864', '#975', '#864', '#975'], ['#864', '#975', '#864', '#975']],
-            chest: [['#a85', '#c96', '#c96', '#a85'], ['#864', '#643', '#643', '#864'], ['#864', '#a85', '#ff0', '#a85'], ['#864', '#a85', '#a85', '#864']],
-            mysterious_artifact: [['#f0f', '#0ff', '#f0f'], ['#0ff', '#fff', '#0ff'], ['#f0f', '#0ff', '#f0f']],
-            bed: [['#964', '#964', '#964', '#964'], ['#964', '#a75', '#a75', '#964'], ['#fff', '#ddd', '#ddd', '#fff'], ['#964', '#964', '#964', '#964']],
+            door: [
+                ['#5d4037', '#8d6e63', '#795548', '#8d6e63', '#795548', '#5d4037'],
+                ['#5d4037', '#795548', '#6d4c41', '#795548', '#6d4c41', '#5d4037'],
+                ['#5d4037', '#8d6e63', '#795548', '#795548', '#facc15', '#5d4037'],
+                ['#5d4037', '#795548', '#6d4c41', '#8d6e63', '#6d4c41', '#5d4037'],
+                ['#5d4037', '#8d6e63', '#795548', '#795548', '#6d4c41', '#5d4037'],
+                ['#3e2723', '#5d4037', '#5d4037', '#5d4037', '#5d4037', '#3e2723']
+            ],
+            chest: [
+                [null, '#78350f', '#b45309', '#b45309', '#78350f', null],
+                ['#78350f', '#d97706', '#f59e0b', '#f59e0b', '#d97706', '#78350f'],
+                ['#451a03', '#78350f', '#facc15', '#fde047', '#78350f', '#451a03'],
+                ['#78350f', '#b45309', '#facc15', '#b45309', '#b45309', '#78350f'],
+                ['#78350f', '#92400e', '#b45309', '#92400e', '#92400e', '#78350f'],
+                [null, '#451a03', '#451a03', '#451a03', '#451a03', null]
+            ],
+            mysterious_artifact: [[null, '#f0f', '#38bdf8', null], ['#f0f', '#ffffff', '#ffffff', '#38bdf8'], ['#38bdf8', '#ffffff', '#ffffff', '#f0f'], [null, '#38bdf8', '#f0f', null]],
+            bed: [
+                ['#5d4037', '#8d6e63', '#8d6e63', '#8d6e63', '#8d6e63', '#5d4037'],
+                ['#5d4037', '#f8fafc', '#e2e8f0', '#e2e8f0', '#f8fafc', '#5d4037'],
+                ['#5d4037', '#ef4444', '#f87171', '#ef4444', '#dc2626', '#5d4037'],
+                ['#5d4037', '#dc2626', '#ef4444', '#dc2626', '#b91c1c', '#5d4037'],
+                ['#5d4037', '#b91c1c', '#dc2626', '#b91c1c', '#991b1b', '#5d4037'],
+                ['#3e2723', '#5d4037', '#5d4037', '#5d4037', '#5d4037', '#3e2723']
+            ],
             berry: [[null, '#c00', '#c00', null], ['#f00', '#f55', '#f55', '#f00'], ['#f00', '#f55', '#f00', null], [null, '#c00', null, null]],
-            withered_grass: [[null, '#dd0', '#cc0', null], ['#cc0', '#dd0', '#bb0', '#dd0'], ['#bb0', '#cc0', '#aa0', '#cc0'], [null, '#aa0', '#990', null]],
-            berry_bush: (hasBerries) => [[null, '#282', hasBerries ? '#f00' : '#393', '#282'], ['#393', hasBerries ? '#f00' : '#282', '#393', hasBerries ? '#f00' : '#282'], [hasBerries ? '#f00' : '#282', '#393', hasBerries ? '#f00' : '#393', '#282'], [null, '#393', '#282', null]],
-            grass_tuft: [['#dd0', null, '#cc0'], [null, '#bb0', '#dd0'], ['#dd0', '#aa0', '#cc0']],
-            void_boss: [['#201', '#403', '#403', '#201'], ['#403', '#807', '#807', '#403'], ['#403', '#807', '#807', '#403'], ['#201', '#403', '#403', '#201']],
-            void_orb: [[null, '#807', null], ['#807', '#f0f', '#807'], [null, '#807', null]],
-            statue: [[null, '#777', null], ['#666', '#555', '#666'], ['#666', '#666', '#666']],
-            mimic: [['#a85', '#c96', '#c96', '#a85'], ['#864', '#f00', '#f00', '#864'], ['#864', '#a85', '#ff0', '#a85'], ['#864', '#a85', '#a85', '#864']],
-            bear_trap: [['#888', null, null, '#888'], ['#666', '#a33', '#a33', '#666'], ['#666', '#444', '#444', '#666'], [null, '#888', '#888', null]],
-            tripwire: [[null, null, null, null], ['#753', '#caa', '#caa', '#753'], ['#532', null, null, '#532'], [null, null, null, null]],
-            pine_tree: [[null, '#e0f2fe', '#f8fafc', null], ['#bae6fd', '#1e5645', '#2a6f5a', '#e0f2fe'], ['#164236', '#2a6f5a', '#1e5645', '#164236'], [null, '#5a3b24', '#462c19', null]],
-            ice_node: [[null, '#bae6fd', null], ['#38bdf8', '#e0f2fe', '#7dd3fc'], ['#0284c7', '#38bdf8', '#0369a1']],
+            withered_grass: [[null, '#fde047', null, '#eab308', null], ['#eab308', '#ca8a04', '#fde047', '#ca8a04', '#a16207'], [null, '#a16207', '#ca8a04', '#854d0e', null]],
+            berry_bush: (hasBerries) => [
+                [null, '#166534', '#22c55e', '#15803d', '#166534', null],
+                ['#15803d', hasBerries ? '#ef4444' : '#22c55e', '#4ade80', hasBerries ? '#f87171' : '#22c55e', '#15803d', '#14532d'],
+                ['#14532d', '#22c55e', hasBerries ? '#dc2626' : '#15803d', '#22c55e', hasBerries ? '#ef4444' : '#15803d', '#14532d'],
+                [null, '#14532d', '#166534', hasBerries ? '#ef4444' : '#166534', '#14532d', null],
+                [null, null, '#14532d', '#14532d', null, null]
+            ],
+            grass_tuft: [
+                [null, '#facc15', null, null, '#eab308', null],
+                ['#eab308', '#ca8a04', null, '#facc15', '#ca8a04', null],
+                [null, '#a16207', '#eab308', '#ca8a04', '#a16207', '#ca8a04'],
+                [null, '#854d0e', '#a16207', '#854d0e', '#713f12', null]
+            ],
+            void_boss: [
+                [null, '#581c87', '#a855f7', '#a855f7', '#581c87', null],
+                ['#3b0764', '#7e22ce', '#f0abfc', '#f0abfc', '#7e22ce', '#3b0764'],
+                ['#1e0536', '#a855f7', '#09080f', '#09080f', '#a855f7', '#1e0536'],
+                ['#3b0764', '#581c87', '#e879f9', '#e879f9', '#581c87', '#3b0764'],
+                [null, '#2e1065', '#7e22ce', '#7e22ce', '#2e1065', null],
+                [null, null, '#3b0764', '#3b0764', null, null]
+            ],
+            void_orb: [[null, '#a855f7', null], ['#a855f7', '#f5d0fe', '#a855f7'], [null, '#7e22ce', null]],
+            statue: [
+                [null, null, '#94a3b8', '#64748b', null, null],
+                [null, '#cbd5e1', '#94a3b8', '#64748b', '#475569', null],
+                [null, '#94a3b8', '#334155', '#94a3b8', '#334155', null],
+                [null, '#64748b', '#94a3b8', '#64748b', '#475569', null],
+                ['#475569', '#64748b', '#475569', '#334155', '#475569', '#334155'],
+                ['#334155', '#475569', '#475569', '#334155', '#334155', '#1e293b']
+            ],
+            mimic: [
+                [null, '#78350f', '#b45309', '#b45309', '#78350f', null],
+                ['#78350f', '#d97706', '#ef4444', '#ef4444', '#d97706', '#78350f'],
+                ['#451a03', '#f8fafc', '#450a0a', '#450a0a', '#f8fafc', '#451a03'],
+                ['#78350f', '#b45309', '#facc15', '#b45309', '#b45309', '#78350f'],
+                ['#78350f', '#92400e', '#b45309', '#92400e', '#92400e', '#78350f'],
+                [null, '#451a03', '#451a03', '#451a03', '#451a03', null]
+            ],
+            bear_trap: [
+                ['#cbd5e1', null, '#94a3b8', '#94a3b8', null, '#cbd5e1'],
+                ['#94a3b8', '#64748b', '#ef4444', '#dc2626', '#64748b', '#94a3b8'],
+                ['#64748b', '#475569', '#991b1b', '#991b1b', '#475569', '#64748b'],
+                [null, '#64748b', '#94a3b8', '#94a3b8', '#64748b', null]
+            ],
+            tripwire: [
+                [null, null, null, null, null, null],
+                ['#78350f', '#fca5a5', '#f87171', '#f87171', '#fca5a5', '#78350f'],
+                ['#451a03', null, null, null, null, '#451a03'],
+                [null, null, null, null, null, null]
+            ],
+            pine_tree: [
+                [null, null, '#f8fafc', '#e0f2fe', null, null],
+                [null, '#e0f2fe', '#bae6fd', '#2e7d63', '#bae6fd', null],
+                ['#e0f2fe', '#2e7d63', '#1f5e4a', '#2e7d63', '#164236', '#e0f2fe'],
+                ['#164236', '#2e7d63', '#1f5e4a', '#164236', '#0f2e25', null],
+                [null, null, '#6d4c41', '#4e342e', null, null],
+                [null, null, '#5d4037', '#3e2723', null, null]
+            ],
+            ice_node: [
+                [null, null, '#f0f9ff', '#bae6fd', null, null],
+                [null, '#bae6fd', '#e0f2fe', '#38bdf8', '#0284c7', null],
+                ['#7dd3fc', '#e0f2fe', '#7dd3fc', '#0284c7', '#0369a1', null],
+                ['#38bdf8', '#7dd3fc', '#0284c7', '#0369a1', '#075985', null],
+                [null, '#0284c7', '#0369a1', '#075985', null, null]
+            ],
             ice_shard: [[null, '#e0f2fe', null], ['#38bdf8', '#bae6fd', '#0284c7'], [null, '#7dd3fc', null]],
             ice_sword: [[null, '#bae6fd', null], [null, '#38bdf8', null], ['#7dd3fc', '#0284c7', '#7dd3fc'], [null, '#5a3b24', null]],
             warm_brew: [[null, '#fb923c', null], ['#f97316', '#fde047', '#ea580c'], ['#9a3412', '#f97316', '#9a3412']]
         };
+
+        // High-detail 6x6 item sprites (tools, weapons, shields, ores, potions & artifacts!)
+        (function upgradeItemSprites() {
+            const mkSword = (hi, mid, lo, h = '#6d4c41', gd = '#cbd5e1') => [
+                [null, null, null, null, hi, null],
+                [null, null, null, hi, mid, null],
+                [null, null, hi, mid, lo, null],
+                [null, gd, mid, lo, null, null],
+                [null, h, gd, null, null, null],
+                [h, null, null, null, null, null]
+            ];
+            const mkAxe = (hi, mid, lo, h = '#6d4c41') => [
+                [null, hi, mid, lo, null, null],
+                [hi, mid, mid, lo, null, null],
+                [null, lo, h, null, null, null],
+                [null, null, h, null, null, null],
+                [null, null, null, h, null, null],
+                [null, null, null, null, h, null]
+            ];
+            const mkPick = (hi, mid, lo, h = '#6d4c41') => [
+                [null, hi, mid, mid, lo, null],
+                [hi, mid, null, h, mid, lo],
+                [null, null, h, null, null, lo],
+                [null, null, h, null, null, null],
+                [null, h, null, null, null, null],
+                [h, null, null, null, null, null]
+            ];
+            const mkSickle = (hi, mid, lo, h = '#6d4c41') => [
+                [null, null, hi, mid, lo, null],
+                [null, hi, mid, null, lo, null],
+                [null, mid, null, null, null, null],
+                [null, null, h, null, null, null],
+                [null, h, null, null, null, null],
+                [h, null, null, null, null, null]
+            ];
+            const mkShield = (rim, fill, core) => [
+                [null, rim, rim, rim, rim, null],
+                [rim, fill, core, core, fill, rim],
+                [rim, fill, core, core, fill, rim],
+                [rim, fill, fill, fill, fill, rim],
+                [null, rim, fill, fill, rim, null],
+                [null, null, rim, rim, null, null]
+            ];
+            const mkOre = (base, hi, mid, lo) => [
+                [null, base, hi, base, null, null],
+                [base, hi, mid, base, lo, null],
+                [base, mid, base, hi, mid, base],
+                [null, base, lo, mid, base, null],
+                [null, null, base, base, null, null]
+            ];
+            Object.assign(art, {
+                axe: mkAxe('#e2e8f0','#cbd5e1','#94a3b8'),
+                pickaxe: mkPick('#e2e8f0','#cbd5e1','#94a3b8'),
+                sword: mkSword('#ffffff','#e2e8f0','#94a3b8'),
+                sickle: mkSickle('#e2e8f0','#cbd5e1','#94a3b8'),
+                stone_axe: mkAxe('#cbd5e1','#94a3b8','#64748b'),
+                stone_pickaxe: mkPick('#cbd5e1','#94a3b8','#64748b'),
+                stone_sword: mkSword('#cbd5e1','#94a3b8','#64748b'),
+                stone_sickle: mkSickle('#cbd5e1','#94a3b8','#64748b'),
+                silver_axe: mkAxe('#ffffff','#e2e8f0','#94a3b8'),
+                silver_pickaxe: mkPick('#ffffff','#e2e8f0','#94a3b8'),
+                silver_sword: mkSword('#ffffff','#f1f5f9','#cbd5e1','#6d4c41','#94a3b8'),
+                silver_sickle: mkSickle('#ffffff','#e2e8f0','#94a3b8'),
+                gold_axe: mkAxe('#fef08a','#facc15','#ca8a04'),
+                gold_pickaxe: mkPick('#fef08a','#facc15','#ca8a04'),
+                gold_sword: mkSword('#fef9c3','#facc15','#ca8a04','#6d4c41','#fde047'),
+                gold_sickle: mkSickle('#fef08a','#facc15','#ca8a04'),
+                platinum_axe: mkAxe('#f0f9ff','#bae6fd','#60a5fa'),
+                platinum_pickaxe: mkPick('#f0f9ff','#bae6fd','#60a5fa'),
+                platinum_sword: mkSword('#ffffff','#bae6fd','#38bdf8','#475569','#e0f2fe'),
+                platinum_sickle: mkSickle('#f0f9ff','#bae6fd','#60a5fa'),
+                platinum_shield: mkShield('#e0f2fe','#7dd3fc','#ffffff'),
+                fire_axe: mkAxe('#fef08a','#fb923c','#dc2626','#451a03'),
+                fire_pickaxe: mkPick('#fef08a','#fb923c','#dc2626','#451a03'),
+                fire_sword: mkSword('#fef08a','#fb923c','#dc2626','#451a03','#f97316'),
+                fire_sickle: mkSickle('#fef08a','#fb923c','#dc2626','#451a03'),
+                fire_shield: mkShield('#fde047','#f97316','#dc2626'),
+                ice_sword: mkSword('#ffffff','#7dd3fc','#0284c7','#334155','#bae6fd'),
+                void_axe: mkAxe('#f0abfc','#a855f7','#581c87','#1e0536'),
+                void_pickaxe: mkPick('#f0abfc','#a855f7','#581c87','#1e0536'),
+                void_sword: mkSword('#f5d0fe','#c084fc','#6b21a8','#1e0536','#a855f7'),
+                void_sickle: mkSickle('#f0abfc','#a855f7','#581c87','#1e0536'),
+                void_shield: mkShield('#e879f9','#7e22ce','#2e1065'),
+                gold_ore: mkOre('#64748b','#fef08a','#facc15','#ca8a04'),
+                silver_ore: mkOre('#64748b','#ffffff','#e2e8f0','#94a3b8'),
+                platinum_ore: mkOre('#475569','#ffffff','#bae6fd','#60a5fa'),
+                void_shard: [[null,null,'#f0abfc',null,null],[null,'#c084fc','#f5d0fe','#a855f7',null],['#7e22ce','#a855f7','#d8b4fe','#6b21a8',null],[null,'#581c87','#7e22ce',null,null]],
+                ice_shard: [[null,null,'#ffffff',null,null],[null,'#bae6fd','#e0f2fe','#38bdf8',null],['#0284c7','#7dd3fc','#bae6fd','#0369a1',null],[null,'#0369a1','#0284c7',null,null]],
+                compass: [[null,'#94a3b8','#cbd5e1','#94a3b8',null],['#94a3b8','#1e293b','#ef4444','#1e293b','#94a3b8'],['#cbd5e1','#1e293b','#f8fafc','#1e293b','#cbd5e1'],['#94a3b8','#1e293b','#94a3b8','#1e293b','#94a3b8'],[null,'#64748b','#94a3b8','#64748b',null]],
+                mental_salve: [[null,null,'#cbd5e1',null,null],[null,'#86efac','#dcfce7','#4ade80',null],['#22c55e','#4ade80','#bbf7d0','#16a34a',null],[null,'#16a34a','#22c55e','#15803d',null]],
+                warm_brew: [[null,null,'#fed7aa',null,null],[null,'#fb923c','#fef08a','#ea580c',null],['#c2410c','#f97316','#fde047','#9a3412',null],[null,'#9a3412','#c2410c','#7c2d12',null]],
+                dark_orb: [[null,'#3b0764','#581c87','#3b0764',null],['#3b0764','#1e0536','#7e22ce','#1e0536','#3b0764'],['#581c87','#09080f','#3b0764','#09080f','#581c87'],[null,'#1e0536','#3b0764','#1e0536',null]],
+                light_orb: [[null,'#fde047','#fef08a','#fde047',null],['#fde047','#fef9c3','#ffffff','#fef9c3','#fde047'],['#facc15','#fef08a','#ffffff','#fef08a','#facc15'],[null,'#eab308','#fde047','#eab308',null]]
+            });
+        })();
 
         const drawPixelArtOnCtx = (tCtx, x, y, s, p) => {
             if (!p) return;
@@ -3074,14 +3812,14 @@
 
         const CHARACTERS = [
             { id: 'base', name: 'База', description: 'Начинает с каменным набором инструментов: кирка, меч, топор и серп.', items: [{ type: ITEM_TYPES.STONE_AXE, count: 1 }, { type: ITEM_TYPES.STONE_PICKAXE, count: 1 }, { type: ITEM_TYPES.STONE_SWORD, count: 1 }, { type: ITEM_TYPES.STONE_SICKLE, count: 1 }], art: art.player },
-            { id: 'pyromancer', name: 'Пироман', description: 'Начинает с костром и каменными инструментами. Обожает тепло огня.', items: [{ type: ITEM_TYPES.CAMPFIRE, count: 1 }, { type: ITEM_TYPES.STONE_SWORD, count: 1 }, { type: ITEM_TYPES.STONE_AXE, count: 1 }, { type: ITEM_TYPES.STONE_PICKAXE, count: 1 }, { type: ITEM_TYPES.STONE_SICKLE, count: 1 }], art: [['#f80', '#f80'], ['#c40', '#c40'], ['#888', '#888'], ['#444', '#444']] },
-            { id: 'survivalist', name: 'Выживалкин', description: 'Начинает с фонариком и каменными инструментами. Не боится темноты.', items: [{ type: ITEM_TYPES.FLASHLIGHT, count: 1 }, { type: ITEM_TYPES.STONE_SWORD, count: 1 }, { type: ITEM_TYPES.STONE_AXE, count: 1 }, { type: ITEM_TYPES.STONE_PICKAXE, count: 1 }, { type: ITEM_TYPES.STONE_SICKLE, count: 1 }], art: [['#dd0', '#dd0'], ['#888', '#888'], ['#888', '#888'], ['#444', '#444']] },
-            { id: 'killer', name: 'Киллер', description: 'Начинает с платиновым набором. Всё ради цели. Ангелы и люди не лечат его.', items: [{ type: ITEM_TYPES.PLATINUM_SWORD, count: 1 }, { type: ITEM_TYPES.PLATINUM_AXE, count: 1 }, { type: ITEM_TYPES.PLATINUM_PICKAXE, count: 1 }, { type: ITEM_TYPES.PLATINUM_SICKLE, count: 1 }], art: [['#c00', '#c00'], ['#f00', '#f00'], ['#888', '#888'], ['#444', '#444']] },
-            { id: 'medic', name: 'Медик', description: 'Способен создавать целебную мазь всего за 1 Орб Света. Знает цену жизни.', items: [ITEM_TYPES.AXE, ITEM_TYPES.PICKAXE], art: [['#fff', '#fff'], ['#afa', '#afa'], ['#888', '#888'], ['#444', '#444']] },
-            { id: 'reaper', name: 'Жнец', description: 'Начинает с платиновым набором. Быстрее передвигается, но в 2 раза меньше HP.', items: [{ type: ITEM_TYPES.PLATINUM_SICKLE, count: 1 }, { type: ITEM_TYPES.PLATINUM_AXE, count: 1 }, { type: ITEM_TYPES.PLATINUM_PICKAXE, count: 1 }, { type: ITEM_TYPES.PLATINUM_SWORD, count: 1 }], art: [['#333', '#333'], ['#555', '#555'], ['#888', '#888'], ['#444', '#444']] },
-            { id: 'cyborg', name: 'Киборг', description: 'Раз в минуту восстанавливает щит. Начинает с каменными инструментами.', items: [{ type: ITEM_TYPES.STONE_PICKAXE, count: 1 }, { type: ITEM_TYPES.STONE_AXE, count: 1 }, { type: ITEM_TYPES.STONE_SWORD, count: 1 }, { type: ITEM_TYPES.STONE_SICKLE, count: 1 }], art: [['#ccc', '#f00'], ['#888', '#888'], ['#555', '#555'], ['#222', '#222']] },
-            { id: 'halfbreed', name: 'Полукровка', description: '1.2x Скорость, 2x Здоровья. Урон от Ангелов/Костра/Солнца. Иммунитет к Теням.', items: [{ type: ITEM_TYPES.STONE_SWORD, count: 1 }, { type: ITEM_TYPES.STONE_AXE, count: 1 }, { type: ITEM_TYPES.STONE_PICKAXE, count: 1 }, { type: ITEM_TYPES.STONE_SICKLE, count: 1 }], art: [['#fff', '#111'], ['#ddd', '#222'], ['#888', '#888'], ['#444', '#444']] },
-            { id: 'explorer', name: 'Исследователь', description: 'Начинает с компасом и золотыми инструментами.', items: [{ type: ITEM_TYPES.COMPASS, count: 1 }, { type: ITEM_TYPES.GOLD_AXE, count: 1 }, { type: ITEM_TYPES.GOLD_PICKAXE, count: 1 }, { type: ITEM_TYPES.GOLD_SWORD, count: 1 }, { type: ITEM_TYPES.GOLD_SICKLE, count: 1 }], art: [['#db9', '#db9'], ['#a86', '#a86'], ['#888', '#888'], ['#543', '#543']] }
+            { id: 'pyromancer', name: 'Пироман', description: 'Начинает с костром и каменными инструментами. Обожает тепло огня.', items: [{ type: ITEM_TYPES.CAMPFIRE, count: 1 }, { type: ITEM_TYPES.STONE_SWORD, count: 1 }, { type: ITEM_TYPES.STONE_AXE, count: 1 }, { type: ITEM_TYPES.STONE_PICKAXE, count: 1 }, { type: ITEM_TYPES.STONE_SICKLE, count: 1 }], art: [['#ff922b', '#f76707'], ['#d9480f', '#c2410c'], ['#868e96', '#6c757d'], ['#495057', '#343a40']] },
+            { id: 'survivalist', name: 'Выживалкин', description: 'Начинает с фонариком и каменными инструментами. Не боится темноты.', items: [{ type: ITEM_TYPES.FLASHLIGHT, count: 1 }, { type: ITEM_TYPES.STONE_SWORD, count: 1 }, { type: ITEM_TYPES.STONE_AXE, count: 1 }, { type: ITEM_TYPES.STONE_PICKAXE, count: 1 }, { type: ITEM_TYPES.STONE_SICKLE, count: 1 }], art: [['#facc15', '#eab308'], ['#94a3b8', '#788496'], ['#788496', '#64748b'], ['#475569', '#334155']] },
+            { id: 'killer', name: 'Киллер', description: 'Платиновый набор. За убийство людей получает Очки Киллера (+урон и +скорость). Ангелы и люди не лечат его.', items: [{ type: ITEM_TYPES.PLATINUM_SWORD, count: 1 }, { type: ITEM_TYPES.PLATINUM_AXE, count: 1 }, { type: ITEM_TYPES.PLATINUM_PICKAXE, count: 1 }, { type: ITEM_TYPES.PLATINUM_SICKLE, count: 1 }], art: [['#dc2626', '#b91c1c'], ['#ef4444', '#dc2626'], ['#788496', '#64748b'], ['#3f3f46', '#27272a']] },
+            { id: 'medic', name: 'Медик', description: 'Способен создавать целебную мазь всего за 1 Орб Света. Знает цену жизни.', items: [ITEM_TYPES.AXE, ITEM_TYPES.PICKAXE], art: [['#ffffff', '#f1f5f9'], ['#86efac', '#4ade80'], ['#94a3b8', '#788496'], ['#475569', '#334155']] },
+            { id: 'reaper', name: 'Жнец', description: 'Начинает с платиновым набором. Быстрее передвигается, но в 2 раза меньше HP.', items: [{ type: ITEM_TYPES.PLATINUM_SICKLE, count: 1 }, { type: ITEM_TYPES.PLATINUM_AXE, count: 1 }, { type: ITEM_TYPES.PLATINUM_PICKAXE, count: 1 }, { type: ITEM_TYPES.PLATINUM_SWORD, count: 1 }], art: [['#3f3f46', '#27272a'], ['#52525b', '#3f3f46'], ['#71717a', '#52525b'], ['#27272a', '#18181b']] },
+            { id: 'cyborg', name: 'Киборг', description: 'Раз в минуту восстанавливает щит. Начинает с каменными инструментами.', items: [{ type: ITEM_TYPES.STONE_PICKAXE, count: 1 }, { type: ITEM_TYPES.STONE_AXE, count: 1 }, { type: ITEM_TYPES.STONE_SWORD, count: 1 }, { type: ITEM_TYPES.STONE_SICKLE, count: 1 }], art: [['#cbd5e1', '#ef4444'], ['#94a3b8', '#788496'], ['#64748b', '#475569'], ['#334155', '#1e293b']] },
+            { id: 'halfbreed', name: 'Полукровка', description: '1.2x Скорость, 2x Здоровья. Урон от Ангелов/Костра/Солнца. Иммунитет к Теням.', items: [{ type: ITEM_TYPES.STONE_SWORD, count: 1 }, { type: ITEM_TYPES.STONE_AXE, count: 1 }, { type: ITEM_TYPES.STONE_PICKAXE, count: 1 }, { type: ITEM_TYPES.STONE_SICKLE, count: 1 }], art: [['#f8fafc', '#18181b'], ['#e2e8f0', '#27272a'], ['#94a3b8', '#52525b'], ['#475569', '#18181b']] },
+            { id: 'explorer', name: 'Исследователь', description: 'Начинает с компасом и золотыми инструментами.', items: [{ type: ITEM_TYPES.COMPASS, count: 1 }, { type: ITEM_TYPES.GOLD_AXE, count: 1 }, { type: ITEM_TYPES.GOLD_PICKAXE, count: 1 }, { type: ITEM_TYPES.GOLD_SWORD, count: 1 }, { type: ITEM_TYPES.GOLD_SICKLE, count: 1 }], art: [['#e6c39c', '#cfa67a'], ['#b08968', '#967152'], ['#868e96', '#6c757d'], ['#5c4738', '#453428']] }
         ];
         let selectedCharacterId = CHARACTERS[0].id, currentCharIndex = 0;
 
@@ -3243,7 +3981,7 @@
                 }));
                 const diffsArr = Array.from(worldDiffs.entries()).slice(-4000);
                 safeSetItem(getSaveKey(), JSON.stringify({
-                    player: { x: player.x, y: player.y, mentalHealth: player.mentalHealth, shield: player.shield, maxShield: player.maxShield, inventory: player.inventory.map(serializeItem), characterId: selectedCharacterId },
+                    player: { x: player.x, y: player.y, mentalHealth: player.mentalHealth, shield: player.shield, maxShield: player.maxShield, killerPoints: player.killerPoints || 0, rottingPlayed: !!player.rottingPlayed, inventory: player.inventory.map(serializeItem), characterId: selectedCharacterId },
                     gameTime, lastDay, bossSpawnedToday, traps: traps.slice(0, 30),
                     worldDiffs: diffsArr, placedObjects: serializedObjects, droppedItems: serializedDropped, entities: serializedEntities
                 }));
@@ -3259,6 +3997,7 @@
                 player.x = data.player.x; player.y = data.player.y;
                 player.mentalHealth = data.player.mentalHealth;
                 player.shield = data.player.shield || 0; player.maxShield = data.player.maxShield || 100;
+                player.killerPoints = data.player.killerPoints || 0; player.rottingPlayed = !!data.player.rottingPlayed;
                 const loadedInv = (data.player.inventory || []).slice(0, 20).map(deserializeItem); while (loadedInv.length < 20) loadedInv.push(null); player.inventory = loadedInv;
                 gameTime = data.gameTime; lastDay = data.lastDay ?? Math.floor(gameTime / DAY_DURATION_SECONDS);
                 bossSpawnedToday = data.bossSpawnedToday || false;
@@ -3293,6 +4032,7 @@
             gameState = 'start';
             document.getElementById('boss-bar-container').style.display = 'none';
             setMenuWallpaperVisible(true);
+            MusicPlayer.playTrack('menu');
             startScreen.style.display = 'flex';
             updateStartMenuUI();
             showNotification("Прогресс сохранён.", "save");
@@ -3376,7 +4116,7 @@
                 speed: 155, mentalHealth: 100, maxMentalHealth: 100,
                 shield: 0, maxShield: 100, inventory: Array(20).fill(null),
                 attackCooldown: 0, stunTimer: 0, invulnTimer: 0, pickupCooldown: 0,
-                facingAngle: 0, frostLevel: 0, warmthBuff: 0, slowTimer: 0,
+                facingAngle: 0, frostLevel: 0, warmthBuff: 0, slowTimer: 0, killerPoints: 0, rottingPlayed: false,
                 knockback: { x: 0, y: 0 }, isSleeping: false, shieldRegenTimer: 0
             };
             if (selectedCharacterId === 'reaper') { player.speed *= 1.25; player.maxMentalHealth = 50; player.mentalHealth = 50; }
@@ -3566,7 +4306,7 @@
             const sel = player.inventory[selectedHotbarSlot];
             if (sel && (sel.type === ITEM_TYPES.PLATINUM_SHIELD || sel.type === ITEM_TYPES.FIRE_SHIELD || sel.type === ITEM_TYPES.VOID_SHIELD)) {
                 amount *= sel.type === ITEM_TYPES.VOID_SHIELD ? 0.15 : (sel.type === ITEM_TYPES.FIRE_SHIELD ? 0.3 : 0.4);
-                if (isDirectHit) damageItem(selectedHotbarSlot, 1);
+                if (isDirectHit) { damageItem(selectedHotbarSlot, 1); SFX.shieldBlock(); }
             }
             if (selectedCharacterId === 'halfbreed' && sourceType === 'SHADOW') return;
             if (isDirectHit) {
@@ -3672,6 +4412,7 @@
             } else {
                 if (player.slowTimer > 0) player.slowTimer = Math.max(0, player.slowTimer - dt);
                 let spd = player.speed;
+                if (selectedCharacterId === 'killer' && player.killerPoints > 0) spd *= (1 + Math.min(0.45, player.killerPoints * 0.008));
                 if (player.slowTimer > 0) spd *= 0.55;
                 if (sel && sel.type === ITEM_TYPES.FIRE_AXE) spd *= 0.78;
                 if (isHoldingAstral) spd *= 2;
@@ -3744,6 +4485,15 @@
                 player.mentalHealth = Math.min(player.maxMentalHealth, player.mentalHealth + 1.4 * dt);
             }
 
+            // Living world ambient sounds (campfire crackle, heartbeat at low HP, shadow whisper, angel chime, wind)
+            if (nearLitFire && Math.random() < dt * 2.4) SFX.campfireCrackle();
+            if (player.mentalHealth < player.maxMentalHealth * 0.28 && Math.random() < dt * 1.1) SFX.heartbeat();
+            if (Math.random() < dt * 0.12 && activeBiome !== BIOME_TYPES.MINE) SFX.ambientWind();
+            if (activeBiome === BIOME_TYPES.MINE && Math.random() < dt * 0.35) SFX.caveDrip();
+            AmbientEngine.update(gameState, activeBiome, weather.effective || 'CLEAR', isNightNow);
+            if (isNightNow && Math.random() < dt * 0.45 && entities.some(e => e && e.type === ENTITY_TYPES.SHADOW && Math.hypot(e.x - player.x, e.y - player.y) < TILE_SIZE * 5)) SFX.shadowWhisper();
+            if (Math.random() < dt * 0.55 && entities.some(e => e && e.type === ENTITY_TYPES.ANGEL && Math.hypot(e.x - player.x, e.y - player.y) < ANGEL_HEAL_RADIUS)) SFX.angelChime();
+
             updateWeather(dt, activeBiome);
             Online.pushMyState(false);
             Online.pushMobsSnapshot();
@@ -3795,6 +4545,7 @@
                     }
                 }
                 Online.disconnect();
+                MusicPlayer.playTrack('gameover');
                 SFX.gameOver(); Haptics.trigger('heavy', true);
                 setMenuWallpaperVisible(true);
                 gameOverScreen.style.display = 'flex';
@@ -3967,7 +4718,7 @@
                     if (e._dead) continue;
                     e._dead = true;
                     const mult = e._lootMult || 1;
-                    spawnParticles(e.x, e.y, e.isBoss ? '#f0f' : '#aaa', e.isBoss ? 18 : 8, 120); SFX.mobDeath(e.isBoss); if (e.isBoss) Haptics.trigger('success', true);
+                    spawnParticles(e.x, e.y, e.isBoss ? '#f0f' : '#aaa', e.isBoss ? 18 : 8, 120); SFX.mobDeath(e.isBoss, e.type); if (e.isBoss) Haptics.trigger('success', true);
                     if (e.type === ENTITY_TYPES.STATUE) { giveOrDropMobLoot(e, ITEM_TYPES.STONE, 5 * mult); if (Math.random() < 0.2) giveOrDropMobLoot(e, ITEM_TYPES.DARK_ORB, mult); }
                     else if (e.type === ENTITY_TYPES.MIMIC) { giveOrDropMobLoot(e, ITEM_TYPES.WOOD, 3 * mult); if (Math.random() < 0.5) giveOrDropMobLoot(e, ITEM_TYPES.TECHNOLOGY_SHARD, mult); }
                     else if (e.type === ENTITY_TYPES.SHADOW && e.lastDamageSource === 'player' && Math.random() < 1 / 3) { giveOrDropMobLoot(e, ITEM_TYPES.DARK_ORB, mult); if (gameMode === 'solo') showNotification(`+${mult} Шар Тьмы`, "dark_mode"); }
@@ -3976,6 +4727,17 @@
                         const tools = [ITEM_TYPES.STONE_AXE, ITEM_TYPES.STONE_PICKAXE, ITEM_TYPES.STONE_SWORD];
                         giveOrDropMobLoot(e, tools[Math.floor(Math.random() * tools.length)], 1);
                         giveOrDropMobLoot(e, Math.random() < 0.5 ? ITEM_TYPES.WOOD : ITEM_TYPES.STONE, 20 * mult);
+                        if (selectedCharacterId === 'killer' && e.lastDamageSource === 'player') {
+                            player.killerPoints = (player.killerPoints || 0) + 1;
+                            spawnFloatingText(player.x, player.y - 26, `+1 Очко Киллера (${player.killerPoints})`, '#f87171');
+                            if (player.killerPoints === 20 && !player.rottingPlayed) {
+                                player.rottingPlayed = true;
+                                MusicPlayer.triggerRottingFlesh();
+                                showNotification('20 убийств... Разум начинает гнить.', 'skull');
+                            } else if (player.killerPoints === 50) {
+                                showNotification('50 убийств! Возьмите меч в руки...', 'swords');
+                            }
+                        }
                     }
                     if (e.isBoss) {
                         if (e.type === ENTITY_TYPES.VOID) { giveOrDropMobLoot(e, ITEM_TYPES.ASTRAL_ARTIFACT, 1); showNotification("+1 Астральный артефакт", "auto_awesome"); }
@@ -3999,7 +4761,7 @@
 
                 if ((e.type === ENTITY_TYPES.STATUE || e.type === ENTITY_TYPES.MIMIC) && !e.aggressive) {
                     if (Math.hypot(e.x - player.x, e.y - player.y) < TILE_SIZE * 2.5 && !isInVoidMode) {
-                        e.aggressive = true; showNotification(e.type === ENTITY_TYPES.STATUE ? "Статуя ожила!" : "Это не сундук!", "warning");
+                        e.aggressive = true; SFX.mobAlert(e.type); Haptics.trigger("medium"); showNotification(e.type === ENTITY_TYPES.STATUE ? "Статуя ожила!" : "Это не сундук!", "warning");
                     }
                     continue;
                 }
@@ -4016,9 +4778,27 @@
                             entities.forEach(o => { if (o && o.type === ENTITY_TYPES.HUMAN && !o.aggressive) { const d = Math.hypot(e.x - o.x, e.y - o.y); if (d < best) { best = d; target = o; } } });
                         }
                         const distToTarget = Math.hypot(target.x - e.x, target.y - e.y);
-                        if (distToTarget < TILE_SIZE * 5) {
-                            const a = Math.atan2(target.y - e.y, target.x - e.x);
-                            moveX = Math.cos(a) * effSpeed * dt; moveY = Math.sin(a) * effSpeed * dt;
+                        if (distToTarget < TILE_SIZE * 6) {
+                            let a = Math.atan2(target.y - e.y, target.x - e.x);
+                            let spdMod = 1.0;
+                            // Shadows smartly flank around burning campfires instead of suiciding straight into fire
+                            if (e.type === ENTITY_TYPES.SHADOW) {
+                                const fire = placedObjects.find(o => o.type === 'CAMPFIRE' && o.fuel > 0 && Math.hypot(e.x - o.x, e.y - o.y) < CAMPFIRE_LIGHT_RADIUS * 1.15);
+                                if (fire) a = Math.atan2(e.y - fire.y, e.x - fire.x) + 0.65;
+                                else if (distToTarget < TILE_SIZE * 2.4 && e.attackCooldown <= 0.3) spdMod = 1.28; // short lunge
+                            } else if (e.type === ENTITY_TYPES.HUMAN && e.aggressive) {
+                                // Humans retreat cautiously when wounded, or strafe slightly in combat
+                                if (e.health < e.maxHealth * 0.28) { a += Math.PI; spdMod = 0.92; }
+                                else if (distToTarget < TILE_SIZE * 2.6) a += Math.sin(gameTime * 2.5 + e.x) * 0.45;
+                            } else if (e.type === ENTITY_TYPES.ARCHANGEL && distToTarget < TILE_SIZE * 4.2) {
+                                // Archangel kites backward to keep ranged distance
+                                a += Math.PI * 0.85; spdMod = 0.85;
+                            } else if (e.type === ENTITY_TYPES.STATUE && distToTarget < TILE_SIZE * 1.9 && e.attackCooldown > 0.7) {
+                                // Fair brief windup pause for Statue so players can dodge
+                                spdMod = 0.15;
+                            }
+                            moveX = Math.cos(a) * effSpeed * spdMod * dt;
+                            moveY = Math.sin(a) * effSpeed * spdMod * dt;
                         } else {
                             e.pathUpdateTimer -= dt;
                             if (e.pathUpdateTimer <= 0) {
@@ -4052,10 +4832,10 @@
                     if (e.isBoss) {
                         if (e.type === ENTITY_TYPES.ARCHANGEL && dist < TILE_SIZE * 10) {
                             const a0 = Math.atan2(player.y - e.y, player.x - e.x);
-                            for (let k = -1; k <= 1; k++) projectiles.push({ x: e.x, y: e.y, vx: Math.cos(a0 + k * Math.PI / 16) * 200, vy: Math.sin(a0 + k * Math.PI / 16) * 200, lifetime: 6, damage: e.damage, art: art.archangel_orb });
+                            SFX.projectileShoot(); for (let k = -1; k <= 1; k++) projectiles.push({ x: e.x, y: e.y, vx: Math.cos(a0 + k * Math.PI / 16) * 200, vy: Math.sin(a0 + k * Math.PI / 16) * 200, lifetime: 6, damage: e.damage, art: art.archangel_orb });
                             e.attackCooldown = 3.5;
                         } else if (e.type === ENTITY_TYPES.MUTANT_HUMAN && dist < TILE_SIZE * 2) {
-                            damagePlayer(e.damage, 'MUTANT', true);
+                            SFX.mobAttack('MUTANT_HUMAN'); damagePlayer(e.damage, 'MUTANT', true);
                             const a = Math.atan2(player.y - e.y, player.x - e.x);
                             player.knockback.x = Math.cos(a) * 480; player.knockback.y = Math.sin(a) * 480; e.attackCooldown = 2.5;
                         } else if (e.type === ENTITY_TYPES.DEMON && dist < TILE_SIZE * 8) {
@@ -4065,7 +4845,7 @@
                             const pct = e.health / e.maxHealth;
                             e.phase = pct > 0.66 ? 1 : (pct > 0.33 ? 2 : 3);
                             if (e.phase === 1 && dist < TILE_SIZE * 12) {
-                                for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; projectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * 180, vy: Math.sin(a) * 180, lifetime: 8, damage: e.damage / 2, art: art.void_orb }); }
+                                SFX.projectileShoot(); for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; projectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * 180, vy: Math.sin(a) * 180, lifetime: 8, damage: e.damage / 2, art: art.void_orb }); }
                                 e.attackCooldown = 3;
                             } else if (e.phase === 2 && dist < TILE_SIZE * 12) {
                                 for (let k = 0; k < 3; k++) { const a = Math.random() * Math.PI * 2; spawnEntity(ENTITY_TYPES.SHADOW, e.x + Math.cos(a) * 64, e.y + Math.sin(a) * 64); }
@@ -4080,7 +4860,7 @@
                             }
                         }
                     } else if (((e.type === ENTITY_TYPES.HUMAN && e.aggressive) || e.type === ENTITY_TYPES.SHADOW || ((e.type === ENTITY_TYPES.STATUE || e.type === ENTITY_TYPES.MIMIC) && e.aggressive)) && dist < TILE_SIZE * 1.4) {
-                        damagePlayer(e.damage, e.type, true); e.attackCooldown = 1.4;
+                        SFX.mobAttack(e.type); damagePlayer(e.damage, e.type, true); e.attackCooldown = 1.4;
                     }
                 }
 
@@ -4131,7 +4911,7 @@
             const x = save ? save.x : (sx ?? player.x + Math.cos(a) * r), y = save ? save.y : (sy ?? player.y + Math.sin(a) * r);
             if (!save && sx === undefined && type === ENTITY_TYPES.SHADOW && placedObjects.some(o => o.type === 'CAMPFIRE' && o.fuel > 0 && Math.hypot(x - o.x, y - o.y) < CAMPFIRE_LIGHT_RADIUS * 1.2)) return;
             // Synced with Handbook!
-            const hpMap = { SHADOW: 20, ANGEL: 20, FALSE_ANGEL: 50, HUMAN: 100, MUTANT_HUMAN: 900, ARCHANGEL: 800, DEMON: 700, VOID: 1500, STATUE: 1500, MIMIC: 300 };
+            const hpMap = { SHADOW: 20, ANGEL: 20, FALSE_ANGEL: 50, HUMAN: player ? player.maxMentalHealth : 100, MUTANT_HUMAN: 900, ARCHANGEL: 800, DEMON: 700, VOID: 1500, STATUE: 1500, MIMIC: 300 };
             const maxH = save?.maxHealth || hpMap[type] || 100;
             const base = { netId: save?.netId || `m_${Date.now()}_${Math.floor(Math.random() * 99999)}`, x, y, health: save ? save.health : maxH, maxHealth: maxH, hitTimer: 0, knockback: { x: 0, y: 0 }, isBoss: Boolean(save && save.isBoss), path: null, pathUpdateTimer: 0, moveTimer: 0, angle: 0, attackCooldown: 0, lastDamageSource: null, phase: save?.phase || 1 };
             if (type === ENTITY_TYPES.SHADOW) entities.push({ ...base, type, speed: 118, damage: 6 });
@@ -4272,6 +5052,10 @@
 
                 const t = getTile(x, y);
                 if (t === TILE_TYPES.EMPTY) continue;
+                if (t !== TILE_TYPES.GRASS_TUFT && t !== TILE_TYPES.WOOD_BLOCK && t !== TILE_TYPES.STONE_BLOCK && t !== TILE_TYPES.RUINS_WALL) {
+                    ctx.fillStyle = 'rgba(0,0,0,0.26)';
+                    ctx.beginPath(); ctx.ellipse(dX + 16, dY + 28, 12, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+                }
                 if (t === TILE_TYPES.TREE) drawPixelArt(dX, dY, TILE_SIZE, art.tree);
                 else if (t === TILE_TYPES.BIRCH) drawPixelArt(dX, dY, TILE_SIZE, art.birch);
                 else if (t === TILE_TYPES.OAK) drawPixelArt(dX, dY, TILE_SIZE, art.oak);
@@ -4363,6 +5147,22 @@
 
             // Boss HUD bar update
             const bossBar = document.getElementById('boss-bar-container');
+            const curHourM = Math.floor((gameTime % DAY_DURATION_SECONDS) / (DAY_DURATION_SECONDS / 24));
+            if (!player._ruinsCheckAt || performance.now() - player._ruinsCheckAt > 650) {
+                player._ruinsCheckAt = performance.now();
+                let foundRuin = false;
+                const pgxR = Math.floor(player.x / TILE_SIZE), pgyR = Math.floor(player.y / TILE_SIZE);
+                for (let rx = pgxR - 9; rx <= pgxR + 9 && !foundRuin; rx += 2) {
+                    for (let ry = pgyR - 9; ry <= pgyR + 9; ry += 2) {
+                        const rt = getTile(rx, ry);
+                        if (rt === TILE_TYPES.RUINS_WALL || rt === TILE_TYPES.ARTIFACT_BOX) { foundRuin = true; break; }
+                    }
+                }
+                player._nearRuins = foundRuin;
+            }
+            const heldSel = player.inventory[selectedHotbarSlot];
+            const holdingSword = Boolean(heldSel && heldSel.type.id.includes('SWORD'));
+            MusicPlayer.updateContext(gameState, curHourM, (player.mentalHealth / player.maxMentalHealth) * 100, activeBoss, !!player._nearRuins, player.killerPoints || 0, holdingSword);
             if (activeBoss) {
                 bossBar.style.display = 'flex';
                 const phaseText = activeBoss.type === ENTITY_TYPES.VOID ? ` • Фаза ${activeBoss.phase || 1}` : '';
@@ -4402,7 +5202,29 @@
                 ctx.fill();
                 ctx.fillStyle = '#f4f4f8';
                 ctx.fillText(rp.name, rx, ry - 22);
+                if (rp.chatBubble && rp.chatBubble.until > performance.now()) {
+                    drawChatBubble(rx, ry - 44, rp.chatBubble.text, (rp.chatBubble.until - performance.now()) / 5500);
+                }
             });
+
+            function drawChatBubble(cx, cy, text, lifeRatio) {
+                ctx.save();
+                ctx.globalAlpha = Math.min(1, lifeRatio * 4.5);
+                ctx.font = '600 12px "Google Sans Flex", system-ui, sans-serif';
+                ctx.textAlign = 'center';
+                const padX = 12, bw = Math.min(220, ctx.measureText(text).width + padX * 2), bh = 26;
+                const bx = cx - bw / 2, by = cy - bh;
+                ctx.fillStyle = 'rgba(24, 24, 34, 0.92)';
+                ctx.beginPath();
+                if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 13);
+                else ctx.rect(bx, by, bw, bh);
+                ctx.fill();
+                // Little speech tail
+                ctx.beginPath(); ctx.moveTo(cx - 5, by + bh); ctx.lineTo(cx + 5, by + bh); ctx.lineTo(cx, by + bh + 6); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(text, cx, by + 17, bw - 14);
+                ctx.restore();
+            }
 
             // 4. Player + Held Item + Reach-aware Cursor
             const pX = player.x - camX, pY = player.y - camY;
@@ -4417,6 +5239,9 @@
                 const k = getArtKeyForItem(sel.type);
                 if (art[k]) drawPixelArt(pX + 4, pY - 3, TILE_SIZE * 0.68, art[k]);
             }
+            if (player.chatBubble && player.chatBubble.until > performance.now()) {
+                drawChatBubble(pX, pY - 26, player.chatBubble.text, (player.chatBubble.until - performance.now()) / 5500);
+            }
 
             // 5. Real Canvas Night & Cave Darkness Layer with Dynamic Light Cutouts!
             const hourF = (gameTime % DAY_DURATION_SECONDS) / (DAY_DURATION_SECONDS / 24);
@@ -4430,7 +5255,11 @@
                 const lw = lightCanvas.width, lh = lightCanvas.height, s = lw / canvas.width;
                 lightCtx.globalCompositeOperation = 'source-over';
                 lightCtx.clearRect(0, 0, lw, lh);
-                lightCtx.fillStyle = `rgba(4, 4, 12, ${darkness.toFixed(3)})`;
+                // Rich deep indigo-midnight darkness (bluer at night, colder slate in caves)
+                const rD = currentBiomeId === BIOME_TYPES.MINE ? 6 : 5;
+                const gD = currentBiomeId === BIOME_TYPES.MINE ? 8 : 7;
+                const bD = currentBiomeId === BIOME_TYPES.MINE ? 14 : 22;
+                lightCtx.fillStyle = `rgba(${rD}, ${gD}, ${bD}, ${darkness.toFixed(3)})`;
                 lightCtx.fillRect(0, 0, lw, lh);
                 lightCtx.globalCompositeOperation = 'destination-out';
 
@@ -4456,6 +5285,33 @@
                     lightCtx.closePath(); lightCtx.fill();
                 }
                 ctx.drawImage(lightCanvas, 0, 0, canvas.width, canvas.height);
+            }
+            // Golden-rose Dawn (05:00-07:30) & Sunset (18:00-20:15) atmospheric glow!
+            let twilightAlpha = 0, twilightColor = '255, 165, 95';
+            if (hourF >= 5.0 && hourF < 7.5) { twilightAlpha = Math.sin(((hourF - 5.0) / 2.5) * Math.PI) * 0.14; twilightColor = '255, 190, 120'; }
+            else if (hourF >= 18.0 && hourF < 20.5) { twilightAlpha = Math.sin(((hourF - 18.0) / 2.5) * Math.PI) * 0.17; twilightColor = '245, 110, 95'; }
+            if (twilightAlpha > 0.008 && currentBiomeId !== BIOME_TYPES.MINE) {
+                const tg = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                tg.addColorStop(0, `rgba(${twilightColor}, ${(twilightAlpha * 1.15).toFixed(3)})`);
+                tg.addColorStop(1, `rgba(${twilightColor}, ${(twilightAlpha * 0.25).toFixed(3)})`);
+                ctx.fillStyle = tg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+            // Subtle additive glow on visible Ice / Gold / Platinum / Artifact tiles in dim light
+            if (darkness > 0.15) {
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                const pulseG = 0.85 + Math.sin(performance.now() * 0.004) * 0.15;
+                for (let x = sc; x < ec; x++) for (let y = sr; y < er; y++) {
+                    const gt = getTile(x, y);
+                    if (gt !== TILE_TYPES.ICE_NODE && gt !== TILE_TYPES.GOLD_NODE && gt !== TILE_TYPES.PLATINUM_NODE && gt !== TILE_TYPES.ARTIFACT_BOX && gt !== TILE_TYPES.VOID_TREE) continue;
+                    const gxS = x * TILE_SIZE - camX + 16, gyS = y * TILE_SIZE - camY + 16;
+                    const col = gt === TILE_TYPES.ICE_NODE ? '56,189,248' : (gt === TILE_TYPES.GOLD_NODE ? '250,204,21' : (gt === TILE_TYPES.PLATINUM_NODE ? '147,197,253' : '192,132,252'));
+                    const rg = ctx.createRadialGradient(gxS, gyS, 2, gxS, gyS, 26 * pulseG);
+                    rg.addColorStop(0, `rgba(${col}, ${(0.22 * darkness).toFixed(3)})`);
+                    rg.addColorStop(1, `rgba(${col}, 0)`);
+                    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(gxS, gyS, 26 * pulseG, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.restore();
             }
 
             // Visible flashlight beam tint
@@ -4613,12 +5469,31 @@
         // =========================================================================
         function showNotification(message, iconName = 'info') {
             const container = document.getElementById('notification-container');
-            while (container.children.length >= 3) container.firstElementChild.remove();
+            if (!container) return;
+            const existing = Array.from(container.children).find(el => el.dataset.msg === message);
+            if (existing) {
+                const count = (parseInt(existing.dataset.count || '1', 10) || 1) + 1;
+                existing.dataset.count = String(count);
+                const textEl = existing.querySelector('.notif-text');
+                if (textEl) textEl.textContent = `${message} ×${count}`;
+                existing.classList.remove('toast-bump');
+                void existing.offsetWidth;
+                existing.classList.add('toast-bump');
+                clearTimeout(existing._rmTimer);
+                existing._rmTimer = setTimeout(() => existing.remove(), 2900);
+                return;
+            }
+            while (container.children.length >= 3) {
+                clearTimeout(container.firstElementChild._rmTimer);
+                container.firstElementChild.remove();
+            }
             const notif = document.createElement('div');
             notif.className = 'notification-message';
-            notif.innerHTML = `<span class="material-symbols-rounded icon-filled" style="font-size:17px;color:var(--md-primary);">${iconName}</span><span>${message}</span>`;
+            notif.dataset.msg = message;
+            notif.dataset.count = '1';
+            notif.innerHTML = `<span class="material-symbols-rounded icon-filled" style="font-size:17px;color:var(--md-primary);">${iconName}</span><span class="notif-text">${message}</span>`;
             container.appendChild(notif);
-            setTimeout(() => notif.remove(), 3050);
+            notif._rmTimer = setTimeout(() => notif.remove(), 2900);
         }
 
         function showSelectedItemToast() {
@@ -4901,6 +5776,8 @@
                 if (withFeedback) {
                     const it = player?.inventory?.[clamped];
                     if (it && it.type === ITEM_TYPES.FLASHLIGHT) SFX.flashlightClick();
+                    else if (it && it.type === ITEM_TYPES.COMPASS) SFX.compassPing();
+                    else if (it && (it.type === ITEM_TYPES.VOID_ARTIFACT || it.type === ITEM_TYPES.ASTRAL_ARTIFACT)) SFX.voidHum();
                     else SFX.hotbarTick(clamped);
                     Haptics.trigger('tick', true);
                 }
@@ -4953,14 +5830,14 @@
                 player.shield = Math.min(player.maxShield, player.shield + 5);
                 removeItemFromInventory(player.inventory, ITEM_TYPES.BERRY, 1);
                 spawnFloatingText(player.x, player.y - 20, '+20', '#86efac');
-                SFX.heal(); Haptics.trigger('light'); return true;
+                SFX.berryEat(); Haptics.trigger('light'); return true;
             }
             if (itemType === ITEM_TYPES.WARM_BREW) {
                 player.mentalHealth = Math.min(player.maxMentalHealth, player.mentalHealth + 35);
                 player.warmthBuff = 90; player.frostLevel = 0;
                 removeItemFromInventory(player.inventory, ITEM_TYPES.WARM_BREW, 1);
                 spawnFloatingText(player.x, player.y - 20, '+35 Тепло!', '#fdba74');
-                SFX.heal(); Haptics.trigger('success'); return true;
+                SFX.brewDrink(); Haptics.trigger('success'); return true;
             }
             if (itemType === ITEM_TYPES.SAKURA_PETAL) {
                 player.mentalHealth = Math.min(player.maxMentalHealth, player.mentalHealth + 30);
@@ -5230,7 +6107,7 @@
         function startSleepAnimation() {
             if (gameState !== 'playing') return;
             if (gameMode === 'online' && Online.isConnected()) { startOnlineSleep('bag'); return; }
-            gameState = 'sleeping'; player.isSleeping = true;
+            gameState = 'sleeping'; player.isSleeping = true; SFX.sleepLullaby();
             setTimeout(() => {
                 sleepOverlay.style.opacity = '1';
                 setTimeout(() => {
@@ -5395,12 +6272,13 @@
                 else if (tid === 'PLATINUM_AXE') { dmgB = 4; kb = 240; }
                 else if (tid === 'GOLD_AXE' || tid === 'SILVER_AXE') { dmgB = 3; kb = 220; }
 
-                let didAttack = false, anyCrit = false;
+                let didAttack = false, anyCrit = false, hitMobType = null;
                 const aimAngle = Math.atan2(mouseY - player.y, mouseX - player.x);
                 player.facingAngle = aimAngle;
                 entities.forEach(e => {
                     if (!e || Math.hypot(e.x - mouseX, e.y - mouseY) >= range) return;
                     let dmg = dmgB, isCrit = false;
+                    if (selectedCharacterId === 'killer' && player.killerPoints > 0) dmg = Math.round((dmg + player.killerPoints * 0.35) * (1 + Math.min(1.5, player.killerPoints * 0.025)));
                     if (cc > 0 && Math.random() < cc) { dmg *= cm; isCrit = true; anyCrit = true; cameraShake = Math.max(cameraShake, 4.5); }
                     if (tid.startsWith('SILVER_') && isUnholy(e.type)) dmg *= 2;
                     const a = Math.atan2(e.y - player.y, e.x - player.x);
@@ -5409,11 +6287,12 @@
                         e.hitTimer = 0.2;
                     } else {
                         e.health -= dmg; e.lastDamageSource = 'player'; e.hitTimer = 0.2; e._lootMult = lm;
-                        if (tid === 'ICE_SWORD') { e.slowTimer = 3.5; spawnParticles(e.x, e.y, '#7dd3fc', 7, 80); }
+                        if (tid === 'ICE_SWORD') { e.slowTimer = 3.5; SFX.iceFreeze(); spawnParticles(e.x, e.y, '#7dd3fc', 7, 80); }
                         e.knockback.x = Math.cos(a) * kb; e.knockback.y = Math.sin(a) * kb;
                     }
                     spawnFloatingText(e.x, e.y - 18, isCrit ? `КРИТ -${dmg}!` : `-${dmg}`, isCrit ? '#fde047' : '#ffffff');
                     spawnParticles(e.x, e.y, isCrit ? '#fde047' : '#f87171', isCrit ? 10 : 5, 98);
+                    hitMobType = e.type;
                     didAttack = true;
                     if (e.health > 0) {
                         if (e.type === ENTITY_TYPES.HUMAN && !e.isBoss) { e.aggressive = true; e.speed = 75; e.aggressionTimer = 30; }
@@ -5439,7 +6318,7 @@
                 if (didAttack) {
                     const slashColor = tid === 'ICE_SWORD' ? '#7dd3fc' : (tid.startsWith('FIRE_') ? '#fb923c' : (tid.startsWith('VOID_') ? '#c084fc' : '#f8fafc'));
                     slashArcs.push({ x: player.x, y: player.y, angle: aimAngle, radius: TILE_SIZE * 0.95, color: slashColor, life: 0.14, maxLife: 0.14 });
-                    SFX.hit(anyCrit); Haptics.trigger(anyCrit ? 'heavy' : 'medium');
+                    SFX.hit(anyCrit); if (hitMobType) SFX.mobHurt(hitMobType); Haptics.trigger(anyCrit ? 'heavy' : 'medium');
                     player.attackCooldown = 0.4; damageItem(selectedHotbarSlot); return;
                 }
             }
@@ -5752,6 +6631,22 @@
 
         window.addEventListener('resize', resizeCanvas);
         window.addEventListener('keydown', (e) => {
+            const chatBar = document.getElementById('chat-input-bar');
+            const chatInput = document.getElementById('chat-text-input');
+            if (document.activeElement === chatInput || document.activeElement?.tagName === 'INPUT') {
+                if (e.code === 'Escape' && chatBar && chatBar.style.display === 'flex') {
+                    chatBar.style.display = 'none'; chatInput.blur();
+                } else if (e.code === 'Enter' && document.activeElement === chatInput) {
+                    const txt = chatInput.value; chatInput.value = ''; chatBar.style.display = 'none'; chatInput.blur();
+                    Online.sendChatMessage(txt);
+                }
+                return;
+            }
+            if (gameState === 'playing' && gameMode === 'online' && !isAnyModalOpen() && (e.code === 'KeyT' || e.code === 'Enter')) {
+                e.preventDefault();
+                if (chatBar && chatInput) { chatBar.style.display = 'flex'; chatInput.focus(); SFX.uiOpen(); }
+                return;
+            }
             if (e.code === 'Escape') {
                 if (worldsScreen.style.display === 'flex') { SFX.uiClose(); worldsScreen.style.display = 'none'; return; }
                 if (settingsScreen.style.display === 'flex') { closeSettings(); return; }
@@ -5859,10 +6754,23 @@
             updateStartMenuUI(); cycleMonochromeShape();
         });
         confirmCharButton.addEventListener('click', () => { SFX.craft(); characterSelectScreen.style.display = 'none'; initGame(); });
-        backToMainMenuButton.addEventListener('click', () => { characterSelectScreen.style.display = 'none'; startScreen.style.display = 'flex'; });
+        backToMainMenuButton.addEventListener('click', () => { characterSelectScreen.style.display = 'none'; startScreen.style.display = 'flex'; MusicPlayer.playTrack('menu'); });
         prequelButton.addEventListener('click', () => { startScreen.style.display = 'none'; prequelScreen.style.display = 'flex'; });
         backFromPrequelButton.addEventListener('click', () => { prequelScreen.style.display = 'none'; startScreen.style.display = 'flex'; });
 
+        document.getElementById('chat-open-button').addEventListener('click', () => {
+            const bar = document.getElementById('chat-input-bar'), inp = document.getElementById('chat-text-input');
+            if (!bar || !inp) return;
+            const open = bar.style.display !== 'flex';
+            bar.style.display = open ? 'flex' : 'none';
+            if (open) { SFX.uiOpen(); setTimeout(() => inp.focus(), 30); } else SFX.uiClose();
+        });
+        document.getElementById('chat-send-btn').addEventListener('click', () => {
+            const bar = document.getElementById('chat-input-bar'), inp = document.getElementById('chat-text-input');
+            if (!bar || !inp) return;
+            const txt = inp.value; inp.value = ''; bar.style.display = 'none'; inp.blur();
+            Online.sendChatMessage(txt);
+        });
         handbookButton.addEventListener('click', toggleHandbook);
         handbookCloseButton.addEventListener('click', toggleHandbook);
         document.getElementById('inventory-button-hud').addEventListener('click', toggleInventory);
@@ -5936,7 +6844,7 @@
             } else {
                 fromInv[fromIdx] = dstItem; toInv[toIdx] = srcItem;
             }
-            SFX.uiTap(); Haptics.trigger('light');
+            SFX.invMove(); Haptics.trigger('light');
         }
         function handleDragStart(e) {
             const slot = e.target.closest('.hotbar-slot');
