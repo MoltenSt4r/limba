@@ -438,14 +438,67 @@
             font-size: 14px; font-weight: 600; outline: none;
         }
         .nickname-row input::placeholder { color: var(--md-on-surface-variant); opacity: 0.7; }
-        #online-pill {
-            display: inline-flex; align-items: center; gap: 6px;
-            padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+        /* === MD3 EXPRESSIVE MODE SWITCHER (SOLO / ONLINE) === */
+        .mode-switcher {
+            position: relative;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            width: min(100%, 272px);
+            padding: 4px;
+            border-radius: 999px;
+            margin-top: 8px;
+        }
+        .mode-switcher-pill {
+            position: absolute;
+            top: 4px; left: 4px;
+            width: calc(50% - 4px);
+            height: calc(100% - 8px);
+            border-radius: 999px;
+            background-color: var(--md-primary-container);
+            transition: transform 0.38s var(--md-spring), background-color 0.25s ease;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .mode-switcher[data-mode="online"] .mode-switcher-pill {
+            transform: translate3d(100%, 0, 0);
+        }
+        .mode-seg-btn {
+            position: relative;
+            z-index: 2;
+            height: 40px;
+            border-radius: 999px;
+            background: transparent;
+            color: var(--md-on-surface-variant);
+            font-size: 13.5px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: color 0.24s ease;
+        }
+        .mode-seg-btn.active {
+            color: var(--md-on-primary-container);
+        }
+
+        /* Compact inline online indicator inside clock pill (zero HUD clutter!) */
+        #hud-online-chip {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            padding-left: 8px;
+            margin-left: 2px;
+            border-left: 1px solid color-mix(in srgb, var(--md-outline) 32%, transparent);
+            font-size: 12px;
+            font-weight: 700;
             color: var(--md-on-surface);
         }
         .online-dot {
-            width: 8px; height: 8px; border-radius: 50%;
-            background-color: #71717a; transition: background-color 0.3s ease, box-shadow 0.3s ease;
+            width: 7px; height: 7px; border-radius: 50%;
+            background-color: #71717a;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+            flex-shrink: 0;
         }
         .online-dot.is-live {
             background-color: #4ade80;
@@ -842,15 +895,26 @@
     <div id="start-screen" class="screen-overlay menu-overlay">
         <div class="start-hero">
             <h1 class="limbo-title m3-reveal">LIMBO</h1>
-            <p class="limbo-subtitle m3-reveal m3-delay-1">Вы застряли между мирами. Теперь Бездна стала ещё ближе.</p>
+            <p id="start-subtitle" class="limbo-subtitle m3-reveal m3-delay-1">Вы застряли между мирами. Теперь Бездна стала ещё ближе.</p>
+            <div id="mode-switcher" class="mode-switcher m3-surface-tonal m3-reveal m3-delay-1" data-mode="solo">
+                <div class="mode-switcher-pill"></div>
+                <button id="mode-btn-solo" type="button" class="mode-seg-btn active">
+                    <span class="material-symbols-rounded icon-filled" style="font-size:17px;">person</span>
+                    <span>Одиночная</span>
+                </button>
+                <button id="mode-btn-online" type="button" class="mode-seg-btn">
+                    <span class="material-symbols-rounded icon-filled" style="font-size:17px;">public</span>
+                    <span>Онлайн</span>
+                </button>
+            </div>
             <div class="start-actions m3-reveal m3-delay-2">
                 <button id="continue-button" type="button" class="m3-btn-spring m3-btn-primary" style="display: none;">
                     <span class="material-symbols-rounded icon-filled">play_arrow</span>
-                    <span>Продолжить</span>
+                    <span id="continue-button-text">Продолжить</span>
                 </button>
                 <button id="start-button" type="button" class="m3-btn-spring m3-btn-primary">
-                    <span class="material-symbols-rounded icon-filled">explore</span>
-                    <span>Новая игра</span>
+                    <span id="start-button-icon" class="material-symbols-rounded icon-filled">explore</span>
+                    <span id="start-button-text">Новая игра</span>
                 </button>
                 <button id="prequel-button" type="button" class="m3-btn-spring m3-btn-tonal">
                     <span class="material-symbols-rounded">auto_stories</span>
@@ -876,7 +940,7 @@
             </div>
             <div id="m3CharCarouselDots" class="m3-carousel-dots"></div>
 
-            <div class="nickname-row m3-surface-tonal">
+            <div id="nickname-row" class="nickname-row m3-surface-tonal" style="display: none;">
                 <span class="material-symbols-rounded icon-filled" style="color:var(--md-primary);font-size:19px;">badge</span>
                 <input id="player-name-input" type="text" maxlength="16" placeholder="Ваш никнейм для онлайна..." autocomplete="off">
             </div>
@@ -888,7 +952,7 @@
 
             <button id="confirm-char-button" type="button" class="m3-btn-spring m3-btn-primary" style="min-width: 240px;">
                 <span class="material-symbols-rounded icon-filled">sports_esports</span>
-                <span>Начать игру</span>
+                <span id="confirm-char-text">Начать игру</span>
             </button>
         </div>
     </div>
@@ -967,16 +1031,6 @@
                         </div>
                     </div>
                     <button id="switch-haptics" type="button" role="switch" aria-checked="true" class="m3-switch"><span class="m3-switch-thumb"></span></button>
-                </div>
-                <div class="m3-group-item settings-row">
-                    <div class="settings-row-left">
-                        <div class="settings-row-icon"><span class="material-symbols-rounded">public</span></div>
-                        <div>
-                            <div class="settings-row-title">Онлайн-мир</div>
-                            <div class="settings-row-sub">Общий сервер 2400×2400 через Firebase</div>
-                        </div>
-                    </div>
-                    <button id="switch-online" type="button" role="switch" aria-checked="true" class="m3-switch"><span class="m3-switch-thumb"></span></button>
                 </div>
                 <div class="m3-group-item settings-row">
                     <div class="settings-row-left">
@@ -1133,10 +1187,6 @@
             </div>
 
             <div id="hud-right-group">
-                <div id="online-pill" class="m3-surface-tonal" title="Онлайн мир">
-                    <span id="online-dot" class="online-dot"></span>
-                    <span id="online-count" class="tabular-nums">Офлайн</span>
-                </div>
                 <div id="clock-container" class="m3-surface-tonal">
                     <span id="time-phase-icon" class="material-symbols-rounded icon-filled" style="font-size: 20px; color: var(--md-primary);">wb_sunny</span>
                     <div class="clock-text">
@@ -1144,6 +1194,10 @@
                         <div id="time-display" class="tabular-nums">06:00</div>
                     </div>
                     <span id="weather-icon" class="material-symbols-rounded" title="Погода">rainy</span>
+                    <div id="hud-online-chip" title="Игроков онлайн">
+                        <span id="online-dot" class="online-dot"></span>
+                        <span id="online-count" class="tabular-nums">1</span>
+                    </div>
                 </div>
 
                 <div class="hud-action-pill m3-surface-tonal">
@@ -1320,7 +1374,6 @@
             blurEnabled: safeGetItem('limbo_blur') !== 'off',
             soundEnabled: safeGetItem('limbo_sound') !== 'off',
             hapticsEnabled: safeGetItem('limbo_haptics') !== 'off',
-            onlineEnabled: safeGetItem('limbo_online') !== 'off',
             forceJoystick: safeGetItem('limbo_joystick') === 'on'
         };
 
@@ -1854,7 +1907,6 @@
             document.getElementById('switch-blur').setAttribute('aria-checked', String(uiSettings.blurEnabled));
             document.getElementById('switch-sound').setAttribute('aria-checked', String(uiSettings.soundEnabled));
             document.getElementById('switch-haptics').setAttribute('aria-checked', String(uiSettings.hapticsEnabled));
-            document.getElementById('switch-online').setAttribute('aria-checked', String(uiSettings.onlineEnabled));
             document.getElementById('switch-joystick').setAttribute('aria-checked', String(uiSettings.forceJoystick));
             updateJoystickVisibility();
         }
@@ -1911,13 +1963,6 @@
             safeSetItem('limbo_haptics', uiSettings.hapticsEnabled ? 'on' : 'off'); applyUiSettings(); SFX.uiSwitch(uiSettings.hapticsEnabled);
             if (uiSettings.hapticsEnabled) Haptics.trigger('success', true);
         });
-        document.getElementById('switch-online').addEventListener('click', () => {
-            uiSettings.onlineEnabled = !uiSettings.onlineEnabled;
-            safeSetItem('limbo_online', uiSettings.onlineEnabled ? 'on' : 'off');
-            applyUiSettings(); SFX.uiSwitch(uiSettings.onlineEnabled); Haptics.trigger('light', true);
-            if (uiSettings.onlineEnabled) Online.connect();
-            else Online.disconnect();
-        });
         document.getElementById('switch-joystick').addEventListener('click', () => {
             uiSettings.forceJoystick = !uiSettings.forceJoystick;
             safeSetItem('limbo_joystick', uiSettings.forceJoystick ? 'on' : 'off'); applyUiSettings(); SFX.uiSwitch(uiSettings.forceJoystick); Haptics.trigger('light', true);
@@ -1950,7 +1995,10 @@
         const sleepOverlay = document.getElementById('sleep-overlay');
         const continueButton = document.getElementById('continue-button');
 
-        const SAVE_KEY = 'limbo_savegame_online_v4';
+        const SAVE_KEY_SOLO = 'limbo_save_solo_v4';
+        const SAVE_KEY_ONLINE = 'limbo_save_online_v4';
+        let gameMode = safeGetItem('limbo_mode') === 'online' ? 'online' : 'solo';
+        function getSaveKey() { return gameMode === 'online' ? SAVE_KEY_ONLINE : SAVE_KEY_SOLO; }
         const TILE_SIZE = 32, WORLD_WIDTH = 2400, WORLD_HEIGHT = 2400, CHUNK_SIZE = 32, WORLD_SEED = 133742;
         const PLAYER_HALF = 10;
         const INTERACT_RANGE = TILE_SIZE * 3.6;
@@ -2240,21 +2288,27 @@
             }
 
             function updateBadge() {
+                const chip = document.getElementById('hud-online-chip');
                 const dot = document.getElementById('online-dot');
                 const cnt = document.getElementById('online-count');
-                if (!dot || !cnt) return;
+                if (!chip || !dot || !cnt) return;
+                if (gameMode !== 'online') {
+                    chip.style.display = 'none';
+                    return;
+                }
+                chip.style.display = 'inline-flex';
                 if (connected) {
                     dot.classList.add('is-live');
                     const total = remotePlayers.size + (gameState !== 'start' ? 1 : 0);
                     cnt.textContent = String(Math.max(1, total));
                 } else {
                     dot.classList.remove('is-live');
-                    cnt.textContent = connecting ? '...' : 'Офлайн';
+                    cnt.textContent = connecting ? '…' : '!';
                 }
             }
 
             function connect() {
-                if (!uiSettings.onlineEnabled || connected || connecting) return;
+                if (gameMode !== 'online' || connected || connecting) return;
                 if (typeof firebase === 'undefined' || !firebase.initializeApp) { updateBadge(); return; }
                 connecting = true; updateBadge();
                 try {
@@ -2290,8 +2344,11 @@
                         metaRef.set({ startedAt: Date.now() - Math.floor(gameTime * 1000), weather: weather.type }).catch(() => {});
                     } else {
                         metaSynced = true;
-                        const syncedTime = (Date.now() - v.startedAt) / 1000;
-                        if (Math.abs(syncedTime - gameTime) > 6) gameTime = Math.max(0, syncedTime);
+                        const syncedTime = Math.max(0, (Date.now() - v.startedAt) / 1000);
+                        if (Math.abs(syncedTime - gameTime) > 6) {
+                            gameTime = syncedTime;
+                            lastDay = Math.floor(gameTime / DAY_DURATION_SECONDS);
+                        }
                         if (v.weather && v.weather !== weather.type) weather.type = v.weather;
                     }
                 });
@@ -2306,12 +2363,14 @@
                     if (prev) {
                         prev.tx = v.x; prev.ty = v.y; prev.name = v.name || 'Игрок';
                         prev.charId = v.charId || 'base'; prev.item = v.item || null;
+                        prev.hp = v.hp ?? 100; prev.maxHp = v.maxHp ?? 100;
                         prev.sleeping = !!v.sleeping; prev.ts = v.ts || Date.now();
                     } else {
                         remotePlayers.set(id, {
                             x: v.x, y: v.y, tx: v.x, ty: v.y,
                             name: v.name || 'Игрок', charId: v.charId || 'base',
-                            item: v.item || null, sleeping: !!v.sleeping, ts: v.ts || Date.now()
+                            item: v.item || null, hp: v.hp ?? 100, maxHp: v.maxHp ?? 100,
+                            hitTimer: 0, sleeping: !!v.sleeping, ts: v.ts || Date.now()
                         });
                     }
                     updateBadge();
@@ -2325,6 +2384,23 @@
                 const upsertObj = (snap) => {
                     const id = snap.key, v = snap.val();
                     if (!id || !v) return;
+                    if (v.type === 'PVP_HIT') {
+                        if (v.targetUid === uid) {
+                            db.ref('objects/' + id).remove().catch(() => {});
+                            if (gameState === 'playing' && player && Date.now() - (v.ts || 0) < 5000) {
+                                const held = player.inventory[selectedHotbarSlot];
+                                if (held && held.type === ITEM_TYPES.VOID_ARTIFACT) return;
+                                damagePlayer(v.dmg || 10, 'PVP', true);
+                                player.knockback.x = v.kbx || 0;
+                                player.knockback.y = v.kby || 0;
+                                if (v.slow) { player.slowTimer = 2.5; spawnParticles(player.x, player.y, '#7dd3fc', 8, 90); }
+                                if (v.fromName) showNotification(`Удар от ${v.fromName} (-${Math.ceil(v.dmg || 10)})`, 'swords');
+                            }
+                        } else if (Date.now() - (v.ts || 0) > 12000) {
+                            db.ref('objects/' + id).remove().catch(() => {});
+                        }
+                        return;
+                    }
                     const obj = { id, type: v.type, x: v.x, y: v.y };
                     if (v.type === 'CAMPFIRE') obj.fuel = v.fuel ?? CAMPFIRE_FUEL_PER_WOOD;
                     if (v.type === 'DOOR') obj.isOpen = !!v.isOpen;
@@ -2377,7 +2453,7 @@
             }
 
             function updateChunkSubscriptions(px, py) {
-                if (!connected || !db) return;
+                if (gameMode !== 'online' || !connected || !db) return;
                 const pcx = Math.floor(Math.floor(px / TILE_SIZE) / CHUNK_SIZE);
                 const pcy = Math.floor(Math.floor(py / TILE_SIZE) / CHUNK_SIZE);
                 const needed = new Set();
@@ -2415,24 +2491,25 @@
                 const sel = player.inventory[selectedHotbarSlot];
                 const itemKey = sel ? sel.type.id : null;
                 const rx = Math.round(player.x), ry = Math.round(player.y);
-                const sig = `${rx},${ry},${itemKey},${player.isSleeping ? 1 : 0}`;
+                const hp = Math.ceil(player.mentalHealth), maxHp = Math.ceil(player.maxMentalHealth);
+                const sig = `${rx},${ry},${itemKey},${hp},${player.isSleeping ? 1 : 0}`;
                 if (!force && sig === lastSentSig && now - lastSentAt < 4000) return;
                 lastSentAt = now; lastSentSig = sig;
                 myPlayerRef.set({
                     x: rx, y: ry, name: getNickname(), charId: selectedCharacterId,
-                    item: itemKey, sleeping: !!player.isSleeping, ts: Date.now()
+                    item: itemKey, hp, maxHp, sleeping: !!player.isSleeping, ts: Date.now()
                 }).catch(() => {});
             }
 
             function syncTile(wx, wy, tileType) {
-                if (!connected || !db) return;
+                if (gameMode !== 'online' || !connected || !db) return;
                 const cx = Math.floor(wx / CHUNK_SIZE), cy = Math.floor(wy / CHUNK_SIZE);
                 const lx = wx - cx * CHUNK_SIZE, ly = wy - cy * CHUNK_SIZE;
                 db.ref(`chunks/${cx}_${cy}/${lx}_${ly}`).set(tileType).catch(() => {});
             }
 
             function syncObject(obj) {
-                if (!connected || !db || !obj) return;
+                if (gameMode !== 'online' || !connected || !db || !obj) return;
                 if (!obj.id) obj.id = `${obj.type}_${Math.floor(obj.x / TILE_SIZE)}_${Math.floor(obj.y / TILE_SIZE)}`;
                 const payload = { type: obj.type, x: obj.x, y: obj.y };
                 if (obj.type === 'CAMPFIRE') payload.fuel = Math.round(obj.fuel);
@@ -2448,7 +2525,7 @@
             }
 
             function pushDrop(dropObj) {
-                if (!connected || !db || !dropObj) return;
+                if (gameMode !== 'online' || !connected || !db || !dropObj || !droppedItems.includes(dropObj)) return;
                 const ref = db.ref('drops').push();
                 dropObj.netId = ref.key;
                 ref.set({ x: Math.round(dropObj.x), y: Math.round(dropObj.y), item: serializeItem(dropObj.item), ts: Date.now() }).catch(() => {});
@@ -2469,9 +2546,19 @@
                 updateBadge();
             }
 
+            function sendPvpHit(targetUid, dmg, kbx, kby, slow = false) {
+                if (gameMode !== 'online' || !connected || !db || !targetUid || targetUid === uid) return;
+                const hitId = `pvp_${targetUid}_${Date.now()}_${Math.floor(Math.random() * 999)}`;
+                db.ref('objects/' + hitId).set({
+                    type: 'PVP_HIT', targetUid, fromUid: uid, fromName: getNickname(),
+                    dmg: Math.round(dmg), kbx: Math.round(kbx), kby: Math.round(kby),
+                    slow: !!slow, ts: Date.now()
+                }).catch(() => {});
+            }
+
             return {
                 connect, disconnect, updateChunkSubscriptions, pushMyState,
-                syncTile, syncObject, removeObject, pushDrop, removeDrop, syncWeather, leaveWorld, getNickname,
+                syncTile, syncObject, removeObject, pushDrop, removeDrop, syncWeather, sendPvpHit, leaveWorld, getNickname,
                 isConnected: () => connected
             };
         })();
@@ -2735,7 +2822,7 @@
                     isBoss: e.isBoss, aggressive: e.aggressive, aggressionTimer: e.aggressionTimer || 0, phase: e.phase || 1
                 }));
                 const diffsArr = Array.from(worldDiffs.entries()).slice(-4000);
-                safeSetItem(SAVE_KEY, JSON.stringify({
+                safeSetItem(getSaveKey(), JSON.stringify({
                     player: { x: player.x, y: player.y, mentalHealth: player.mentalHealth, shield: player.shield, maxShield: player.maxShield, inventory: player.inventory.map(serializeItem), characterId: selectedCharacterId },
                     gameTime, lastDay, bossSpawnedToday, traps: traps.slice(0, 30),
                     worldDiffs: diffsArr, placedObjects: serializedObjects, droppedItems: serializedDropped, entities: serializedEntities
@@ -2743,7 +2830,7 @@
             } catch (e) {}
         }
         function loadGame() {
-            const raw = safeGetItem(SAVE_KEY);
+            const raw = safeGetItem(getSaveKey());
             if (!raw) { showNotification("Сохранение не найдено.", "info"); return false; }
             try {
                 const data = JSON.parse(raw);
@@ -2756,9 +2843,9 @@
                 gameTime = data.gameTime; lastDay = data.lastDay ?? Math.floor(gameTime / DAY_DURATION_SECONDS);
                 bossSpawnedToday = data.bossSpawnedToday || false;
                 worldDiffs.clear();
-                (data.worldDiffs || []).forEach(([k, v]) => worldDiffs.set(k, v));
                 traps = data.traps || [];
-                if (!Online.isConnected()) {
+                if (gameMode === 'solo') {
+                    (data.worldDiffs || []).forEach(([k, v]) => worldDiffs.set(k, v));
                     placedObjects = (data.placedObjects || []).map(o => o.type === 'CHEST' ? { ...o, inventory: o.inventory.map(deserializeItem) } : { ...o });
                     droppedItems = [];
                     (data.droppedItems || []).forEach(d => { const item = d && d.item ? deserializeItem(d.item) : null; if (item) droppedItems.push({ x: d.x, y: d.y, item }); });
@@ -2773,13 +2860,13 @@
                 showNotification("Игра загружена.", "check_circle");
                 return true;
             } catch (e) {
-                showNotification("Сохранение повреждено.", "error"); safeRemoveItem(SAVE_KEY); return false;
+                showNotification("Сохранение повреждено.", "error"); safeRemoveItem(getSaveKey()); return false;
             }
         }
 
         document.getElementById('save-and-exit-button').addEventListener('click', () => {
             saveGame();
-            Online.leaveWorld();
+            Online.disconnect();
             closeSettings();
             if (gameLoopId) cancelAnimationFrame(gameLoopId);
             if (autoSaveInterval) clearInterval(autoSaveInterval);
@@ -2787,7 +2874,7 @@
             document.getElementById('boss-bar-container').style.display = 'none';
             setMenuWallpaperVisible(true);
             startScreen.style.display = 'flex';
-            continueButton.style.display = safeGetItem(SAVE_KEY) ? 'inline-flex' : 'none';
+            updateStartMenuUI();
             showNotification("Прогресс сохранён.", "save");
         });
 
@@ -2869,7 +2956,7 @@
                 speed: 155, mentalHealth: 100, maxMentalHealth: 100,
                 shield: 0, maxShield: 100, inventory: Array(20).fill(null),
                 attackCooldown: 0, stunTimer: 0, invulnTimer: 0, pickupCooldown: 0,
-                facingAngle: 0, frostLevel: 0, warmthBuff: 0,
+                facingAngle: 0, frostLevel: 0, warmthBuff: 0, slowTimer: 0,
                 knockback: { x: 0, y: 0 }, isSleeping: false, shieldRegenTimer: 0
             };
             if (selectedCharacterId === 'reaper') { player.speed *= 1.25; player.maxMentalHealth = 50; player.mentalHealth = 50; }
@@ -2902,10 +2989,15 @@
             }
 
             gameState = 'playing';
-            if (uiSettings.onlineEnabled) {
+            if (gameMode === 'online') {
+                worldDiffs.clear();
+                placedObjects = [];
+                droppedItems = [];
                 Online.connect();
                 Online.updateChunkSubscriptions(player.x, player.y);
                 Online.pushMyState(true);
+            } else {
+                Online.disconnect();
             }
             gameOverScreen.style.display = 'none';
             lastTime = performance.now();
@@ -3139,7 +3231,9 @@
                 player.knockback.x *= Math.pow(0.06, dt);
                 player.knockback.y *= Math.pow(0.06, dt);
             } else {
+                if (player.slowTimer > 0) player.slowTimer = Math.max(0, player.slowTimer - dt);
                 let spd = player.speed;
+                if (player.slowTimer > 0) spd *= 0.55;
                 if (sel && sel.type === ITEM_TYPES.FIRE_AXE) spd *= 0.78;
                 if (isHoldingAstral) spd *= 2;
                 let dx = 0, dy = 0;
@@ -3251,10 +3345,18 @@
                 player.mentalHealth = 0; gameState = 'game_over';
                 document.getElementById('boss-bar-container').style.display = 'none';
                 document.getElementById('days-survived-text').textContent = `Вы прожили: ${Math.floor(gameTime / DAY_DURATION_SECONDS) + 1} дн.`;
+                if (gameMode === 'online' && Online.isConnected()) {
+                    const lootSlots = player.inventory.filter(Boolean);
+                    for (let k = 0; k < Math.min(2, lootSlots.length); k++) {
+                        const pick = lootSlots.splice(Math.floor(Math.random() * lootSlots.length), 1)[0];
+                        if (pick) { const d = { x: player.x + (Math.random() - 0.5) * 40, y: player.y + (Math.random() - 0.5) * 40, item: pick }; Online.pushDrop(d); }
+                    }
+                }
+                Online.disconnect();
                 SFX.gameOver(); Haptics.trigger('heavy', true);
                 setMenuWallpaperVisible(true);
                 gameOverScreen.style.display = 'flex';
-                safeRemoveItem(SAVE_KEY);
+                safeRemoveItem(getSaveKey());
                 if (autoSaveInterval) clearInterval(autoSaveInterval);
             }
         }
@@ -3785,11 +3887,19 @@
                 rp.y += (rp.ty - rp.y) * remoteLerp;
                 const rx = rp.x - camX, ry = rp.y - camY;
                 if (rx < -48 || ry < -48 || rx > canvas.width + 48 || ry > canvas.height + 48) return;
+                if (rp.item === 'VOID_ARTIFACT') return; // Void Artifact invisibility works in PvP!
+                if (rp.hitTimer > 0) rp.hitTimer = Math.max(0, rp.hitTimer - dt);
                 const rChar = CHARACTERS.find(c => c.id === rp.charId) || CHARACTERS[0];
                 drawPixelArt(rx - 16, ry - 16, TILE_SIZE, rp.sleeping ? art.player_sleeping : rChar.art);
+                if (rp.hitTimer > 0) { ctx.fillStyle = 'rgba(255,60,60,0.52)'; ctx.fillRect(rx - 16, ry - 16, TILE_SIZE, TILE_SIZE); }
                 if (rp.item && ITEM_TYPES[rp.item]) {
                     const rk = getArtKeyForItem(ITEM_TYPES[rp.item]);
                     if (art[rk]) drawPixelArt(rx + 4, ry - 3, TILE_SIZE * 0.68, art[rk]);
+                }
+                if (rp.hp !== undefined && rp.maxHp && rp.hp < rp.maxHp) {
+                    const bw = 32, bxH = rx - bw / 2, byH = ry - 20;
+                    ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(bxH, byH, bw, 4);
+                    ctx.fillStyle = '#f87171'; ctx.fillRect(bxH, byH, bw * Math.max(0, rp.hp / rp.maxHp), 4);
                 }
                 ctx.font = '600 11px "Google Sans Flex", system-ui, sans-serif';
                 ctx.textAlign = 'center';
@@ -4702,6 +4812,22 @@
                         else if (e.type === ENTITY_TYPES.ANGEL) damagePlayer(10, 'ANGEL', true);
                     }
                 });
+                // Online PvP melee hits against remote players!
+                if (gameMode === 'online' && Online.isConnected()) {
+                    remotePlayers.forEach((rp, rpUid) => {
+                        if (!rp || rp.item === 'VOID_ARTIFACT') return;
+                        if (Math.hypot(rp.x - mouseX, rp.y - mouseY) >= range) return;
+                        let pvpDmg = Math.max(4, Math.round(dmgB * 2.5)), isCrit = false;
+                        if (cc > 0 && Math.random() < cc) { pvpDmg = Math.round(pvpDmg * Math.min(2, cm)); isCrit = true; anyCrit = true; cameraShake = Math.max(cameraShake, 4.5); }
+                        const a = Math.atan2(rp.y - player.y, rp.x - player.x);
+                        Online.sendPvpHit(rpUid, pvpDmg, Math.cos(a) * kb * 1.15, Math.sin(a) * kb * 1.15, tid === 'ICE_SWORD');
+                        rp.hitTimer = 0.24;
+                        spawnFloatingText(rp.x, rp.y - 20, isCrit ? `КРИТ -${pvpDmg}!` : `-${pvpDmg}`, isCrit ? '#fde047' : '#fb7185');
+                        spawnParticles(rp.x, rp.y, tid === 'ICE_SWORD' ? '#7dd3fc' : (isCrit ? '#fde047' : '#f87171'), isCrit ? 11 : 6, 100);
+                        didAttack = true;
+                    });
+                }
+
                 if (didAttack) {
                     const slashColor = tid === 'ICE_SWORD' ? '#7dd3fc' : (tid.startsWith('FIRE_') ? '#fb923c' : (tid.startsWith('VOID_') ? '#c084fc' : '#f8fafc'));
                     slashArcs.push({ x: player.x, y: player.y, angle: aimAngle, radius: TILE_SIZE * 0.95, color: slashColor, life: 0.14, maxLife: 0.14 });
@@ -5056,7 +5182,7 @@
         });
         restartButton.addEventListener('click', () => {
             SFX.uiTap(); gameOverScreen.style.display = 'none'; startScreen.style.display = 'flex'; gameState = 'start';
-            continueButton.style.display = safeGetItem(SAVE_KEY) ? 'inline-flex' : 'none'; cycleMonochromeShape();
+            updateStartMenuUI(); cycleMonochromeShape();
         });
         confirmCharButton.addEventListener('click', () => { SFX.craft(); characterSelectScreen.style.display = 'none'; initGame(); });
         backToMainMenuButton.addEventListener('click', () => { characterSelectScreen.style.display = 'none'; startScreen.style.display = 'flex'; });
@@ -5083,7 +5209,7 @@
         invTabBag.addEventListener('click', () => setMobileInvTab('inventory'));
         invTabCraft.addEventListener('click', () => setMobileInvTab('crafting'));
 
-        if (safeGetItem(SAVE_KEY)) continueButton.style.display = 'inline-flex';
+        if (safeGetItem(getSaveKey())) continueButton.style.display = 'inline-flex';
         continueButton.addEventListener('click', () => {
             if (!loadGame()) { startScreen.style.display = 'none'; characterSelectScreen.style.display = 'flex'; buildCharCarousel(); setTimeout(() => { measureCharCarousel(); renderCharCarousel(); }, 30); }
         });
@@ -5280,11 +5406,50 @@
                 if (v) safeSetItem('limbo_nickname', v);
             });
         }
+        function updateStartMenuUI() {
+            const sw = document.getElementById('mode-switcher');
+            const btnSolo = document.getElementById('mode-btn-solo');
+            const btnOnline = document.getElementById('mode-btn-online');
+            const sub = document.getElementById('start-subtitle');
+            const startText = document.getElementById('start-button-text');
+            const startIcon = document.getElementById('start-button-icon');
+            const contText = document.getElementById('continue-button-text');
+            const nickRow = document.getElementById('nickname-row');
+            const confirmText = document.getElementById('confirm-char-text');
+            const hasSave = Boolean(safeGetItem(getSaveKey()));
+
+            if (sw) sw.setAttribute('data-mode', gameMode);
+            if (btnSolo) btnSolo.classList.toggle('active', gameMode === 'solo');
+            if (btnOnline) btnOnline.classList.toggle('active', gameMode === 'online');
+            if (sub) sub.textContent = gameMode === 'online'
+                ? 'Общий мир 2400×2400 — стройте, выживайте и исследуйте вместе.'
+                : 'Вы застряли между мирами. Теперь Бездна стала ещё ближе.';
+
+            continueButton.style.display = hasSave ? 'inline-flex' : 'none';
+            if (contText) contText.textContent = gameMode === 'online' ? 'Вернуться в мир' : 'Продолжить';
+            if (startText) startText.textContent = gameMode === 'online' ? (hasSave ? 'Новый персонаж' : 'Войти в мир') : 'Новая игра';
+            if (startIcon) startIcon.textContent = gameMode === 'online' ? 'public' : 'explore';
+            startButton.classList.toggle('m3-btn-primary', !hasSave);
+            startButton.classList.toggle('m3-btn-tonal', hasSave);
+            if (nickRow) nickRow.style.display = gameMode === 'online' ? 'flex' : 'none';
+            if (confirmText) confirmText.textContent = gameMode === 'online' ? 'Войти в онлайн-мир' : 'Начать игру';
+        }
+
+        function setGameMode(mode) {
+            if (mode !== 'solo' && mode !== 'online') return;
+            gameMode = mode;
+            safeSetItem('limbo_mode', mode);
+            SFX.uiTap(); Haptics.trigger('light', true);
+            updateStartMenuUI();
+        }
+        document.getElementById('mode-btn-solo').addEventListener('click', () => setGameMode('solo'));
+        document.getElementById('mode-btn-online').addEventListener('click', () => setGameMode('online'));
+
         window.addEventListener('load', () => {
             applyUiSettings();
+            updateStartMenuUI();
             resizeCanvas();
             initNimbusWebGL();
-            if (uiSettings.onlineEnabled) Online.connect();
         });
     </script>
 </body>
