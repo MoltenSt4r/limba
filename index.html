@@ -40,13 +40,24 @@
             --md-on-surface-variant: #c2bdd0;
             --md-outline: #8d889c;
 
-            /* Frosted Matte Glass tokens */
-            --ui-blur: blur(28px) saturate(185%);
-            --glass-bg: linear-gradient(160deg,
-                color-mix(in srgb, var(--md-surface-container-high) 64%, transparent) 0%,
-                color-mix(in srgb, var(--md-surface-container-low) 56%, transparent) 100%);
-            --glass-noise-opacity: 0.045;
-            --glass-inset: inset 0 1px 0 color-mix(in srgb, var(--md-on-surface) 9%, transparent);
+            /* Optical Liquid Glass tokens (High-clarity Snell meniscus + Fresnel specular + prismatic caustic rim) */
+            --ui-blur: url(#liquid-glass-refract) blur(7px) saturate(245%) brightness(1.12) contrast(1.06);
+            --ui-blur-fallback: blur(10px) saturate(230%) brightness(1.10) contrast(1.05);
+            --ui-blur-modal: url(#liquid-glass-refract) blur(16px) saturate(215%) brightness(1.05);
+            --ui-blur-modal-fallback: blur(18px) saturate(205%) brightness(1.04);
+            --glass-bg: linear-gradient(142deg,
+                color-mix(in srgb, var(--md-surface-container-high) 22%, rgba(255, 255, 255, 0.06)) 0%,
+                color-mix(in srgb, var(--md-surface-container-low) 28%, transparent) 54%,
+                color-mix(in srgb, var(--md-primary-container) 20%, transparent) 100%);
+            --glass-modal-bg: linear-gradient(150deg,
+                color-mix(in srgb, var(--md-surface-container-high) 50%, rgba(255, 255, 255, 0.04)) 0%,
+                color-mix(in srgb, var(--md-surface-container-low) 62%, transparent) 60%,
+                color-mix(in srgb, var(--md-primary-container) 28%, transparent) 100%);
+            --glass-inset:
+                inset 0 2px 2px rgba(255, 255, 255, 0.44),
+                inset 1.5px 0 2px rgba(255, 255, 255, 0.22),
+                inset 0 -2px 3px rgba(0, 0, 0, 0.24),
+                inset 0 -1.5px 10px color-mix(in srgb, var(--md-primary) 30%, transparent);
 
             --md-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
             --md-spring-smooth: cubic-bezier(0.22, 1, 0.36, 1);
@@ -58,12 +69,7 @@
             --ui-padding: clamp(12px, 2.5vw, 20px);
         }
 
-        html[data-blur="off"] {
-            --ui-blur: none;
-            --glass-bg: var(--md-surface-container-low);
-            --glass-noise-opacity: 0;
-            --glass-inset: none;
-        }
+
 
         * {
             box-sizing: border-box;
@@ -115,31 +121,124 @@
         }
         .tabular-nums { font-variant-numeric: tabular-nums; }
 
-        /* === REAL FROSTED MATTE GLASS SURFACES === */
+        /* === COMPLETE LIQUID GLASS OFF OVERRIDE (PURE MATERIAL 3 EXPRESSIVE) === */
+        html[data-blur="off"] {
+            --ui-blur: none;
+            --ui-blur-fallback: none;
+            --ui-blur-modal: none;
+            --ui-blur-modal-fallback: none;
+            --glass-bg: var(--md-surface-container-low);
+            --glass-modal-bg: var(--md-surface-container-low);
+            --glass-inset: none;
+        }
+        html[data-blur="off"] .m3-surface-tonal,
+        html[data-blur="off"] .m3-icon-btn,
+        html[data-blur="off"] .modal-scrim,
+        html[data-blur="off"] #hotbar,
+        html[data-blur="off"] .joystick-inner-well,
+        html[data-blur="off"] #settings-sheet,
+        html[data-blur="off"] #handbook-panel,
+        html[data-blur="off"] #worlds-panel,
+        html[data-blur="off"] .inventory-panel,
+        html[data-blur="off"] .story-card,
+        html[data-blur="off"] .inv-mobile-tabs {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+        html[data-blur="off"] .m3-surface-tonal::before,
+        html[data-blur="off"] .m3-surface-tonal::after,
+        html[data-blur="off"] #hotbar::before,
+        html[data-blur="off"] #hotbar::after,
+        html[data-blur="off"] .inv-tab-btn.active::before,
+        html[data-blur="off"] .craft-cat-chip.active::before,
+        html[data-blur="off"] .handbook-tab.active::before {
+            display: none !important;
+        }
+        html[data-blur="off"] .m3-surface-tonal {
+            background: var(--md-surface-container-low);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+        }
+        html[data-blur="off"] .m3-icon-btn {
+            background: var(--md-surface-container-high);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+        }
+        html[data-blur="off"] #hotbar {
+            background: var(--md-surface-container-low);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+        }
+        html[data-blur="off"] #hotbar-active-pill {
+            background: var(--md-primary-container) !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28) !important;
+        }
+        html[data-blur="off"] .inv-tab-btn.active,
+        html[data-blur="off"] .craft-cat-chip.active,
+        html[data-blur="off"] .handbook-tab.active,
+        html[data-blur="off"] .world-limit-chip.active,
+        html[data-blur="off"] .mode-seg-btn.active {
+            box-shadow: none !important;
+        }
+        html[data-blur="off"] .inv-tab-btn.active {
+            background: var(--md-primary-container) !important;
+            color: var(--md-on-primary-container) !important;
+        }
+
+        /* === OPTICAL LIQUID GLASS SURFACES (SNELL REFRACTION + SPECULAR ARC + PRISMATIC FRESNEL RIM) === */
         .m3-surface-tonal {
             position: relative;
             background: var(--glass-bg);
+            backdrop-filter: var(--ui-blur-fallback);
             backdrop-filter: var(--ui-blur);
-            -webkit-backdrop-filter: var(--ui-blur);
-            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), var(--glass-inset);
-            transition: background 0.3s ease, backdrop-filter 0.25s ease, transform 0.4s var(--md-spring-smooth), opacity 0.26s ease;
+            -webkit-backdrop-filter: var(--ui-blur-fallback);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36), 0 2px 8px rgba(0, 0, 0, 0.22), var(--glass-inset);
+            transition: background 0.3s ease, transform 0.4s var(--md-spring-smooth), opacity 0.26s ease;
         }
         .m3-surface-tonal::before {
             content: "";
             position: absolute;
             inset: 0;
             border-radius: inherit;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-            opacity: var(--glass-noise-opacity);
+            background:
+                radial-gradient(120% 75% at 18% 0%, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.06) 36%, transparent 62%),
+                linear-gradient(135deg,
+                    rgba(255, 255, 255, 0.16) 0%,
+                    rgba(255, 255, 255, 0.0) 45%,
+                    color-mix(in srgb, var(--md-primary) 18%, transparent) 100%);
             pointer-events: none;
             z-index: 0;
         }
+        .m3-surface-tonal::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1.2px;
+            background: linear-gradient(135deg,
+                rgba(255, 255, 255, 0.68) 0%,
+                rgba(190, 232, 255, 0.26) 26%,
+                rgba(255, 255, 255, 0.06) 52%,
+                rgba(255, 195, 240, 0.20) 78%,
+                color-mix(in srgb, var(--md-primary) 52%, rgba(255, 255, 255, 0.35)) 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            pointer-events: none;
+            z-index: 2;
+        }
         .m3-surface-tonal > * { position: relative; z-index: 1; }
+        /* Higher optical density + smooth blur on reading modals for crisp text legibility */
+        #settings-sheet, #handbook-panel, #worlds-panel, .inventory-panel, .story-card {
+            background: var(--glass-modal-bg);
+            backdrop-filter: var(--ui-blur-modal-fallback);
+            backdrop-filter: var(--ui-blur-modal);
+            -webkit-backdrop-filter: var(--ui-blur-modal-fallback);
+        }
 
         .m3-group { display: flex; flex-direction: column; gap: 3px; }
         .m3-group-item {
             position: relative;
             overflow: hidden;
+            flex-shrink: 0;
             background-color: color-mix(in srgb, var(--md-surface-container) 82%, transparent);
             border-radius: 6px;
             transition: background-color 0.22s ease, transform 0.28s var(--md-spring-smooth);
@@ -290,6 +389,140 @@
             100% { opacity: 1; transform: translateY(0); }
         }
         .details-swap-anim { animation: m3DetailsSwap 0.24s var(--md-ease-decelerate); }
+
+        /* === DUAL-PERSONALITY UI ANIMATIONS: MATERIAL 3 EXPRESSIVE vs. OPTICAL LIQUID GLASS === */
+        @keyframes m3ChipSelect {
+            0%   { transform: scale(0.90); border-radius: 10px; }
+            55%  { transform: scale(1.045); border-radius: 20px; }
+            100% { transform: scale(1); }
+        }
+        @keyframes m3IconBounce {
+            0%   { transform: scale(0.82) rotate(-8deg); }
+            55%  { transform: scale(1.18) rotate(5deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        @keyframes lgModalIn {
+            0%   { opacity: 0; transform: translateY(22px) scale(0.92, 0.96); }
+            58%  { opacity: 1; transform: translateY(-2px) scale(1.016, 0.992); }
+            100% { opacity: 1; transform: translateY(0) scale(1, 1); }
+        }
+        @keyframes lgSheetUp {
+            0%   { opacity: 0; transform: translateY(54px) scale(0.96, 1.03); }
+            62%  { opacity: 1; transform: translateY(-3px) scale(1.01, 0.995); }
+            100% { opacity: 1; transform: translateY(0) scale(1, 1); }
+        }
+        @keyframes lgPillPop {
+            0%   { transform: scale(0.92, 1.06); }
+            50%  { transform: scale(1.05, 0.96); }
+            100% { transform: scale(1, 1); }
+        }
+        @keyframes lgSheenSweep {
+            0%   { transform: translateX(-115%) skewX(-20deg); opacity: 0; }
+            25%  { opacity: 0.7; }
+            100% { transform: translateX(135%) skewX(-20deg); opacity: 0; }
+        }
+        @keyframes lgToastFloat {
+            0%   { opacity: 0; transform: translateY(-16px) scale(0.86, 1.08); }
+            55%  { opacity: 1; transform: translateY(2px) scale(1.03, 0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1, 1); }
+        }
+
+        /* --- MODE A: MATERIAL 3 EXPRESSIVE MOTION (data-blur="off") --- */
+        html[data-blur="off"] .m3-modal-anim {
+            animation: m3ModalIn 0.34s cubic-bezier(0.05, 0.7, 0.1, 1) forwards;
+        }
+        html[data-blur="off"] .m3-sheet-anim {
+            animation: m3SheetUp 0.38s cubic-bezier(0.05, 0.7, 0.1, 1) forwards;
+        }
+        html[data-blur="off"] .inv-tab-btn,
+        html[data-blur="off"] .craft-cat-chip,
+        html[data-blur="off"] .handbook-tab,
+        html[data-blur="off"] .world-limit-chip {
+            transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), border-radius 0.24s cubic-bezier(0.2, 0, 0, 1), background-color 0.2s ease, color 0.2s ease;
+        }
+        html[data-blur="off"] .inv-tab-btn:active,
+        html[data-blur="off"] .craft-cat-chip:active,
+        html[data-blur="off"] .handbook-tab:active {
+            transform: scale(0.93);
+            border-radius: 10px;
+        }
+        html[data-blur="off"] .inv-tab-btn.active,
+        html[data-blur="off"] .craft-cat-chip.active,
+        html[data-blur="off"] .handbook-tab.active {
+            animation: m3ChipSelect 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        html[data-blur="off"] .inv-tab-btn.active .material-symbols-rounded,
+        html[data-blur="off"] .hud-action-btn:active .material-symbols-rounded {
+            animation: m3IconBounce 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        html[data-blur="off"] .m3-group-item {
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), border-radius 0.22s cubic-bezier(0.2, 0, 0, 1), background-color 0.18s ease;
+        }
+        html[data-blur="off"] .m3-group-item:active {
+            transform: scale(0.982);
+            border-radius: 16px;
+        }
+        html[data-blur="off"] #hotbar.is-scrubbing #hotbar-active-pill {
+            border-radius: 13px;
+        }
+
+        /* --- MODE B: OPTICAL LIQUID GLASS FLUID MOTION (data-blur="on") --- */
+        html[data-blur="on"] .m3-modal-anim {
+            animation: lgModalIn 0.44s cubic-bezier(0.22, 1.32, 0.36, 1) forwards;
+        }
+        html[data-blur="on"] .m3-sheet-anim {
+            animation: lgSheetUp 0.46s cubic-bezier(0.22, 1.32, 0.36, 1) forwards;
+        }
+        html[data-blur="on"] .m3-btn-spring {
+            transition: transform 0.42s cubic-bezier(0.22, 1.38, 0.36, 1), border-radius 0.34s cubic-bezier(0.22, 1, 0.36, 1), background 0.26s ease, box-shadow 0.28s ease;
+        }
+        html[data-blur="on"] .m3-btn-spring:active:not(:disabled),
+        html[data-blur="on"] .m3-btn-spring.is-pressed:not(:disabled) {
+            transform: scale(0.94, 0.92);
+        }
+        html[data-blur="on"] .inv-tab-btn,
+        html[data-blur="on"] .craft-cat-chip,
+        html[data-blur="on"] .handbook-tab {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.40s cubic-bezier(0.22, 1.36, 0.36, 1), background 0.25s ease, box-shadow 0.25s ease, color 0.2s ease;
+        }
+        html[data-blur="on"] .inv-tab-btn.active {
+            background: linear-gradient(145deg,
+                color-mix(in srgb, var(--md-primary) 42%, var(--md-primary-container)) 0%,
+                color-mix(in srgb, var(--md-primary-container) 82%, transparent) 100%);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.26), inset 0 1.5px 1px rgba(255, 255, 255, 0.42), inset 0 -1px 2px color-mix(in srgb, var(--md-primary) 34%, transparent);
+            animation: lgPillPop 0.42s cubic-bezier(0.22, 1.36, 0.36, 1);
+        }
+        html[data-blur="on"] .inv-tab-btn.active::before,
+        html[data-blur="on"] .craft-cat-chip.active::before,
+        html[data-blur="on"] .handbook-tab.active::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.38) 50%, transparent 80%);
+            pointer-events: none;
+            animation: lgSheenSweep 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        html[data-blur="on"] .craft-cat-chip.active,
+        html[data-blur="on"] .handbook-tab.active {
+            box-shadow: 0 5px 16px rgba(0, 0, 0, 0.28), inset 0 1.5px 1px rgba(255, 255, 255, 0.38);
+            animation: lgPillPop 0.40s cubic-bezier(0.22, 1.36, 0.36, 1);
+        }
+        html[data-blur="on"] #hotbar.is-scrubbing #hotbar-active-pill {
+            border-radius: 15px;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36), inset 0 2px 2px rgba(255, 255, 255, 0.52), inset 0 -1.5px 4px color-mix(in srgb, var(--md-primary) 46%, transparent);
+        }
+        html[data-blur="on"] .m3-group-item {
+            transition: transform 0.36s cubic-bezier(0.22, 1.34, 0.36, 1), background-color 0.22s ease, box-shadow 0.22s ease;
+        }
+        html[data-blur="on"] .m3-group-item:active {
+            transform: scale(0.985, 0.968);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22);
+        }
+        html[data-blur="on"] .notification {
+            animation: lgToastFloat 0.42s cubic-bezier(0.22, 1.34, 0.36, 1) forwards;
+        }
 
         /* === AUTHENTIC MOLTENGRAM MD3 SWITCHES === */
         .m3-switch {
@@ -488,27 +721,26 @@
             color: var(--md-on-primary-container);
         }
 
-        /* Compact inline online indicator inside clock pill (zero HUD clutter!) */
+        /* Clean MD3 inline online counter inside clock pill (no glowing dots or borders!) */
         #hud-online-chip {
             display: none;
             align-items: center;
-            gap: 5px;
-            padding-left: 8px;
+            gap: 4px;
+            padding: 3px 8px;
             margin-left: 2px;
-            border-left: 1px solid color-mix(in srgb, var(--md-outline) 32%, transparent);
-            font-size: 12px;
+            border-radius: 999px;
+            background-color: var(--md-secondary-container);
+            color: var(--md-on-secondary-container);
+            font-size: 11.5px;
             font-weight: 700;
-            color: var(--md-on-surface);
         }
         .online-dot {
-            width: 7px; height: 7px; border-radius: 50%;
-            background-color: #71717a;
-            transition: background-color 0.3s ease, box-shadow 0.3s ease;
-            flex-shrink: 0;
+            font-size: 14px !important;
+            color: var(--md-on-surface-variant);
+            transition: color 0.25s ease;
         }
         .online-dot.is-live {
-            background-color: #4ade80;
-            box-shadow: 0 0 8px rgba(74, 222, 128, 0.75);
+            color: var(--md-primary);
         }
         #character-details { width: 100%; padding: 18px 22px; border-radius: 28px; text-align: left; display: flex; flex-direction: column; gap: 8px; }
         #character-details h3 { margin: 0; font-size: 18px; font-weight: 700; color: var(--md-primary); }
@@ -589,20 +821,32 @@
 
         #boss-bar-container {
             position: fixed;
-            top: calc(var(--ui-padding) + 64px);
-            left: 50%;
-            transform: translateX(-50%);
-            width: min(360px, 86vw);
-            padding: 10px 16px;
-            border-radius: 22px;
+            top: calc(var(--ui-padding) + 66px);
+            left: 16px;
+            right: 16px;
+            margin: 0 auto;
+            width: min(360px, calc(100vw - 32px));
+            padding: 12px 16px;
+            border-radius: 24px;
             display: none;
             flex-direction: column;
-            gap: 6px;
+            gap: 8px;
             z-index: 22;
             pointer-events: none;
         }
-        .boss-bar-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; }
-        #boss-bar-fill { background-color: var(--md-error); width: 100%; }
+        .boss-bar-header {
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            font-size: 13px; font-weight: 700; line-height: 1.2;
+        }
+        #boss-bar-container .stat-bar-track {
+            flex: none;
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            background-color: var(--md-surface-container-highest);
+            overflow: hidden;
+        }
+        #boss-bar-fill { background-color: var(--md-error); width: 100%; height: 100%; border-radius: 999px; }
 
         #hud-right-group { display: flex; align-items: center; gap: 8px; pointer-events: auto; }
         #clock-container { display: flex; align-items: center; gap: 9px; padding: 8px 14px; border-radius: 999px; }
@@ -631,16 +875,38 @@
             position: relative; display: flex; gap: 8px; padding: 8px; border-radius: 28px;
             pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none;
             background: var(--glass-bg);
+            backdrop-filter: var(--ui-blur-fallback);
             backdrop-filter: var(--ui-blur);
-            -webkit-backdrop-filter: var(--ui-blur);
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42), var(--glass-inset);
+            -webkit-backdrop-filter: var(--ui-blur-fallback);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38), 0 2px 8px rgba(0, 0, 0, 0.22), var(--glass-inset);
             transition: transform 0.36s var(--md-spring), background 0.3s ease, box-shadow 0.3s ease;
         }
-        html[data-blur="off"] #hotbar {
-            background: var(--md-surface-container-low);
-            backdrop-filter: none;
-            -webkit-backdrop-filter: none;
-            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+        #hotbar::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: radial-gradient(100% 70% at 24% 0%, rgba(255, 255, 255, 0.32) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        #hotbar::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1.2px;
+            background: linear-gradient(135deg,
+                rgba(255, 255, 255, 0.70) 0%,
+                rgba(190, 232, 255, 0.26) 28%,
+                rgba(255, 255, 255, 0.06) 54%,
+                color-mix(in srgb, var(--md-primary) 54%, rgba(255, 255, 255, 0.34)) 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            pointer-events: none;
+            z-index: 4;
         }
         #hotbar.is-scrubbing {
             transform: scale(1.035) translateY(-2px);
@@ -650,8 +916,8 @@
             position: absolute; top: 8px; left: 8px;
             width: var(--slot-size); height: var(--slot-size);
             border-radius: 17px;
-            background-color: var(--md-primary-container);
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34);
+            background: linear-gradient(145deg, color-mix(in srgb, var(--md-primary) 42%, var(--md-primary-container)) 0%, var(--md-primary-container) 100%);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34), inset 0 1.5px 1px rgba(255, 255, 255, 0.36), inset 0 -1px 2px color-mix(in srgb, var(--md-primary) 35%, transparent);
             pointer-events: none; z-index: 1;
             transform: translate3d(0, 0, 0);
             transition: border-radius 0.28s var(--md-spring-smooth), background-color 0.3s ease;
@@ -727,7 +993,7 @@
         .panel-icon-box { width: 38px; height: 38px; border-radius: 14px; background-color: var(--md-secondary-container); color: var(--md-on-secondary-container); display: flex; align-items: center; justify-content: center; }
         .panel-header h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
 
-        .craft-cats { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 0; flex-shrink: 0; }
+        .craft-cats { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding: 2px 0; flex-shrink: 0; }
         .craft-cat-chip {
             padding: 6px 12px; border-radius: 16px; font-size: 12px; font-weight: 600; white-space: nowrap;
             background-color: var(--md-surface-container); color: var(--md-on-surface-variant); flex-shrink: 0;
@@ -735,7 +1001,7 @@
         .craft-cat-chip.active { background-color: var(--md-primary); color: var(--md-on-primary); }
 
         #recipe-list { list-style: none; padding: 0; margin: 0; overflow-y: auto; flex: 1; min-height: 180px; }
-        .recipe-item { padding: 10px 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 600; }
+        .recipe-item { min-height: 48px; padding: 10px 14px; flex-shrink: 0; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 600; }
         .recipe-item:hover { background-color: var(--md-surface-container-high); }
         .recipe-item.selected { background-color: var(--md-primary-container); color: var(--md-on-primary-container); }
         .recipe-item.un-craftable { opacity: 0.48; }
@@ -910,24 +1176,32 @@
             55% { transform: scale(1.07); }
             100% { transform: scale(1); }
         }
-        /* === EPHEMERAL OVERHEAD CHAT BAR === */
+        /* === EPHEMERAL OVERHEAD CHAT BAR (TOP-CENTER, KEYBOARD-SAFE) === */
         #chat-input-bar {
             position: fixed;
-            bottom: calc(var(--ui-padding) + var(--slot-size) + 24px);
-            left: 50%;
-            transform: translateX(-50%);
-            width: min(360px, 88vw);
-            padding: 6px 6px 6px 14px;
+            top: calc(var(--ui-padding) + 60px);
+            left: 12px;
+            right: 12px;
+            margin: 0 auto;
+            width: min(380px, calc(100vw - 24px));
+            padding: 6px 6px 6px 16px;
             border-radius: 999px;
             display: none;
             align-items: center;
             gap: 8px;
-            z-index: 150;
+            z-index: 160;
             pointer-events: auto;
         }
+        #chat-form {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            margin: 0;
+        }
         #chat-text-input {
-            flex: 1; min-width: 0; background: transparent;
-            color: var(--md-on-surface); font-size: 13.5px; font-weight: 500; outline: none;
+            flex: 1; min-width: 0; height: 36px; background: transparent;
+            color: var(--md-on-surface); font-size: 14px; font-weight: 500; outline: none;
         }
         #chat-text-input::placeholder { color: var(--md-on-surface-variant); opacity: 0.72; }
         #biome-banner-title {
@@ -995,6 +1269,15 @@
 </head>
 
 <body>
+    <!-- Optical Liquid Glass Meniscus Refraction SVG Filter (C2 bevel displacement map) -->
+    <svg aria-hidden="true" style="position:fixed;width:0;height:0;pointer-events:none;overflow:hidden;">
+        <defs>
+            <filter id="liquid-glass-refract" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+                <feImage id="liquid-glass-map" result="dispMap" preserveAspectRatio="none" href=""></feImage>
+                <feDisplacementMap in="SourceGraphic" in2="dispMap" scale="22" xChannelSelector="R" yChannelSelector="G" result="refracted"></feDisplacementMap>
+            </filter>
+        </defs>
+    </svg>
     <!-- Native iOS Safari Taptic Engine Haptic Bridge -->
     <div aria-hidden="true" style="position:fixed;bottom:0;right:0;width:1px;height:1px;overflow:hidden;opacity:0.001;pointer-events:none;z-index:-1;"><input type="checkbox" switch id="ios-haptic-input" tabindex="-1"><label for="ios-haptic-input" id="ios-haptic-label"></label></div>
     <canvas id="menu-bg-canvas"></canvas>
@@ -1116,10 +1399,10 @@
             <div class="m3-group">
                 <div class="m3-group-item settings-row">
                     <div class="settings-row-left">
-                        <div class="settings-row-icon"><span class="material-symbols-rounded">blur_on</span></div>
+                        <div class="settings-row-icon"><span class="material-symbols-rounded">water_drop</span></div>
                         <div>
-                            <div class="settings-row-title">Матовое стекло</div>
-                            <div class="settings-row-sub">Размытие и текстура стекла на всех панелях</div>
+                            <div class="settings-row-title">Жидкое стекло</div>
+                            <div class="settings-row-sub">Преломление и прозрачность панелей</div>
                         </div>
                     </div>
                     <button id="switch-blur" type="button" role="switch" aria-checked="true" class="m3-switch"><span class="m3-switch-thumb"></span></button>
@@ -1133,16 +1416,6 @@
                         </div>
                     </div>
                     <button id="switch-sound" type="button" role="switch" aria-checked="true" class="m3-switch"><span class="m3-switch-thumb"></span></button>
-                </div>
-                <div class="m3-group-item settings-row">
-                    <div class="settings-row-left">
-                        <div class="settings-row-icon"><span class="material-symbols-rounded">music_note</span></div>
-                        <div>
-                            <div class="settings-row-title">Музыка</div>
-                            <div class="settings-row-sub">Адаптивный саундтрек под биом и бой</div>
-                        </div>
-                    </div>
-                    <button id="switch-music" type="button" role="switch" aria-checked="true" class="m3-switch"><span class="m3-switch-thumb"></span></button>
                 </div>
                 <div class="m3-group-item settings-row">
                     <div class="settings-row-left">
@@ -1327,7 +1600,7 @@
         <div id="online-sleep-bar" class="m3-surface-tonal m3-modal-anim"><span class="material-symbols-rounded icon-filled" style="color:var(--md-primary);font-size:20px;">bedtime</span><span id="online-sleep-text" class="tabular-nums">Спят: 1 / 1</span><button id="wake-up-button" type="button" class="m3-btn-spring m3-btn-tonal" style="height:36px;padding:0 16px;font-size:13px;">Встать</button></div>
         <div id="notification-container"></div>
         <div id="biome-banner" class="m3-surface-tonal"><div id="biome-banner-title">Равнины Лимбо</div><div id="biome-banner-sub">Спокойные земли</div></div>
-        <div id="chat-input-bar" class="m3-surface-tonal m3-modal-anim"><input id="chat-text-input" type="text" maxlength="64" placeholder="Сказать рядом (без истории)..." autocomplete="off"><button id="chat-send-btn" type="button" class="m3-btn-spring m3-icon-btn" style="width:36px;height:36px;background:var(--md-primary);color:var(--md-on-primary);"><span class="material-symbols-rounded icon-filled" style="font-size:18px;">send</span></button></div>
+        <div id="chat-input-bar" class="m3-surface-tonal m3-modal-anim"><form id="chat-form" autocomplete="off"><input id="chat-text-input" type="text" maxlength="72" enterkeyhint="send" placeholder="Написать сообщение..." autocomplete="off"><button id="chat-close-btn" type="button" class="m3-btn-spring m3-icon-btn" style="width:34px;height:34px;background:transparent;box-shadow:none;" title="Закрыть"><span class="material-symbols-rounded" style="font-size:18px;">close</span></button><button id="chat-send-btn" type="submit" class="m3-btn-spring m3-icon-btn" style="width:36px;height:36px;background:var(--md-primary);color:var(--md-on-primary);" title="Отправить"><span class="material-symbols-rounded icon-filled" style="font-size:18px;">send</span></button></form></div>
 
         <!-- TOP HUD -->
         <div id="top-bar">
@@ -1375,7 +1648,7 @@
                     </div>
                     <span id="weather-icon" class="material-symbols-rounded" title="Погода">rainy</span>
                     <div id="hud-online-chip" title="Игроков онлайн">
-                        <span id="online-dot" class="online-dot"></span>
+                        <span id="online-dot" class="material-symbols-rounded icon-filled online-dot">group</span>
                         <span id="online-count" class="tabular-nums">1</span>
                     </div>
                 </div>
@@ -1556,7 +1829,6 @@
         const uiSettings = {
             blurEnabled: safeGetItem('limbo_blur') !== 'off',
             soundEnabled: safeGetItem('limbo_sound') !== 'off',
-            musicEnabled: safeGetItem('limbo_music') !== 'off',
             hapticsEnabled: safeGetItem('limbo_haptics') !== 'off',
             forceJoystick: safeGetItem('limbo_joystick') === 'on'
         };
@@ -2111,121 +2383,6 @@
             return { start, update };
         })();
 
-        // Exact Event-Driven Soundtrack Engine (Biomes use ONLY real-time AmbientEngine; repo tracks trigger strictly on the 11 rules!)
-        const MusicPlayer = (() => {
-            const BASE = 'https://raw.githubusercontent.com/MoltenSt4r/limba/main/music/';
-            const TRACKS = {
-                menu:           { url: BASE + 'donot.wav', loop: true, vol: 0.34 },
-                gameover:       { url: BASE + 'die.wav', loop: false, vol: 0.42 },
-                ruins:          { url: BASE + 'likeinegypt.mp3', loop: true, vol: 0.34 },
-                boss_archangel: { url: BASE + 'clearly%20nothing.mp3', loop: true, vol: 0.40 },
-                boss_demon:     { url: BASE + 'night%20air.mp3', loop: true, vol: 0.40 },
-                boss_mutant:    { url: BASE + 'stranger%20with%20a%20shotgun.mp3', loop: true, vol: 0.40 },
-                boss_void:      { url: BASE + 'never%20mind.mp3', loop: true, vol: 0.40 },
-                low_hp_night:   { url: BASE + 'void.mp3', loop: true, vol: 0.36 },
-                low_hp_day:     { url: BASE + 'death%20is%20near.mp3', loop: true, vol: 0.36 },
-                rotting_20:     { url: BASE + 'ur%20mind%20is%20rotting%20flesh.mp3', loop: false, vol: 0.42 },
-                killer_50:      { url: BASE + 'chose%20now.wav', loop: true, vol: 0.38 }
-            };
-            const pool = {};
-            let currentKey = null, unlocked = false, fadeRaf = null, desiredKey = 'menu';
-            let rottingActive = false;
-
-            function getAudio(key) {
-                if (!TRACKS[key]) return null;
-                if (!pool[key]) {
-                    const a = new Audio(TRACKS[key].url);
-                    a.loop = TRACKS[key].loop;
-                    a.preload = 'none';
-                    a.volume = 0;
-                    if (key === 'rotting_20') {
-                        a.addEventListener('ended', () => {
-                            rottingActive = false;
-                            if (currentKey === 'rotting_20') currentKey = null;
-                        });
-                    }
-                    pool[key] = a;
-                }
-                return pool[key];
-            }
-
-            function stepFade() {
-                let active = false;
-                for (const k in pool) {
-                    const a = pool[k];
-                    const target = (uiSettings.musicEnabled && unlocked && k === currentKey) ? (TRACKS[k].vol || 0.36) : 0;
-                    const diff = target - a.volume;
-                    if (Math.abs(diff) > 0.008) {
-                        a.volume = Math.max(0, Math.min(1, a.volume + diff * 0.07));
-                        active = true;
-                    } else {
-                        a.volume = target;
-                        if (target === 0 && !a.paused) { a.pause(); if (!TRACKS[k].loop) a.currentTime = 0; }
-                    }
-                }
-                if (active) fadeRaf = requestAnimationFrame(stepFade);
-                else fadeRaf = null;
-            }
-            function kickFade() { if (!fadeRaf) fadeRaf = requestAnimationFrame(stepFade); }
-
-            function playTrack(key) {
-                desiredKey = key;
-                if (!uiSettings.musicEnabled || !unlocked) return;
-                if (key === null) {
-                    if (currentKey !== null) { currentKey = null; kickFade(); }
-                    return;
-                }
-                if (!TRACKS[key] || currentKey === key) return;
-                currentKey = key;
-                const next = getAudio(key);
-                if (next) {
-                    if (!TRACKS[key].loop) next.currentTime = 0;
-                    next.play().catch(() => {});
-                }
-                kickFade();
-            }
-
-            function triggerRottingFlesh() {
-                rottingActive = true;
-                playTrack('rotting_20');
-            }
-
-            function unlock() {
-                if (unlocked) return;
-                unlocked = true;
-                if (uiSettings.musicEnabled && desiredKey) playTrack(desiredKey);
-            }
-            function setEnabled(on) {
-                if (on) { unlocked = true; if (desiredKey) playTrack(desiredKey); }
-                else { currentKey = null; kickFade(); }
-            }
-
-            function updateContext(gState, hour, hpPct, activeBoss, nearRuins, killerPts, holdingSword) {
-                if (gState === 'game_over') { rottingActive = false; playTrack('gameover'); return; }
-                if (gState === 'start') { rottingActive = false; playTrack('menu'); return; }
-                if (rottingActive) { playTrack('rotting_20'); return; }
-                // Boss fights
-                if (activeBoss) {
-                    if (activeBoss.type === ENTITY_TYPES.ARCHANGEL) { playTrack('boss_archangel'); return; }
-                    if (activeBoss.type === ENTITY_TYPES.DEMON) { playTrack('boss_demon'); return; }
-                    if (activeBoss.type === ENTITY_TYPES.MUTANT_HUMAN) { playTrack('boss_mutant'); return; }
-                    if (activeBoss.type === ENTITY_TYPES.VOID) { playTrack('boss_void'); return; }
-                }
-                // Low HP (< 30%)
-                const isNight = hour >= 20 || hour < 5;
-                if (hpPct < 30) { playTrack(isNight ? 'low_hp_night' : 'low_hp_day'); return; }
-                // Killer 50+ kills holding a sword
-                if (selectedCharacterId === 'killer' && killerPts >= 50 && holdingSword) { playTrack('killer_50'); return; }
-                // Near ancient ruins
-                if (nearRuins) { playTrack('ruins'); return; }
-                // Otherwise: pure real-time procedural ambient (no music track!)
-                playTrack(null);
-            }
-
-            window.addEventListener('pointerdown', unlock, { passive: true });
-            window.addEventListener('keydown', unlock, { passive: true });
-            return { playTrack, triggerRottingFlesh, setEnabled, updateContext, unlock };
-        })();
 
         // =========================================================================
         // 1. FIXED MONOCHROME AUTO-MORPHING NIMBUS WALLPAPER + BIOME DYNAMIC MD3 THEME
@@ -2428,7 +2585,6 @@
             document.documentElement.setAttribute('data-blur', uiSettings.blurEnabled ? 'on' : 'off');
             document.getElementById('switch-blur').setAttribute('aria-checked', String(uiSettings.blurEnabled));
             document.getElementById('switch-sound').setAttribute('aria-checked', String(uiSettings.soundEnabled));
-            document.getElementById('switch-music').setAttribute('aria-checked', String(uiSettings.musicEnabled));
             document.getElementById('switch-haptics').setAttribute('aria-checked', String(uiSettings.hapticsEnabled));
             document.getElementById('switch-joystick').setAttribute('aria-checked', String(uiSettings.forceJoystick));
             updateJoystickVisibility();
@@ -2487,12 +2643,6 @@
             uiSettings.soundEnabled = !uiSettings.soundEnabled;
             safeSetItem('limbo_sound', uiSettings.soundEnabled ? 'on' : 'off'); applyUiSettings(); Haptics.trigger('light', true);
             if (uiSettings.soundEnabled) SFX.uiSwitch(true);
-        });
-        document.getElementById('switch-music').addEventListener('click', () => {
-            uiSettings.musicEnabled = !uiSettings.musicEnabled;
-            safeSetItem('limbo_music', uiSettings.musicEnabled ? 'on' : 'off');
-            applyUiSettings(); SFX.uiSwitch(uiSettings.musicEnabled); Haptics.trigger('light', true);
-            MusicPlayer.setEnabled(uiSettings.musicEnabled);
         });
         document.getElementById('switch-haptics').addEventListener('click', () => {
             uiSettings.hapticsEnabled = !uiSettings.hapticsEnabled;
@@ -3391,7 +3541,7 @@
 
             let chatClearTimer = null;
             async function sendChatMessage(rawText) {
-                const msg = String(rawText || '').trim().slice(0, 64);
+                const msg = String(rawText || '').trim().slice(0, 72);
                 if (!msg || !player) return;
                 player.chatBubble = { text: msg, until: performance.now() + 5500 };
                 SFX.chatPop(); Haptics.trigger('light', true);
@@ -3826,11 +3976,11 @@
         const HANDBOOK_DATA = {
             "Существа": {
                 "Тень": { description: "Слабое существо тьмы. Боится света. Оставляет Шар Тьмы. Урон: 2. HP: 20.", art: art.shadow(false) },
-                "Человек": { description: "Пассивен, пока не ударишь. Успокаивается через 30 сек. Урон: 10. HP: 100.", art: art.human },
+                "Человек": { description: "Пассивен, пока не ударишь. Успокаивается через 30 сек. Урон: 10. HP: 30.", art: art.human },
                 "Ангел": { description: "Светлое существо, восстанавливает рассудок и сжигает Теней. HP: 20.", art: art.angel(false) },
                 "Лже-Ангел": { description: "Порождение тьмы под маской ангела. Быстро истощает рассудок. HP: 50.", art: art.false_angel(false) },
-                "Статуя": { description: "Скрытный враг Странной Долины. Атакует при приближении. HP: 1500. Урон: 200.", art: art.statue },
-                "Мимик": { description: "Лже-сундук. Пульсирует. Атакует при приближении. HP: 300. Урон: 30.", art: art.mimic }
+                "Статуя": { description: "Скрытный страж Странной Долины. Оживает при приближении или ударе. HP: 260. Урон: 35.", art: art.statue },
+                "Мимик": { description: "Маскируется под сундук в Странной Долине и еле заметно пульсирует. Оживает при приближении или ударе. HP: 160. Урон: 24.", art: art.mimic }
             },
             "Боссы": {
                 "Мутант": { description: "Огромный человек-мутант. HP: 900. Урон: 50. Сильный отброс. С 3 дня.", art: art.mutant_human },
@@ -4032,7 +4182,6 @@
             gameState = 'start';
             document.getElementById('boss-bar-container').style.display = 'none';
             setMenuWallpaperVisible(true);
-            MusicPlayer.playTrack('menu');
             startScreen.style.display = 'flex';
             updateStartMenuUI();
             showNotification("Прогресс сохранён.", "save");
@@ -4194,9 +4343,11 @@
                 } else if (b === BIOME_TYPES.STRANGE_VALLEY) {
                     if (Math.random() > 0.92) world[x][y] = TILE_TYPES.VOID_TREE;
                     else if (Math.random() > 0.95) world[x][y] = TILE_TYPES.RUINS_WALL;
-                    if (Math.random() > 0.995) spawnEntity(ENTITY_TYPES.STATUE, x * TILE_SIZE + 16, y * TILE_SIZE + 16);
-                    else if (Math.random() > 0.998) spawnEntity(ENTITY_TYPES.MIMIC, x * TILE_SIZE + 16, y * TILE_SIZE + 16);
-                    else if (Math.random() > 0.999) placedObjects.push({ type: 'CHEST', x: x * TILE_SIZE + 16, y: y * TILE_SIZE + 16, inventory: generateLoot('STRANGE_VALLEY') });
+                    if (world[x][y] === TILE_TYPES.EMPTY) {
+                        if (Math.random() > 0.994) spawnEntity(ENTITY_TYPES.STATUE, x * TILE_SIZE + 16, y * TILE_SIZE + 16);
+                        else if (Math.random() > 0.996) spawnEntity(ENTITY_TYPES.MIMIC, x * TILE_SIZE + 16, y * TILE_SIZE + 16);
+                        else if (Math.random() > 0.9985) placedObjects.push({ type: 'CHEST', x: x * TILE_SIZE + 16, y: y * TILE_SIZE + 16, inventory: generateLoot('STRANGE_VALLEY') });
+                    }
                 } else {
                     if (Math.random() > 0.98) world[x][y] = TILE_TYPES.ROCK;
                     if (Math.random() > 0.98 && world[x][y] === TILE_TYPES.EMPTY) {
@@ -4545,7 +4696,6 @@
                     }
                 }
                 Online.disconnect();
-                MusicPlayer.playTrack('gameover');
                 SFX.gameOver(); Haptics.trigger('heavy', true);
                 setMenuWallpaperVisible(true);
                 gameOverScreen.style.display = 'flex';
@@ -4732,7 +4882,6 @@
                             spawnFloatingText(player.x, player.y - 26, `+1 Очко Киллера (${player.killerPoints})`, '#f87171');
                             if (player.killerPoints === 20 && !player.rottingPlayed) {
                                 player.rottingPlayed = true;
-                                MusicPlayer.triggerRottingFlesh();
                                 showNotification('20 убийств... Разум начинает гнить.', 'skull');
                             } else if (player.killerPoints === 50) {
                                 showNotification('50 убийств! Возьмите меч в руки...', 'swords');
@@ -4760,8 +4909,19 @@
                 }
 
                 if ((e.type === ENTITY_TYPES.STATUE || e.type === ENTITY_TYPES.MIMIC) && !e.aggressive) {
-                    if (Math.hypot(e.x - player.x, e.y - player.y) < TILE_SIZE * 2.5 && !isInVoidMode) {
-                        e.aggressive = true; SFX.mobAlert(e.type); Haptics.trigger("medium"); showNotification(e.type === ENTITY_TYPES.STATUE ? "Статуя ожила!" : "Это не сундук!", "warning");
+                    let triggered = (e.health < e.maxHealth) || (Math.hypot(e.x - player.x, e.y - player.y) < TILE_SIZE * 2.6 && !isInVoidMode);
+                    if (!triggered && gameMode === 'online') {
+                        remotePlayers.forEach(rp => {
+                            if (rp && rp.item !== 'VOID_ARTIFACT' && Math.hypot(e.x - rp.x, e.y - rp.y) < TILE_SIZE * 2.6) triggered = true;
+                        });
+                    }
+                    if (triggered) {
+                        e.aggressive = true;
+                        e.attackCooldown = 0.55;
+                        SFX.mobAlert(e.type);
+                        Haptics.trigger("medium");
+                        spawnParticles(e.x, e.y, e.type === ENTITY_TYPES.STATUE ? '#94a3b8' : '#ef4444', 10, 95);
+                        showNotification(e.type === ENTITY_TYPES.STATUE ? "Статуя ожила!" : "Это не сундук!", "warning");
                     }
                     continue;
                 }
@@ -4889,6 +5049,24 @@
             if (entities.filter(e => e && e.type === ENTITY_TYPES.ANGEL).length < 4 && Math.random() < 0.002) spawnEntity(ENTITY_TYPES.ANGEL);
             if (entities.filter(e => e && e.type === ENTITY_TYPES.HUMAN).length < 8 && Math.random() < 0.005) spawnEntity(ENTITY_TYPES.HUMAN);
             if (entities.filter(e => e && e.type === ENTITY_TYPES.FALSE_ANGEL).length < 3 && Math.random() < 0.003) spawnEntity(ENTITY_TYPES.FALSE_ANGEL);
+            if (currentBiomeId === BIOME_TYPES.STRANGE_VALLEY) {
+                const tryValleyAmbush = (type, cap, chance) => {
+                    if (entities.filter(e => e && e.type === type).length >= cap || Math.random() >= chance) return;
+                    for (let attempt = 0; attempt < 6; attempt++) {
+                        const a = Math.random() * Math.PI * 2, r = TILE_SIZE * (6.5 + Math.random() * 8.5);
+                        const gx = Math.floor((player.x + Math.cos(a) * r) / TILE_SIZE);
+                        const gy = Math.floor((player.y + Math.sin(a) * r) / TILE_SIZE);
+                        if (gx > 1 && gy > 1 && gx < WORLD_WIDTH - 2 && gy < WORLD_HEIGHT - 2 &&
+                            getBiomeAt(gx, gy) === BIOME_TYPES.STRANGE_VALLEY &&
+                            getTile(gx, gy) === TILE_TYPES.EMPTY && !isPhysicallySolid(gx, gy, null)) {
+                            spawnEntity(type, gx * TILE_SIZE + 16, gy * TILE_SIZE + 16);
+                            break;
+                        }
+                    }
+                };
+                tryValleyAmbush(ENTITY_TYPES.STATUE, 4, 0.022);
+                tryValleyAmbush(ENTITY_TYPES.MIMIC, 4, 0.018);
+            }
             if (day > 3 && !bossSpawnedToday && !entities.some(e => e && e.isBoss) && Math.random() < 0.005) {
                 const pool = [ENTITY_TYPES.MUTANT_HUMAN, ENTITY_TYPES.ARCHANGEL, ENTITY_TYPES.DEMON];
                 if (day > 5) pool.push(ENTITY_TYPES.VOID);
@@ -4911,7 +5089,7 @@
             const x = save ? save.x : (sx ?? player.x + Math.cos(a) * r), y = save ? save.y : (sy ?? player.y + Math.sin(a) * r);
             if (!save && sx === undefined && type === ENTITY_TYPES.SHADOW && placedObjects.some(o => o.type === 'CAMPFIRE' && o.fuel > 0 && Math.hypot(x - o.x, y - o.y) < CAMPFIRE_LIGHT_RADIUS * 1.2)) return;
             // Synced with Handbook!
-            const hpMap = { SHADOW: 20, ANGEL: 20, FALSE_ANGEL: 50, HUMAN: player ? player.maxMentalHealth : 100, MUTANT_HUMAN: 900, ARCHANGEL: 800, DEMON: 700, VOID: 1500, STATUE: 1500, MIMIC: 300 };
+            const hpMap = { SHADOW: 20, ANGEL: 20, FALSE_ANGEL: 50, HUMAN: 30, MUTANT_HUMAN: 900, ARCHANGEL: 800, DEMON: 700, VOID: 1500, STATUE: 260, MIMIC: 160 };
             const maxH = save?.maxHealth || hpMap[type] || 100;
             const base = { netId: save?.netId || `m_${Date.now()}_${Math.floor(Math.random() * 99999)}`, x, y, health: save ? save.health : maxH, maxHealth: maxH, hitTimer: 0, knockback: { x: 0, y: 0 }, isBoss: Boolean(save && save.isBoss), path: null, pathUpdateTimer: 0, moveTimer: 0, angle: 0, attackCooldown: 0, lastDamageSource: null, phase: save?.phase || 1 };
             if (type === ENTITY_TYPES.SHADOW) entities.push({ ...base, type, speed: 118, damage: 6 });
@@ -4922,8 +5100,8 @@
             else if (type === ENTITY_TYPES.ARCHANGEL) entities.push({ ...base, isBoss: true, type, speed: 78, damage: 16, aggressive: true, attackCooldown: 2.6 });
             else if (type === ENTITY_TYPES.DEMON) entities.push({ ...base, isBoss: true, type, speed: 96, damage: 24, aggressive: true, attackCooldown: 4.2 });
             else if (type === ENTITY_TYPES.VOID) entities.push({ ...base, isBoss: true, type, speed: 88, damage: 35, aggressive: true, attackCooldown: 3.2 });
-            else if (type === ENTITY_TYPES.STATUE) entities.push({ ...base, type, speed: 165, damage: 38, aggressive: false });
-            else if (type === ENTITY_TYPES.MIMIC) entities.push({ ...base, type, speed: 96, damage: 22, aggressive: false });
+            else if (type === ENTITY_TYPES.STATUE) entities.push({ ...base, type, speed: 145, damage: 35, aggressive: false });
+            else if (type === ENTITY_TYPES.MIMIC) entities.push({ ...base, type, speed: 102, damage: 24, aggressive: false });
         }
 
         function showBiomeBanner(title, sub) {
@@ -5134,7 +5312,7 @@
                 else if (e.type === ENTITY_TYPES.DEMON) drawPixelArt(dX - sz / 2, dY - sz / 2, sz, art.demon);
                 else if (e.type === ENTITY_TYPES.VOID) { ctx.beginPath(); ctx.arc(dX, dY, VOID_AURA_RADIUS, 0, Math.PI * 2); ctx.fillStyle = 'rgba(128,0,255,0.1)'; ctx.fill(); drawPixelArt(dX - sz / 2, dY - sz / 2, sz, art.void_boss); }
                 else if (e.type === ENTITY_TYPES.STATUE) drawPixelArt(dX - 16, dY - 16, TILE_SIZE, art.statue);
-                else if (e.type === ENTITY_TYPES.MIMIC) { const ms = e.aggressive ? TILE_SIZE : TILE_SIZE * (1 + Math.sin(gameTime * 3) * 0.05); drawPixelArt(dX - ms / 2, dY - ms / 2, ms, art.mimic); }
+                else if (e.type === ENTITY_TYPES.MIMIC) { const ms = e.aggressive ? TILE_SIZE : TILE_SIZE * (1 + Math.sin(gameTime * 3) * 0.045); drawPixelArt(dX - ms / 2, dY - ms / 2, ms, e.aggressive ? art.mimic : art.chest); }
 
                 if (e.slowTimer > 0) { ctx.fillStyle = 'rgba(56,189,248,0.34)'; ctx.fillRect(dX - sz / 2, dY - sz / 2, sz, sz); }
                 if (e.hitTimer > 0) { ctx.fillStyle = 'rgba(255,60,60,0.55)'; ctx.fillRect(dX - sz / 2, dY - sz / 2, sz, sz); }
@@ -5147,22 +5325,6 @@
 
             // Boss HUD bar update
             const bossBar = document.getElementById('boss-bar-container');
-            const curHourM = Math.floor((gameTime % DAY_DURATION_SECONDS) / (DAY_DURATION_SECONDS / 24));
-            if (!player._ruinsCheckAt || performance.now() - player._ruinsCheckAt > 650) {
-                player._ruinsCheckAt = performance.now();
-                let foundRuin = false;
-                const pgxR = Math.floor(player.x / TILE_SIZE), pgyR = Math.floor(player.y / TILE_SIZE);
-                for (let rx = pgxR - 9; rx <= pgxR + 9 && !foundRuin; rx += 2) {
-                    for (let ry = pgyR - 9; ry <= pgyR + 9; ry += 2) {
-                        const rt = getTile(rx, ry);
-                        if (rt === TILE_TYPES.RUINS_WALL || rt === TILE_TYPES.ARTIFACT_BOX) { foundRuin = true; break; }
-                    }
-                }
-                player._nearRuins = foundRuin;
-            }
-            const heldSel = player.inventory[selectedHotbarSlot];
-            const holdingSword = Boolean(heldSel && heldSel.type.id.includes('SWORD'));
-            MusicPlayer.updateContext(gameState, curHourM, (player.mentalHealth / player.maxMentalHealth) * 100, activeBoss, !!player._nearRuins, player.killerPoints || 0, holdingSword);
             if (activeBoss) {
                 bossBar.style.display = 'flex';
                 const phaseText = activeBoss.type === ENTITY_TYPES.VOID ? ` • Фаза ${activeBoss.phase || 1}` : '';
@@ -5202,29 +5364,7 @@
                 ctx.fill();
                 ctx.fillStyle = '#f4f4f8';
                 ctx.fillText(rp.name, rx, ry - 22);
-                if (rp.chatBubble && rp.chatBubble.until > performance.now()) {
-                    drawChatBubble(rx, ry - 44, rp.chatBubble.text, (rp.chatBubble.until - performance.now()) / 5500);
-                }
             });
-
-            function drawChatBubble(cx, cy, text, lifeRatio) {
-                ctx.save();
-                ctx.globalAlpha = Math.min(1, lifeRatio * 4.5);
-                ctx.font = '600 12px "Google Sans Flex", system-ui, sans-serif';
-                ctx.textAlign = 'center';
-                const padX = 12, bw = Math.min(220, ctx.measureText(text).width + padX * 2), bh = 26;
-                const bx = cx - bw / 2, by = cy - bh;
-                ctx.fillStyle = 'rgba(24, 24, 34, 0.92)';
-                ctx.beginPath();
-                if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 13);
-                else ctx.rect(bx, by, bw, bh);
-                ctx.fill();
-                // Little speech tail
-                ctx.beginPath(); ctx.moveTo(cx - 5, by + bh); ctx.lineTo(cx + 5, by + bh); ctx.lineTo(cx, by + bh + 6); ctx.closePath(); ctx.fill();
-                ctx.fillStyle = '#ffffff';
-                ctx.fillText(text, cx, by + 17, bw - 14);
-                ctx.restore();
-            }
 
             // 4. Player + Held Item + Reach-aware Cursor
             const pX = player.x - camX, pY = player.y - camY;
@@ -5239,9 +5379,7 @@
                 const k = getArtKeyForItem(sel.type);
                 if (art[k]) drawPixelArt(pX + 4, pY - 3, TILE_SIZE * 0.68, art[k]);
             }
-            if (player.chatBubble && player.chatBubble.until > performance.now()) {
-                drawChatBubble(pX, pY - 26, player.chatBubble.text, (player.chatBubble.until - performance.now()) / 5500);
-            }
+
 
             // 5. Real Canvas Night & Cave Darkness Layer with Dynamic Light Cutouts!
             const hourF = (gameTime % DAY_DURATION_SECONDS) / (DAY_DURATION_SECONDS / 24);
@@ -5459,6 +5597,77 @@
                 ctx.fillText(f.text, f.x - camX, f.y - camY);
             });
             ctx.globalAlpha = 1;
+
+            // Top-layer Overhead Chat Bubbles (always crisp & readable even at night/caves, with clean word-wrap & spring pop!)
+            const nowBubble = performance.now();
+            const drawOverheadBubble = (cx, cy, text, until) => {
+                const rem = until - nowBubble;
+                if (rem <= 0) return;
+                const age = 5500 - rem;
+                const pop = age < 180 ? (0.82 + 0.18 * (1 - Math.pow(1 - age / 180, 3))) : 1;
+                const alpha = Math.min(1, age / 120, rem / 550);
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, alpha);
+                ctx.font = '600 12.5px "Google Sans Flex", system-ui, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                // Clean word wrap (max 190px wide, up to 3 lines)
+                const maxW = 190, words = String(text).split(/\s+/), lines = [];
+                let cur = '';
+                for (const w of words) {
+                    const test = cur ? (cur + ' ' + w) : w;
+                    if (ctx.measureText(test).width > maxW && cur) {
+                        lines.push(cur); cur = w;
+                        if (lines.length >= 2) break;
+                    } else cur = test;
+                }
+                if (cur) lines.push(cur);
+                let textW = 0;
+                lines.forEach(l => { textW = Math.max(textW, Math.min(maxW, ctx.measureText(l).width)); });
+
+                const padX = 13, padY = 8, lineH = 16;
+                const bw = Math.max(38, textW + padX * 2);
+                const bh = lines.length * lineH + padY * 2 - 2;
+                const drawX = Math.max(bw / 2 + 8, Math.min(canvas.width - bw / 2 - 8, cx));
+                const drawY = Math.max(bh + 18, cy);
+
+                ctx.translate(drawX, drawY);
+                ctx.scale(pop, pop);
+                ctx.shadowColor = 'rgba(0,0,0,0.45)';
+                ctx.shadowBlur = 12;
+                ctx.shadowOffsetY = 4;
+                ctx.fillStyle = currentThemePalette['--md-surface-container-highest'] || '#262430';
+                ctx.beginPath();
+                if (ctx.roundRect) ctx.roundRect(-bw / 2, -bh, bw, bh, 14);
+                else ctx.rect(-bw / 2, -bh, bw, bh);
+                ctx.fill();
+
+                // Speech tail
+                ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+                ctx.beginPath();
+                ctx.moveTo(-5, -1); ctx.lineTo(5, -1); ctx.lineTo(0, 6);
+                ctx.closePath(); ctx.fill();
+
+                ctx.fillStyle = currentThemePalette['--md-on-surface'] || '#f5f5f8';
+                lines.forEach((l, idx) => {
+                    ctx.fillText(l, 0, -bh + padY + lineH * idx + lineH * 0.48, maxW);
+                });
+                ctx.restore();
+            };
+
+            if (player.chatBubble && player.chatBubble.until > nowBubble) {
+                drawOverheadBubble(pX, pY - 26, player.chatBubble.text, player.chatBubble.until);
+            }
+            remotePlayers.forEach(rp => {
+                if (!rp || rp.item === 'VOID_ARTIFACT') return;
+                if (rp.chatBubble && rp.chatBubble.until > nowBubble) {
+                    const rx = rp.x - camX, ry = rp.y - camY;
+                    if (rx > -80 && ry > -80 && rx < canvas.width + 80 && ry < canvas.height + 80) {
+                        drawOverheadBubble(rx, ry - 44, rp.chatBubble.text, rp.chatBubble.until);
+                    }
+                }
+            });
 
             if (gameState === 'paused') { ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
             updateUI();
@@ -6296,6 +6505,10 @@
                     didAttack = true;
                     if (e.health > 0) {
                         if (e.type === ENTITY_TYPES.HUMAN && !e.isBoss) { e.aggressive = true; e.speed = 75; e.aggressionTimer = 30; }
+                        else if ((e.type === ENTITY_TYPES.STATUE || e.type === ENTITY_TYPES.MIMIC) && !e.aggressive) {
+                            e.aggressive = true; e.attackCooldown = 0.5; SFX.mobAlert(e.type); Haptics.trigger('medium');
+                            showNotification(e.type === ENTITY_TYPES.STATUE ? "Статуя ожила!" : "Это не сундук!", "warning");
+                        }
                         else if (e.type === ENTITY_TYPES.ANGEL) damagePlayer(10, 'ANGEL', true);
                     }
                 });
@@ -6754,22 +6967,36 @@
             updateStartMenuUI(); cycleMonochromeShape();
         });
         confirmCharButton.addEventListener('click', () => { SFX.craft(); characterSelectScreen.style.display = 'none'; initGame(); });
-        backToMainMenuButton.addEventListener('click', () => { characterSelectScreen.style.display = 'none'; startScreen.style.display = 'flex'; MusicPlayer.playTrack('menu'); });
+        backToMainMenuButton.addEventListener('click', () => { characterSelectScreen.style.display = 'none'; startScreen.style.display = 'flex'; });
         prequelButton.addEventListener('click', () => { startScreen.style.display = 'none'; prequelScreen.style.display = 'flex'; });
         backFromPrequelButton.addEventListener('click', () => { prequelScreen.style.display = 'none'; startScreen.style.display = 'flex'; });
 
+        function closeChatBar() {
+            const bar = document.getElementById('chat-input-bar'), inp = document.getElementById('chat-text-input');
+            if (bar && bar.style.display === 'flex') {
+                bar.style.display = 'none';
+                if (inp) inp.blur();
+            }
+        }
         document.getElementById('chat-open-button').addEventListener('click', () => {
             const bar = document.getElementById('chat-input-bar'), inp = document.getElementById('chat-text-input');
             if (!bar || !inp) return;
             const open = bar.style.display !== 'flex';
             bar.style.display = open ? 'flex' : 'none';
-            if (open) { SFX.uiOpen(); setTimeout(() => inp.focus(), 30); } else SFX.uiClose();
+            if (open) { SFX.uiOpen(); setTimeout(() => inp.focus(), 40); } else { inp.blur(); SFX.uiClose(); }
         });
-        document.getElementById('chat-send-btn').addEventListener('click', () => {
-            const bar = document.getElementById('chat-input-bar'), inp = document.getElementById('chat-text-input');
-            if (!bar || !inp) return;
-            const txt = inp.value; inp.value = ''; bar.style.display = 'none'; inp.blur();
-            Online.sendChatMessage(txt);
+        document.getElementById('chat-close-btn').addEventListener('click', () => { SFX.uiClose(); closeChatBar(); });
+        document.getElementById('chat-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const inp = document.getElementById('chat-text-input');
+            if (!inp) return;
+            const txt = inp.value; inp.value = '';
+            closeChatBar();
+            if (txt.trim()) Online.sendChatMessage(txt);
+        });
+        canvas.addEventListener('pointerdown', () => {
+            const bar = document.getElementById('chat-input-bar');
+            if (bar && bar.style.display === 'flex') closeChatBar();
         });
         handbookButton.addEventListener('click', toggleHandbook);
         handbookCloseButton.addEventListener('click', toggleHandbook);
@@ -7026,6 +7253,41 @@
         }
         document.getElementById('mode-btn-solo').addEventListener('click', () => setGameMode('solo'));
         document.getElementById('mode-btn-online').addEventListener('click', () => setGameMode('online'));
+
+        // Generate 256x256 C2-continuous squircle dome meniscus displacement map (Snell lens refraction at edges, crisp center)
+        (function initLiquidGlassRefractionMap() {
+            const feImg = document.getElementById('liquid-glass-map');
+            if (!feImg) return;
+            try {
+                const sz = 256, c = document.createElement('canvas');
+                c.width = c.height = sz;
+                const g = c.getContext('2d'), img = g.createImageData(sz, sz), d = img.data;
+                const bevel = 0.27;
+                const smooth = t => t * t * t * (t * (t * 6 - 15) + 10); // C2 quintic smootherstep
+                for (let y = 0; y < sz; y++) {
+                    const ny = (y + 0.5) / sz;
+                    for (let x = 0; x < sz; x++) {
+                        const nx = (x + 0.5) / sz;
+                        const dxL = nx, dxR = 1 - nx, dyT = ny, dyB = 1 - ny;
+                        let sx = 0, sy = 0;
+                        if (dxL < bevel) sx += smooth(1 - dxL / bevel);
+                        if (dxR < bevel) sx -= smooth(1 - dxR / bevel);
+                        if (dyT < bevel) sy += smooth(1 - dyT / bevel);
+                        if (dyB < bevel) sy -= smooth(1 - dyB / bevel);
+                        // Gentle convex dome curvature across interior for subtle liquid lens depth
+                        sx += (0.5 - nx) * 0.10;
+                        sy += (0.5 - ny) * 0.10;
+                        const idx = (y * sz + x) * 4;
+                        d[idx]     = Math.max(0, Math.min(255, Math.round(128 + Math.max(-1, Math.min(1, sx)) * 120)));
+                        d[idx + 1] = Math.max(0, Math.min(255, Math.round(128 + Math.max(-1, Math.min(1, sy)) * 120)));
+                        d[idx + 2] = 128;
+                        d[idx + 3] = 255;
+                    }
+                }
+                g.putImageData(img, 0, 0);
+                feImg.setAttribute('href', c.toDataURL('image/png'));
+            } catch (e) {}
+        })();
 
         window.addEventListener('load', () => {
             applyUiSettings();
