@@ -1262,13 +1262,23 @@
 
         #sleep-overlay { position: fixed; inset: 0; background-color: #050508; opacity: 0; pointer-events: none; z-index: 500; transition: opacity 1.4s ease-in-out; }
         #online-sleep-bar {
-            position: fixed; bottom: calc(var(--ui-padding) + var(--slot-size) + 28px); left: 50%;
-            transform: translateX(-50%);
-            display: none; align-items: center; gap: 12px;
-            padding: 10px 14px 10px 18px; border-radius: 999px; z-index: 120;
+            position: fixed;
+            bottom: calc(var(--ui-padding) + var(--slot-size) + 24px);
+            left: 12px;
+            right: 12px;
+            margin: 0 auto;
+            width: fit-content;
+            max-width: calc(100vw - 24px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 8px 12px 8px 14px;
+            border-radius: 999px;
+            z-index: 120;
             pointer-events: auto;
         }
-        #online-sleep-text { font-size: 13px; font-weight: 600; color: var(--md-on-surface); white-space: nowrap; }
+        #online-sleep-text { font-size: 12.5px; font-weight: 600; color: var(--md-on-surface); line-height: 1.25; }
 
         /* === ADMIN-ONLY DRAGGABLE DEV FAB & MD3 EXPRESSIVE DEV CONSOLE === */
         #dev-fab {
@@ -1600,6 +1610,174 @@
         .dev-item-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
         .dev-item-icon { width: 30px; height: 30px; image-rendering: pixelated; flex-shrink: 0; }
         .dev-item-name { font-size: 13px; font-weight: 600; color: var(--md-on-surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        /* === MINECRAFT-STYLE PAPER MAP OVERLAY (NO LOCATOR, EXPLORED PARCHMENT) === */
+        #mc-map-wrap {
+            position: fixed;
+            bottom: calc(var(--ui-padding) + var(--slot-size) + 24px);
+            right: var(--ui-padding);
+            z-index: 52;
+            padding: 8px;
+            border-radius: 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(14px) scale(0.92);
+            transition: opacity 0.24s ease, transform 0.34s var(--md-spring-smooth), width 0.3s var(--md-spring-smooth);
+            cursor: pointer;
+        }
+        #mc-map-wrap.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0) scale(1);
+        }
+        #mc-map-wrap.expanded {
+            bottom: 50%;
+            right: 50%;
+            transform: translate(50%, 50%) scale(1);
+            padding: 12px;
+            border-radius: 28px;
+            z-index: 260;
+        }
+        #mc-map-canvas {
+            width: 148px;
+            height: 148px;
+            border-radius: 14px;
+            image-rendering: pixelated;
+            background: #d8c79e;
+            box-shadow: inset 0 0 0 2px rgba(92, 68, 38, 0.45);
+            display: block;
+            transition: width 0.3s var(--md-spring-smooth), height 0.3s var(--md-spring-smooth);
+        }
+        #mc-map-wrap.expanded #mc-map-canvas {
+            width: min(300px, 78vw);
+            height: min(300px, 78vw);
+            border-radius: 18px;
+        }
+        #mc-map-caption {
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--md-on-surface-variant);
+            letter-spacing: 0.02em;
+        }
+
+        /* === CONFIGURABLE COMPASS HUD PILL & MD3 EXPRESSIVE TARGET PICKER === */
+        #compass-hud-pill {
+            position: fixed;
+            bottom: calc(var(--ui-padding) + var(--slot-size) + 22px);
+            left: 50%;
+            transform: translateX(-50%) translateY(10px) scale(0.94);
+            display: flex;
+            color: var(--md-on-surface);
+            align-items: center;
+            gap: 8px;
+            padding: 7px 12px 7px 10px;
+            border-radius: 999px;
+            z-index: 48;
+            opacity: 0;
+            pointer-events: none;
+            cursor: pointer;
+            max-width: calc(100vw - 32px);
+            transition: opacity 0.24s ease, transform 0.34s var(--md-spring-smooth);
+        }
+        #compass-hud-pill.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateX(-50%) translateY(0) scale(1);
+        }
+        #compass-hud-pill .compass-dot {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--md-primary-container);
+            color: var(--md-on-primary-container);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        #compass-hud-pill .compass-dot .material-symbols-rounded { font-size: 16px; }
+        #compass-hud-text {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            min-width: 0;
+        }
+        #compass-target-label {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--md-on-surface);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 160px;
+        }
+        #compass-target-dist {
+            font-size: 11.5px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--md-primary);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        #compass-picker-screen { z-index: 380; }
+        #compass-picker-panel {
+            border-radius: 32px;
+            width: min(440px, 94vw);
+            height: min(580px, 82dvh);
+            padding: 16px 18px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            text-align: left;
+            overflow: hidden;
+        }
+        #compass-tab-indicator {
+            position: absolute;
+            top: 4px;
+            bottom: 4px;
+            left: 4px;
+            width: calc(33.333% - 2.67px);
+            border-radius: 999px;
+            background: var(--md-secondary-container);
+            pointer-events: none;
+            transition: transform 0.36s var(--md-spring);
+            will-change: transform;
+        }
+        .compass-option-row {
+            padding: 9px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            color: var(--md-on-surface);
+            width: 100%;
+            cursor: pointer;
+        }
+        .compass-option-row:hover { background: var(--md-surface-container-high); }
+        .compass-option-row.is-selected {
+            background: var(--md-secondary-container);
+            color: var(--md-on-secondary-container);
+        }
+        .compass-option-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+        .compass-option-icon-box {
+            width: 34px;
+            height: 34px;
+            border-radius: 12px;
+            background: var(--md-surface-container-highest);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .compass-option-canvas { width: 24px; height: 24px; image-rendering: pixelated; }
+        .compass-option-title { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .compass-option-sub { font-size: 11px; color: var(--md-on-surface-variant); }
+        .compass-option-row.is-selected .compass-option-sub { color: var(--md-on-secondary-container); opacity: 0.8; }
+
         .dev-give-row-btn {
             height: 32px;
             padding: 0 12px;
@@ -2035,6 +2213,54 @@
         </div>
     </div>
 
+    <!-- MINECRAFT-STYLE PAPER MAP (VISIBLE WHEN HOLDING MAP, NO PLAYER LOCATOR) -->
+    <div id="mc-map-wrap" class="m3-surface-tonal" title="Нажмите, чтобы развернуть карту">
+        <canvas id="mc-map-canvas" width="192" height="192"></canvas>
+        <div id="mc-map-caption">Карта местности</div>
+    </div>
+
+    <!-- FLOATING COMPASS TARGET PILL (VISIBLE WHEN HOLDING COMPASS) -->
+    <button id="compass-hud-pill" type="button" class="m3-surface-tonal m3-btn-spring" title="Выбрать цель компаса">
+        <span class="compass-dot"><span class="material-symbols-rounded icon-filled">explore</span></span>
+        <span id="compass-hud-text">
+            <span id="compass-target-label">Руины и сундуки</span>
+            <span id="compass-target-dist">...</span>
+        </span>
+        <span class="material-symbols-rounded" style="font-size: 16px; opacity: 0.72;">tune</span>
+    </button>
+
+    <!-- COMPASS TARGET PICKER MODAL -->
+    <div id="compass-picker-screen" class="screen-overlay modal-scrim" style="display: none;">
+        <div id="compass-picker-panel" class="m3-surface-tonal m3-modal-anim">
+            <div class="panel-header">
+                <div class="panel-title-group">
+                    <div class="panel-icon-box"><span class="material-symbols-rounded icon-filled">explore</span></div>
+                    <h2>Цель компаса</h2>
+                </div>
+                <button id="compass-close-button" type="button" class="m3-btn-spring m3-icon-btn" title="Закрыть">
+                    <span class="material-symbols-rounded">close</span>
+                </button>
+            </div>
+
+            <div class="dev-tabs-bar" role="tablist">
+                <div id="compass-tab-indicator"></div>
+                <button type="button" class="dev-tab-btn compass-tab-btn m3-btn-spring active" data-ctab="blocks" data-ctab-idx="0">
+                    <span class="material-symbols-rounded">view_in_ar</span><span>Блоки</span>
+                </button>
+                <button type="button" class="dev-tab-btn compass-tab-btn m3-btn-spring" data-ctab="entities" data-ctab-idx="1">
+                    <span class="material-symbols-rounded">pets</span><span>Сущности</span>
+                </button>
+                <button type="button" class="dev-tab-btn compass-tab-btn m3-btn-spring" data-ctab="players" data-ctab-idx="2">
+                    <span class="material-symbols-rounded">group</span><span>Игроки</span>
+                </button>
+            </div>
+
+            <div class="dev-tab-scroll m3-scroll">
+                <div id="compass-options-list" class="m3-group"></div>
+            </div>
+        </div>
+    </div>
+
     <!-- ONLINE WORLDS / ROOMS PICKER -->
     <div id="worlds-screen" class="screen-overlay modal-scrim" style="display: none;">
         <div id="worlds-panel" class="m3-surface-tonal m3-modal-anim">
@@ -2434,20 +2660,37 @@
             const hasVibrate = () => typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
             const iosLabel = document.getElementById('ios-haptic-label');
             let lastPulse = 0;
+            const PATTERNS = {
+                hover:        10,
+                carouselTick: 14,
+                tick:         16,
+                pickup:       14,
+                light:        24,
+                switchOff:    14,
+                switchOn:     [14, 22, 26],
+                useItem:      [18, 24, 30],
+                mineHit:      22,
+                mineBreak:    [26, 24, 42],
+                attack:       28,
+                crit:         [36, 22, 62],
+                shieldBlock:  [18, 16, 34],
+                medium:       46,
+                hurt:         [62, 32, 86],
+                trap:         [70, 26, 48, 26, 70],
+                craft:        [16, 20, 22, 20, 40],
+                boss:         [50, 36, 76, 36, 105],
+                heavy:        [65, 32, 90],
+                success:      [34, 28, 58]
+            };
             function trigger(style = 'light', force = false) {
                 if (!uiSettings.hapticsEnabled) return false;
                 const now = performance.now();
-                const minGap = style === 'tick' ? 16 : 26;
+                const minGap = (style === 'hover' || style === 'carouselTick' || style === 'tick') ? 14 : 24;
                 if (!force && now - lastPulse < minGap) return false;
                 lastPulse = now;
                 try {
                     if (hasVibrate()) {
-                        let pattern = 35;
-                        if (style === 'tick') pattern = 24;
-                        else if (style === 'light') pattern = 35;
-                        else if (style === 'medium') pattern = 55;
-                        else if (style === 'heavy') pattern = [70, 35, 95];
-                        else if (style === 'success') pattern = [40, 35, 65];
+                        const pattern = PATTERNS[style] ?? 24;
                         return Boolean(navigator.vibrate(pattern));
                     } else if (iosLabel) {
                         iosLabel.click();
@@ -3147,6 +3390,7 @@
         function setMenuWallpaperVisible(visible) {
             nimbusActive = visible;
             if (typeof updateDevFabVisibility === 'function') updateDevFabVisibility(!visible);
+            if (visible) { document.getElementById('compass-hud-pill')?.classList.remove('visible'); const mw = document.getElementById('mc-map-wrap'); if (mw) { mw.classList.remove('visible', 'expanded'); } }
             menuBgCanvas.classList.toggle('hidden-bg', !visible);
             document.getElementById('menu-settings-btn').style.display = visible ? 'inline-flex' : 'none';
             if (visible) applyBiomeTheme('MENU');
@@ -3194,6 +3438,7 @@
                    handbookScreen.style.display === 'flex' ||
                    settingsScreen.style.display === 'flex' ||
                    document.getElementById('dev-console-screen')?.style.display === 'flex' ||
+                   document.getElementById('compass-picker-screen')?.style.display === 'flex' ||
                    document.getElementById('chat-input-bar')?.style.display === 'flex';
         }
         function openSettings() {
@@ -3237,7 +3482,7 @@
 
         document.getElementById('switch-blur').addEventListener('click', () => {
             uiSettings.blurEnabled = !uiSettings.blurEnabled;
-            safeSetItem('limbo_blur', uiSettings.blurEnabled ? 'on' : 'off'); applyUiSettings(); SFX.uiSwitch(uiSettings.blurEnabled); Haptics.trigger('light', true);
+            safeSetItem('limbo_blur', uiSettings.blurEnabled ? 'on' : 'off'); applyUiSettings(); SFX.uiSwitch(uiSettings.blurEnabled); Haptics.trigger(uiSettings.blurEnabled ? 'switchOn' : 'switchOff', true);
         });
         document.getElementById('switch-sound').addEventListener('click', () => {
             uiSettings.soundEnabled = !uiSettings.soundEnabled;
@@ -3370,10 +3615,13 @@
             BED: { id: 'BED', name: 'Кровать', desc: 'Пропускает 8 часов (3 использования).' },
             BERRY: { id: 'BERRY', name: 'Ягода', consumable: true, desc: '+20 рассудка и +5 щита.' },
             WITHERED_GRASS: { id: 'WITHERED_GRASS', name: 'Сухая трава', desc: 'Для крафта спальника.' },
-            COMPASS: { id: 'COMPASS', name: 'Компас', desc: 'В руках указывает на ближайшие руины и сундуки.' },
+            COMPASS: { id: 'COMPASS', name: 'Компас', desc: 'Настраивается в руках: ищет любые блоки, руды, существ, боссов или игроков.' },
             ICE_SHARD: { id: 'ICE_SHARD', name: 'Осколок льда', desc: 'Добывается в Снежной Пустоши. Для ледяного оружия.' },
             ICE_SWORD: { id: 'ICE_SWORD', name: 'Ледяной клинок', durability: 220, desc: 'Урон: 5, замораживает и замедляет врагов на 3.5 сек.' },
-            WARM_BREW: { id: 'WARM_BREW', name: 'Согревающий отвар', consumable: true, desc: '+35 рассудка и 90 сек защиты от холода.' }
+            WARM_BREW: { id: 'WARM_BREW', name: 'Согревающий отвар', consumable: true, desc: '+35 рассудка и 90 сек защиты от холода.' },
+            PAPER: { id: 'PAPER', name: 'Бумага', desc: 'Делается из сухой травы. Нужна для создания карты.' },
+            MAP: { id: 'MAP', name: 'Карта', desc: 'Бумажная карта без локатора: открывает местность вокруг, пока вы держите её в руках.' },
+            TORCH: { id: 'TORCH', name: 'Факел', desc: 'Светит в руках и ставится на землю. Отбрасывает реальные тени.' }
         };
 
         const TILE_TYPES = { EMPTY: 0, TREE: 1, ROCK: 2, WOOD_BLOCK: 4, STONE_BLOCK: 5, BIRCH: 6, OAK: 7, SAKURA: 8, RUINS_WALL: 9, ARTIFACT_BOX: 10, BERRY_BUSH: 13, GRASS_TUFT: 14, GOLD_NODE: 15, SILVER_NODE: 16, PLATINUM_NODE: 17, VOID_TREE: 18, PINE_TREE: 19, ICE_NODE: 20 };
@@ -3425,6 +3673,9 @@
             if (r < 0.39) return BIOME_TYPES.SNOW_WASTE;
             const mild = [BIOME_TYPES.PLAINS, BIOME_TYPES.FOREST, BIOME_TYPES.BIRCH_FOREST, BIOME_TYPES.OAK_FOREST, BIOME_TYPES.SAKURA_GROVE];
             return mild[Math.floor(hash2d(cx * 17 + activeWorldSeed, cy * 31 + 7) * mild.length)];
+        }
+        function getBiomeAt(gx, gy) {
+            return getRawBiome(Math.floor(gx / BIOME_SIZE), Math.floor(gy / BIOME_SIZE));
         }
         // Dithered biome lookup at pixel-cluster resolution (sub-tile coords px, py in 1/4 tile units)
         function getScatteredBiomeAtCell(px, py) {
@@ -3563,7 +3814,7 @@
             let myPlayerRef = null, lastSentAt = 0, lastSentSig = '';
             let subscribedChunks = new Map(); // "cx_cy" -> { ref, cb }
             let playersRef = null, objectsRef = null, dropsRef = null, metaRef = null, mobsRef = null, adminCmdRef = null;
-            let metaSynced = false, lastMobsPushAt = 0, lastSleepCycle = 0, sleepTriggering = false;
+            let metaSynced = false, lastMobsPushAt = 0, lastTimePushAt = 0, lastSleepCycle = 0, sleepTriggering = false;
             let lastSubCx = -99999, lastSubCy = -99999;
 
             function roomPrefix() { return currentRoom.id === 'public' ? '' : (currentRoom.id + '_'); }
@@ -3760,16 +4011,19 @@
                 myPlayerRef = db.ref('players/' + uid);
                 try { myPlayerRef.onDisconnect().remove(); } catch (e) {}
 
-                // Shared world time, weather & synchronized all-player morning skip (per room!)
+                // Shared world time, day & weather synchronized authoritatively by room Host (immune to device clock skew!)
                 metaRef = db.ref(currentRoom.id === 'public' ? 'meta/world' : ('meta/world_' + currentRoom.id));
                 metaRef.on('value', (snap) => {
                     const v = snap.val();
-                    if (!v || !v.startedAt) {
-                        metaRef.set({ startedAt: Date.now() - Math.floor(gameTime * 1000), weather: weather.type, sleepCycle: 0 }).catch(() => {});
+                    if (!v || (!Number.isFinite(v.gt) && !v.startedAt)) {
+                        metaRef.set({ gt: Number(gameTime.toFixed(1)), startedAt: Date.now() - Math.floor(gameTime * 1000), weather: weather.type, sleepCycle: 0 }).catch(() => {});
                     } else {
+                        const firstSync = !metaSynced;
                         metaSynced = true;
-                        const syncedTime = Math.max(0, (Date.now() - v.startedAt) / 1000);
-                        if (Math.abs(syncedTime - gameTime) > 6) {
+                        const syncedTime = Number.isFinite(v.gt)
+                            ? Math.max(0, v.gt)
+                            : Math.max(0, (Date.now() - v.startedAt) / 1000);
+                        if (firstSync || (!isWorldHost() && Math.abs(syncedTime - gameTime) > 1.5) || Math.abs(syncedTime - gameTime) > 12) {
                             gameTime = syncedTime;
                             lastDay = Math.floor(gameTime / DAY_DURATION_SECONDS);
                         }
@@ -3962,7 +4216,7 @@
                 if (metaRef) { metaRef.off(); metaRef = null; }
                 if (mobsRef) { mobsRef.off(); mobsRef = null; }
                 if (adminCmdRef) { adminCmdRef.off(); adminCmdRef = null; }
-                lastSleepCycle = 0; sleepTriggering = false;
+                metaSynced = false; lastTimePushAt = 0; lastSleepCycle = 0; sleepTriggering = false;
                 subscribedChunks.forEach(({ ref, cb }) => { ref.off('child_added', cb); ref.off('child_changed', cb); });
                 subscribedChunks.clear();
                 lastSubCx = -99999; lastSubCy = -99999;
@@ -4120,12 +4374,23 @@
                 }).catch(() => {});
             }
 
+            function syncWorldTime(force = false) {
+                if (gameMode !== 'online' || !connected || !db || !metaRef) return;
+                if (!force && !isWorldHost()) return;
+                const now = performance.now();
+                if (!force && now - lastTimePushAt < 3000) return;
+                lastTimePushAt = now;
+                metaRef.update({ gt: Number(gameTime.toFixed(1)), startedAt: Date.now() - Math.floor(gameTime * 1000) }).catch(() => {});
+            }
+
             function triggerMorningSkip() {
                 if (gameMode !== 'online' || !connected || !db || !metaRef || !isWorldHost() || sleepTriggering) return;
                 sleepTriggering = true;
                 const nextMorningGameTime = (Math.floor(gameTime / DAY_DURATION_SECONDS) + 1) * DAY_DURATION_SECONDS + DAY_DURATION_SECONDS * (6.5 / 24);
+                gameTime = nextMorningGameTime;
+                lastDay = Math.floor(gameTime / DAY_DURATION_SECONDS);
                 const newStartedAt = Date.now() - Math.floor(nextMorningGameTime * 1000);
-                metaRef.update({ startedAt: newStartedAt, sleepCycle: Date.now() }).catch(() => {});
+                metaRef.update({ gt: Number(nextMorningGameTime.toFixed(1)), startedAt: newStartedAt, sleepCycle: Date.now() }).catch(() => {});
                 setTimeout(() => { sleepTriggering = false; }, 4000);
             }
 
@@ -4216,7 +4481,7 @@
 
             return {
                 connect, disconnect, updateChunkSubscriptions, pushMyState, verifyAdmin, sendAdminTeleport,
-                fetchRoomsList, createRoom, lookupRoomByCode, checkRoomCapacity, syncTile, syncObject, removeObject, pushDrop, updateDropPos, claimDrop, removeDrop, syncWeather, sendPvpHit, sendChatMessage, pushMobsSnapshot, sendMobHit, triggerMorningSkip, isWorldHost, leaveWorld, getNickname,
+                fetchRoomsList, createRoom, lookupRoomByCode, checkRoomCapacity, syncTile, syncObject, removeObject, pushDrop, updateDropPos, claimDrop, removeDrop, syncWeather, syncWorldTime, sendPvpHit, sendChatMessage, pushMobsSnapshot, sendMobHit, triggerMorningSkip, isWorldHost, leaveWorld, getNickname,
                 getUid: () => uid,
                 isConnected: () => connected
             };
@@ -4344,6 +4609,30 @@
             void_sickle: [['#a0a', '#808', null], [null, '#202', '#a0a'], [null, '#202', null], ['#202', null, null]],
             void_shield: [[null, '#a0a', null], ['#a0a', '#505', '#a0a'], [null, '#a0a', null]],
             compass: [[null, '#888', null], ['#888', '#f00', '#888'], [null, '#888', null]],
+            paper: [
+                [null, '#e7e5e4', '#f5f5f4', '#f5f5f4', '#d6d3d1', null],
+                [null, '#f5f5f4', '#fafaf9', '#d6d3d1', '#e7e5e4', null],
+                [null, '#f5f5f4', '#d6d3d1', '#fafaf9', '#f5f5f4', null],
+                [null, '#e7e5e4', '#fafaf9', '#e7e5e4', '#d6d3d1', null],
+                [null, '#d6d3d1', '#e7e5e4', '#d6d3d1', '#a8a29e', null],
+                [null, null, null, null, null, null]
+            ],
+            map: [
+                ['#92400e', '#d6c396', '#e6d7b0', '#e6d7b0', '#d6c396', '#92400e'],
+                ['#b45309', '#4d7c0f', '#65a30d', '#e6d7b0', '#78716c', '#b45309'],
+                ['#b45309', '#65a30d', '#d6c396', '#a8a29e', '#57534e', '#b45309'],
+                ['#b45309', '#e6d7b0', '#d6c396', '#4d7c0f', '#3f6212', '#b45309'],
+                ['#92400e', '#d6c396', '#c2ab78', '#c2ab78', '#d6c396', '#92400e'],
+                [null, '#78350f', '#78350f', '#78350f', '#78350f', null]
+            ],
+            torch: [
+                [null, null, '#fef08a', '#facc15', null, null],
+                [null, '#f97316', '#fde047', '#fb923c', null, null],
+                [null, null, '#b45309', '#78350f', null, null],
+                [null, null, '#92400e', '#78350f', null, null],
+                [null, null, '#78350f', '#451a03', null, null],
+                [null, null, '#451a03', '#451a03', null, null]
+            ],
             dark_orb: [[null, '#201', null], ['#302', '#101', '#302'], [null, '#201', null]],
             mental_salve: [[null, '#afa', null], ['#9c9', '#dfd', '#9c9'], [null, '#afa', null]],
             acorn: [[null, '#864', null], ['#864', '#a85', '#864'], [null, '#a85', null]],
@@ -4653,7 +4942,10 @@
                 "Бездна": { description: "Максимальная добыча, меч 10 урона (x3 лут), щит 85% блока.", art: art.void_sword }
             },
             "Предметы": {
-                "Компас": { description: "Указывает на ближайшие руины и сундуки.", art: art.compass },
+                "Компас": { description: "Настраиваемый компас. Возьмите в руки и нажмите на плашку снизу, чтобы выбрать любой блок, руду, сущность, босса или игрока.", art: art.compass },
+                "Бумага": { description: "Создаётся из 3 сухой травы. Используется для крафта карты.", art: art.paper },
+                "Карта": { description: "Бумажная карта без локатора (4 бумаги + 1 дерево). Держите в руках, чтобы открывать местность; нажмите на карту, чтобы развернуть.", art: art.map },
+                "Факел": { description: "Крафтится из 1 дерева и 2 сухой травы (×4). Светит в руках и ставится на землю с реальными тенями.", art: art.torch },
                 "Артефакт Бездны": { description: "Невидимость для врагов + телепортация по клику.", art: art.void_artifact },
                 "Целебная мазь": { description: "Восстанавливает 50 ед. рассудка.", art: art.mental_salve },
                 "Ягода": { description: "Восстанавливает 20 рассудка и даёт 5 ед. щита.", art: art.berry },
@@ -4738,7 +5030,10 @@
                 { cat: 'artifacts', output: { type: ITEM_TYPES.VOID_ARTIFACT, count: 1 }, ingredients: [{ type: ITEM_TYPES.ASTRAL_ARTIFACT, count: 1 }, { type: ITEM_TYPES.VOID_SHARD, count: 5 }] },
                 { cat: 'artifacts', output: { type: ITEM_TYPES.MYSTERIOUS_ARTIFACT, count: 1 }, ingredients: [{ type: ITEM_TYPES.TECHNOLOGY_SHARD, count: 1 }, { type: ITEM_TYPES.DESPAIR_CRYSTAL, count: 1 }, { type: ITEM_TYPES.DARK_ORB, count: 1 }, { type: ITEM_TYPES.LIGHT_ORB, count: 1 }, { type: ITEM_TYPES.FLASHLIGHT, count: 1 }] },
                 { cat: 'survival', output: { type: ITEM_TYPES.DOOR, count: 1 }, ingredients: [{ type: ITEM_TYPES.WOOD, count: 6 }] },
-                { cat: 'survival', output: { type: ITEM_TYPES.CHEST, count: 1 }, ingredients: [{ type: ITEM_TYPES.WOOD, count: 8 }] }
+                { cat: 'survival', output: { type: ITEM_TYPES.CHEST, count: 1 }, ingredients: [{ type: ITEM_TYPES.WOOD, count: 8 }] },
+                { cat: 'survival', output: { type: ITEM_TYPES.TORCH, count: 4 }, ingredients: [{ type: ITEM_TYPES.WOOD, count: 1 }, { type: ITEM_TYPES.WITHERED_GRASS, count: 2 }] },
+                { cat: 'survival', output: { type: ITEM_TYPES.PAPER, count: 1 }, ingredients: [{ type: ITEM_TYPES.WITHERED_GRASS, count: 3 }] },
+                { cat: 'survival', output: { type: ITEM_TYPES.MAP, count: 1 }, ingredients: [{ type: ITEM_TYPES.PAPER, count: 4 }, { type: ITEM_TYPES.WOOD, count: 1 }] }
             ];
             if (selectedCharacterId === 'medic') {
                 return baseRecipes.map(r => r.output.type.id === 'MENTAL_SALVE' ? { cat: 'survival', output: { type: ITEM_TYPES.MENTAL_SALVE, count: 1 }, ingredients: [{ type: ITEM_TYPES.LIGHT_ORB, count: 1 }] } : r);
@@ -4747,11 +5042,25 @@
         }
 
         // Visual feedback helpers: Particles & Floating Texts
-        function spawnParticles(x, y, color, count = 6, speed = 70) {
+        function spawnParticles(x, y, color, count = 6, speed = 70, kind = 'spark') {
+            if (particles.length > 260) particles.splice(0, particles.length - 220);
             for (let i = 0; i < count; i++) {
-                const a = Math.random() * Math.PI * 2, sp = speed * (0.4 + Math.random() * 0.8);
-                particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.35 + Math.random() * 0.25, maxLife: 0.6, color, size: 3 + Math.random() * 3 });
+                const a = Math.random() * Math.PI * 2, s = (0.35 + Math.random() * 0.85) * speed;
+                const life = kind === 'smoke' ? (0.7 + Math.random() * 0.5) : (kind === 'ember' ? (0.65 + Math.random() * 0.55) : (0.28 + Math.random() * 0.28));
+                particles.push({
+                    x, y,
+                    vx: kind === 'ember' || kind === 'smoke' ? (Math.random() - 0.5) * 18 : Math.cos(a) * s,
+                    vy: kind === 'ember' ? -(22 + Math.random() * 28) : (kind === 'smoke' ? -(14 + Math.random() * 14) : Math.sin(a) * s),
+                    color, kind,
+                    size: kind === 'smoke' ? (5 + Math.random() * 4) : (kind === 'dust' ? (2 + Math.random() * 2.2) : (2.6 + Math.random() * 3.6)),
+                    rot: Math.random() * Math.PI * 2,
+                    vrot: (Math.random() - 0.5) * 10,
+                    life, maxLife: life
+                });
             }
+        }
+        function spawnRing(x, y, color, maxRadius = 38) {
+            particles.push({ x, y, vx: 0, vy: 0, color, kind: 'ring', size: 6, maxRadius, life: 0.30, maxLife: 0.30 });
         }
         function spawnFloatingText(x, y, text, color = '#ffffff') {
             floatingTexts.push({ x, y, text, color, life: 0.9, maxLife: 0.9 });
@@ -5114,7 +5423,7 @@
             const sel = player.inventory[selectedHotbarSlot];
             if (sel && (sel.type === ITEM_TYPES.PLATINUM_SHIELD || sel.type === ITEM_TYPES.FIRE_SHIELD || sel.type === ITEM_TYPES.VOID_SHIELD)) {
                 amount *= sel.type === ITEM_TYPES.VOID_SHIELD ? 0.15 : (sel.type === ITEM_TYPES.FIRE_SHIELD ? 0.3 : 0.4);
-                if (isDirectHit) { damageItem(selectedHotbarSlot, 1); SFX.shieldBlock(); }
+                if (isDirectHit) { damageItem(selectedHotbarSlot, 1); SFX.shieldBlock(); Haptics.trigger('shieldBlock', true); }
             }
             if (selectedCharacterId === 'halfbreed' && sourceType === 'SHADOW') return;
             if (isDirectHit) {
@@ -5123,7 +5432,7 @@
                 cameraShake = Math.max(cameraShake, 7);
                 damageFlash = 0.45;
                 SFX.hurt();
-                Haptics.trigger('heavy');
+                Haptics.trigger('hurt', true);
                 spawnFloatingText(player.x, player.y - 20, `-${Math.ceil(amount)}`, '#ff7b7b');
                 spawnParticles(player.x, player.y, '#ff5555', 7, 95);
             }
@@ -5205,8 +5514,9 @@
             const hour = Math.floor((gameTime % DAY_DURATION_SECONDS) / (DAY_DURATION_SECONDS / 24));
             const currentDay = Math.floor(gameTime / DAY_DURATION_SECONDS);
             if (currentDay > lastDay) { bossSpawnedToday = false; lastDay = currentDay; SFX.daybreak(); showNotification("Наступил новый день...", "wb_sunny"); }
-            if ((hour >= 20 || hour < 5) && placedObjects.some(o => o.type === 'CAMPFIRE' && o.fuel > 0 && Math.hypot(player.x - o.x, player.y - o.y) < CAMPFIRE_LIGHT_RADIUS)) timeScale = 2;
+            if (gameMode !== 'online' && (hour >= 20 || hour < 5) && placedObjects.some(o => o.type === 'CAMPFIRE' && o.fuel > 0 && Math.hypot(player.x - o.x, player.y - o.y) < CAMPFIRE_LIGHT_RADIUS)) timeScale = 2;
             gameTime += dt * timeScale;
+            if (gameMode === 'online') Online.syncWorldTime(false);
 
             const sel = player.inventory[selectedHotbarSlot];
             const isHoldingAstral = sel?.type === ITEM_TYPES.ASTRAL_ARTIFACT;
@@ -5241,6 +5551,8 @@
                     if (footstepTimer <= 0) {
                         footstepTimer = 0.34;
                         SFX.step(activeBiome);
+                        const dustCol = activeBiome === BIOME_TYPES.SNOW_WASTE ? '#e0f2fe' : (activeBiome === BIOME_TYPES.SAKURA_GROVE ? '#fbcfe8' : (activeBiome === BIOME_TYPES.STRANGE_VALLEY ? '#a78bfa' : '#a1a1aa'));
+                        spawnParticles(player.x, player.y + 10, dustCol, 2, 24, 'dust');
                     }
                 } else {
                     footstepTimer = Math.min(footstepTimer, 0.08);
@@ -5249,7 +5561,7 @@
 
             if (sel && sel.type === ITEM_TYPES.FIRE_AXE) {
                 entities.forEach(e => {
-                    if ((e.type === ENTITY_TYPES.SHADOW || e.type === ENTITY_TYPES.DEMON || (e.type === ENTITY_TYPES.HUMAN && e.aggressive) || e.type === ENTITY_TYPES.MUTANT_HUMAN) && Math.hypot(player.x - e.x, player.y - e.y) < TILE_SIZE * 1.8) {
+                    if ((e.type === ENTITY_TYPES.SHADOW || e.type === ENTITY_TYPES.DEMON || (e.type === ENTITY_TYPES.HUMAN && e.aggressive) || e.type === ENTITY_TYPES.MUTANT_HUMAN) && Math.hypot(player.x - e.x, player.y - e.y) < TILE_SIZE * 1.8 && hasLineOfSight(player.x, player.y, e.x, e.y)) {
                         e.health -= 15 * dt; e.lastDamageSource = 'player';
                     }
                 });
@@ -5260,10 +5572,10 @@
                     if (traps[i].type === 'BEAR_TRAP') {
                         player.stunTimer = PLAYER_STUN_DURATION;
                         cameraShake = 6; damageFlash = 0.35;
-                        SFX.trap(true); Haptics.trigger('heavy', true);
+                        SFX.trap(true); Haptics.trigger('trap', true);
                         showNotification("Вы попали в капкан!", "warning");
                     } else {
-                        SFX.trap(false); damagePlayer(24, 'TRAP', true);
+                        SFX.trap(false); Haptics.trigger('trap', true); damagePlayer(24, 'TRAP', true);
                         showNotification("Вы задели растяжку!", "warning");
                     }
                     traps.splice(i, 1); break;
@@ -5367,6 +5679,43 @@
             const t = getTile(gx, gy);
             return t === TILE_TYPES.TREE || t === TILE_TYPES.ROCK || t === TILE_TYPES.WOOD_BLOCK || t === TILE_TYPES.STONE_BLOCK || t === TILE_TYPES.BIRCH || t === TILE_TYPES.OAK || t === TILE_TYPES.SAKURA || t === TILE_TYPES.RUINS_WALL || t === TILE_TYPES.BERRY_BUSH || t === TILE_TYPES.VOID_TREE || t === TILE_TYPES.PINE_TREE || t === TILE_TYPES.ICE_NODE;
         }
+        function isCombatWall(gx, gy) {
+            const t = getTile(gx, gy);
+            if (t === TILE_TYPES.WOOD_BLOCK || t === TILE_TYPES.STONE_BLOCK || t === TILE_TYPES.RUINS_WALL ||
+                t === TILE_TYPES.ROCK || t === TILE_TYPES.GOLD_NODE || t === TILE_TYPES.SILVER_NODE ||
+                t === TILE_TYPES.PLATINUM_NODE || t === TILE_TYPES.ICE_NODE) return true;
+            for (let i = 0; i < placedObjects.length; i++) {
+                const o = placedObjects[i];
+                if (o && o.type === 'DOOR' && !o.isOpen && Math.floor(o.x / TILE_SIZE) === gx && Math.floor(o.y / TILE_SIZE) === gy) return true;
+            }
+            return false;
+        }
+        function hasLineOfSight(x1, y1, x2, y2) {
+            const dx = x2 - x1, dy = y2 - y1;
+            const totalDist = Math.hypot(dx, dy);
+            if (totalDist < 8) return true;
+            const cosA = dx / totalDist, sinA = dy / totalDist;
+            const ox = x1 / TILE_SIZE, oy = y1 / TILE_SIZE;
+            let gx = Math.floor(ox), gy = Math.floor(oy);
+            const startGx = gx, startGy = gy;
+            const endGx = Math.floor(x2 / TILE_SIZE), endGy = Math.floor(y2 / TILE_SIZE);
+            const stepX = cosA >= 0 ? 1 : -1, stepY = sinA >= 0 ? 1 : -1;
+            const tDeltaX = Math.abs(cosA) > 1e-6 ? Math.abs(TILE_SIZE / cosA) : 1e9;
+            const tDeltaY = Math.abs(sinA) > 1e-6 ? Math.abs(TILE_SIZE / sinA) : 1e9;
+            let tMaxX = Math.abs(cosA) > 1e-6 ? ((cosA >= 0 ? (gx + 1 - ox) : (ox - gx)) * tDeltaX) : 1e9;
+            let tMaxY = Math.abs(sinA) > 1e-6 ? ((sinA >= 0 ? (gy + 1 - oy) : (oy - gy)) * tDeltaY) : 1e9;
+            const maxSteps = Math.ceil(totalDist / TILE_SIZE) * 2 + 4;
+            for (let s = 0; s < maxSteps; s++) {
+                let dist;
+                if (tMaxX < tMaxY) { dist = tMaxX; tMaxX += tDeltaX; gx += stepX; }
+                else { dist = tMaxY; tMaxY += tDeltaY; gy += stepY; }
+                if (dist >= totalDist - 4) return true;
+                if ((gx === startGx && gy === startGy) || (gx === endGx && gy === endGy)) continue;
+                if (isCombatWall(gx, gy)) return false;
+            }
+            return true;
+        }
+
         function isPhysicallySolid(gx, gy, entity, isPhasing = false) {
             if (isPhasing) return false;
             if (isPathfindingSolid(gx, gy)) return true;
@@ -5480,7 +5829,7 @@
                     if (dist > 0 && dist < FLASHLIGHT_RANGE) {
                         let diff = Math.abs(angle - Math.atan2(e.y - player.y, e.x - player.x));
                         if (diff > Math.PI) diff = 2 * Math.PI - diff;
-                        if (diff < FLASHLIGHT_CONE_ANGLE / 2) { e.health -= FLASHLIGHT_DAMAGE * dt; e.lastDamageSource = 'player'; }
+                        if (diff < FLASHLIGHT_CONE_ANGLE / 2 && hasLineOfSight(player.x, player.y, e.x, e.y)) { e.health -= FLASHLIGHT_DAMAGE * dt; e.lastDamageSource = 'player'; }
                     }
                 }
             });
@@ -5513,7 +5862,7 @@
                         player.mentalHealth = Math.min(player.maxMentalHealth, player.mentalHealth + ANGEL_HEAL_RATE * dt);
                     } else if (e.type === ENTITY_TYPES.HUMAN && !e.aggressive && dist < HUMAN_HEAL_RADIUS && selectedCharacterId !== 'killer') {
                         player.mentalHealth = Math.min(player.maxMentalHealth, player.mentalHealth + HUMAN_HEAL_RATE * dt);
-                    } else if (!isInVoidMode && e.attackCooldown <= 0 && dist < TILE_SIZE * 1.4 && (e.isBoss || e.type === ENTITY_TYPES.SHADOW || e.aggressive)) {
+                    } else if (!isInVoidMode && e.attackCooldown <= 0 && dist < TILE_SIZE * 1.4 && (e.isBoss || e.type === ENTITY_TYPES.SHADOW || e.aggressive) && hasLineOfSight(e.x, e.y, player.x, player.y)) {
                         damagePlayer(e.damage || 6, e.type, true); e.attackCooldown = 1.4;
                     }
                 });
@@ -5652,7 +6001,7 @@
                             const a0 = Math.atan2(player.y - e.y, player.x - e.x);
                             SFX.projectileShoot(); for (let k = -1; k <= 1; k++) projectiles.push({ x: e.x, y: e.y, vx: Math.cos(a0 + k * Math.PI / 16) * 200, vy: Math.sin(a0 + k * Math.PI / 16) * 200, lifetime: 6, damage: e.damage, art: art.archangel_orb });
                             e.attackCooldown = 3.5;
-                        } else if (e.type === ENTITY_TYPES.MUTANT_HUMAN && dist < TILE_SIZE * 2) {
+                        } else if (e.type === ENTITY_TYPES.MUTANT_HUMAN && dist < TILE_SIZE * 2 && hasLineOfSight(e.x, e.y, player.x, player.y)) {
                             SFX.mobAttack('MUTANT_HUMAN'); damagePlayer(e.damage, 'MUTANT', true);
                             const a = Math.atan2(player.y - e.y, player.x - e.x);
                             player.knockback.x = Math.cos(a) * 480; player.knockback.y = Math.sin(a) * 480; e.attackCooldown = 2.5;
@@ -5670,14 +6019,14 @@
                                 const tp = Math.random() * Math.PI * 2; e.x = player.x + Math.cos(tp) * 128; e.y = player.y + Math.sin(tp) * 128;
                                 showNotification("Бездна разверзается!", "blur_on"); e.attackCooldown = 4;
                             } else if (e.phase === 3) {
-                                if (dist < TILE_SIZE * 2) { damagePlayer(e.damage, 'VOID', true); const a = Math.atan2(player.y - e.y, player.x - e.x); player.knockback.x = Math.cos(a) * 560; player.knockback.y = Math.sin(a) * 560; e.attackCooldown = 1.5; }
+                                if (dist < TILE_SIZE * 2 && hasLineOfSight(e.x, e.y, player.x, player.y)) { damagePlayer(e.damage, 'VOID', true); const a = Math.atan2(player.y - e.y, player.x - e.x); player.knockback.x = Math.cos(a) * 560; player.knockback.y = Math.sin(a) * 560; e.attackCooldown = 1.5; }
                                 else if (dist < TILE_SIZE * 15) {
                                     for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2; projectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * 250, vy: Math.sin(a) * 250, lifetime: 8, damage: e.damage, art: art.void_orb }); }
                                     e.attackCooldown = 2;
                                 }
                             }
                         }
-                    } else if (((e.type === ENTITY_TYPES.HUMAN && e.aggressive) || e.type === ENTITY_TYPES.SHADOW || ((e.type === ENTITY_TYPES.STATUE || e.type === ENTITY_TYPES.MIMIC) && e.aggressive)) && dist < TILE_SIZE * 1.4) {
+                    } else if (((e.type === ENTITY_TYPES.HUMAN && e.aggressive) || e.type === ENTITY_TYPES.SHADOW || ((e.type === ENTITY_TYPES.STATUE || e.type === ENTITY_TYPES.MIMIC) && e.aggressive)) && dist < TILE_SIZE * 1.4 && hasLineOfSight(e.x, e.y, player.x, player.y)) {
                         SFX.mobAttack(e.type); damagePlayer(e.damage, e.type, true); e.attackCooldown = 1.4;
                     }
                 }
@@ -5729,7 +6078,7 @@
                 const pool = [ENTITY_TYPES.MUTANT_HUMAN, ENTITY_TYPES.ARCHANGEL, ENTITY_TYPES.DEMON];
                 if (day > 5) pool.push(ENTITY_TYPES.VOID);
                 spawnEntity(pool[Math.floor(Math.random() * pool.length)]);
-                bossSpawnedToday = true; SFX.boss(); Haptics.trigger('heavy'); showNotification("Вы чувствуете зловещее присутствие...", "warning");
+                bossSpawnedToday = true; SFX.boss(); Haptics.trigger('boss', true); showNotification("Вы чувствуете зловещее присутствие...", "warning");
             }
         }
         function spawnTraps() {
@@ -5951,6 +6300,7 @@
                 } else if (o.type === 'DOOR') { drawPixelArt(dX - 16, dY - 16, TILE_SIZE, art.door); if (!o.isOpen) { ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(dX - 16, dY - 16, TILE_SIZE, TILE_SIZE); } }
                 else if (o.type === 'CHEST') drawPixelArt(dX - 16, dY - 16, TILE_SIZE, art.chest);
                 else if (o.type === 'BED') drawPixelArt(dX - 16, dY - 16, TILE_SIZE, art.bed);
+                else if (o.type === 'TORCH') drawPixelArt(dX - 12, dY - 14, 24, art.torch);
             });
 
             // 3. Entities + Damaged Mob HP Bars
@@ -6047,11 +6397,103 @@
             else if (hourF < 7) darkness = (1 - (hourF - 5) / 2) * 0.76;
             darkness = Math.max(darkness, smoothCaveDarkness * 0.68, smoothValleyDarkness * 0.36);
 
+            const useRT = true;
+            const nowMs = performance.now();
+            // Pre-index closed doors once per frame for O(1) DDA lookup
+            let closedDoorsSet = null;
+            if (useRT) {
+                for (let k = 0; k < placedObjects.length; k++) {
+                    const o = placedObjects[k];
+                    if (o && o.type === 'DOOR' && !o.isOpen) {
+                        if (!closedDoorsSet) closedDoorsSet = new Set();
+                        closedDoorsSet.add(`${Math.floor(o.x / TILE_SIZE)},${Math.floor(o.y / TILE_SIZE)}`);
+                    }
+                }
+            }
+            const isLightOccluder = (gx, gy) => {
+                const t = getTile(gx, gy);
+                if (t === TILE_TYPES.WOOD_BLOCK || t === TILE_TYPES.STONE_BLOCK || t === TILE_TYPES.RUINS_WALL ||
+                    t === TILE_TYPES.ROCK || t === TILE_TYPES.TREE || t === TILE_TYPES.BIRCH || t === TILE_TYPES.OAK ||
+                    t === TILE_TYPES.SAKURA || t === TILE_TYPES.PINE_TREE || t === TILE_TYPES.VOID_TREE ||
+                    t === TILE_TYPES.GOLD_NODE || t === TILE_TYPES.SILVER_NODE || t === TILE_TYPES.PLATINUM_NODE || t === TILE_TYPES.ICE_NODE) return true;
+                return Boolean(closedDoorsSet && closedDoorsSet.has(`${gx},${gy}`));
+            };
+            // Exact Amanatides-Woo 2D Grid DDA Raycaster (sub-pixel accurate, zero stepping jitter!)
+            const castRayExactDDA = (wx, wy, cosA, sinA, maxR) => {
+                const ox = wx / TILE_SIZE, oy = wy / TILE_SIZE;
+                let gx = Math.floor(ox), gy = Math.floor(oy);
+                const originGx = gx, originGy = gy;
+                const stepX = cosA >= 0 ? 1 : -1, stepY = sinA >= 0 ? 1 : -1;
+                const tDeltaX = Math.abs(cosA) > 1e-6 ? Math.abs(TILE_SIZE / cosA) : 1e9;
+                const tDeltaY = Math.abs(sinA) > 1e-6 ? Math.abs(TILE_SIZE / sinA) : 1e9;
+                let tMaxX = Math.abs(cosA) > 1e-6 ? ((cosA >= 0 ? (gx + 1 - ox) : (ox - gx)) * tDeltaX) : 1e9;
+                let tMaxY = Math.abs(sinA) > 1e-6 ? ((sinA >= 0 ? (gy + 1 - oy) : (oy - gy)) * tDeltaY) : 1e9;
+                let dist = 0;
+                const maxSteps = Math.ceil(maxR / TILE_SIZE) * 2 + 4;
+                for (let s = 0; s < maxSteps; s++) {
+                    if (tMaxX < tMaxY) { dist = tMaxX; tMaxX += tDeltaX; gx += stepX; }
+                    else { dist = tMaxY; tMaxY += tDeltaY; gy += stepY; }
+                    if (dist >= maxR) return maxR;
+                    if (gx === originGx && gy === originGy) continue;
+                    if (isLightOccluder(gx, gy)) return Math.min(maxR, dist + 6);
+                }
+                return maxR;
+            };
+            const castRayPolygon = (wx, wy, maxR, aStart, aEnd, rays, isFullCircle) => {
+                const pts = [];
+                for (let i = 0; i <= rays; i++) {
+                    const a = isFullCircle ? (i / rays) * Math.PI * 2 : (aStart + (i / rays) * (aEnd - aStart));
+                    const cosA = Math.cos(a), sinA = Math.sin(a);
+                    const dist = castRayExactDDA(wx, wy, cosA, sinA, maxR);
+                    pts.push([wx + cosA * dist, wy + sinA * dist]);
+                }
+                return pts;
+            };
+
+            // Pre-compute silky-smooth exact DDA polygons for lit campfires and flashlight
+            const rtCampfirePolys = [];
+            const fireFlicker = 1 + Math.sin(nowMs * 0.008) * 0.025 + Math.sin(nowMs * 0.019) * 0.015;
+            placedObjects.forEach(o => {
+                if (o && o.type === 'CAMPFIRE' && o.fuel > 0) {
+                    const sx = o.x - camX, sy = o.y - camY, rad = CAMPFIRE_LIGHT_RADIUS * 1.18 * fireFlicker;
+                    if (sx >= -rad && sy >= -rad && sx <= canvas.width + rad && sy <= canvas.height + rad) {
+                        if (Math.random() < 0.24) spawnParticles(o.x + (Math.random() - 0.5) * 10, o.y - 4, Math.random() < 0.7 ? '#fb923c' : '#fde047', 1, 24, 'ember');
+                        if (Math.random() < 0.10) spawnParticles(o.x + (Math.random() - 0.5) * 8, o.y - 8, '#cbd5e1', 1, 14, 'smoke');
+                        rtCampfirePolys.push({ x: o.x, y: o.y, rad, isTorch: false, pts: castRayPolygon(o.x, o.y, rad, 0, Math.PI * 2, 112, true) });
+                    }
+                } else if (o && o.type === 'TORCH') {
+                    const sx = o.x - camX, sy = o.y - camY, rad = TILE_SIZE * 4.5 * fireFlicker;
+                    if (sx >= -rad && sy >= -rad && sx <= canvas.width + rad && sy <= canvas.height + rad) {
+                        if (Math.random() < 0.12) spawnParticles(o.x + (Math.random() - 0.5) * 4, o.y - 8, '#fde047', 1, 18, 'ember');
+                        rtCampfirePolys.push({ x: o.x, y: o.y, rad, isTorch: true, pts: castRayPolygon(o.x, o.y, rad, 0, Math.PI * 2, 72, true) });
+                    }
+                }
+            });
+
+            let rtFlashlightPts = null;
+            const hasFlashlight = Boolean(sel && sel.type === ITEM_TYPES.FLASHLIGHT && gameState === 'playing');
+            if (hasFlashlight) {
+                const targetFlashA = getFlashlightAngle();
+                if (!Number.isFinite(player._smoothFlashAngle)) player._smoothFlashAngle = targetFlashA;
+                else {
+                    let df = targetFlashA - player._smoothFlashAngle;
+                    while (df > Math.PI) df -= Math.PI * 2;
+                    while (df < -Math.PI) df += Math.PI * 2;
+                    player._smoothFlashAngle += df * Math.min(1, dt * 15);
+                }
+            }
+            const flashAngle = hasFlashlight ? (player._smoothFlashAngle ?? getFlashlightAngle()) : 0;
+            const flashRange = FLASHLIGHT_RANGE * 1.16;
+            if (hasFlashlight && useRT) {
+                rtFlashlightPts = castRayPolygon(player.x, player.y, flashRange, flashAngle - FLASHLIGHT_CONE_ANGLE * 0.55, flashAngle + FLASHLIGHT_CONE_ANGLE * 0.55, 92, false);
+            }
+
+            const holdingFireTool = Boolean(sel && sel.type && sel.type.id && (sel.type.id.startsWith('FIRE_') || sel.type.id === 'TORCH'));
+
             if (darkness > 0.02) {
                 const lw = lightCanvas.width, lh = lightCanvas.height, s = lw / canvas.width;
                 lightCtx.globalCompositeOperation = 'source-over';
                 lightCtx.clearRect(0, 0, lw, lh);
-                // Rich deep indigo-midnight darkness (bluer at night, colder slate in caves)
                 const rD = currentBiomeId === BIOME_TYPES.MINE ? 6 : 5;
                 const gD = currentBiomeId === BIOME_TYPES.MINE ? 8 : 7;
                 const bD = currentBiomeId === BIOME_TYPES.MINE ? 14 : 22;
@@ -6059,28 +6501,80 @@
                 lightCtx.fillRect(0, 0, lw, lh);
                 lightCtx.globalCompositeOperation = 'destination-out';
 
-                const punchLight = (wx, wy, rad) => {
+                const punchLight = (wx, wy, rad, pts = null) => {
                     const lx = (wx - camX) * s, ly = (wy - camY) * s, lr = rad * s;
                     if (lx < -lr || ly < -lr || lx > lw + lr || ly > lh + lr) return;
-                    const g = lightCtx.createRadialGradient(lx, ly, lr * 0.15, lx, ly, lr);
-                    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-                    lightCtx.fillStyle = g; lightCtx.beginPath(); lightCtx.arc(lx, ly, lr, 0, Math.PI * 2); lightCtx.fill();
+                    const g = lightCtx.createRadialGradient(lx, ly, lr * 0.12, lx, ly, lr);
+                    g.addColorStop(0, 'rgba(0,0,0,1)');
+                    g.addColorStop(0.68, 'rgba(0,0,0,0.82)');
+                    g.addColorStop(1, 'rgba(0,0,0,0)');
+                    lightCtx.fillStyle = g;
+                    lightCtx.beginPath();
+                    if (pts && pts.length > 2) {
+                        lightCtx.moveTo((pts[0][0] - camX) * s, (pts[0][1] - camY) * s);
+                        for (let i = 1; i < pts.length; i++) lightCtx.lineTo((pts[i][0] - camX) * s, (pts[i][1] - camY) * s);
+                    } else {
+                        lightCtx.arc(lx, ly, lr, 0, Math.PI * 2);
+                    }
+                    lightCtx.closePath();
+                    lightCtx.fill();
                 };
 
-                punchLight(player.x, player.y, TILE_SIZE * 3.4);
-                placedObjects.forEach(o => { if (o.type === 'CAMPFIRE' && o.fuel > 0) punchLight(o.x, o.y, CAMPFIRE_LIGHT_RADIUS * 1.15); });
+                const pRad = holdingFireTool ? TILE_SIZE * 4.8 * fireFlicker : TILE_SIZE * 3.5;
+                const pPts = useRT ? castRayPolygon(player.x, player.y, pRad, 0, Math.PI * 2, 64, true) : null;
+                punchLight(player.x, player.y, pRad, pPts);
+
+                rtCampfirePolys.forEach(cf => punchLight(cf.x, cf.y, cf.rad, cf.pts));
                 entities.forEach(e => { if (e && (e.type === ENTITY_TYPES.ANGEL || e.type === ENTITY_TYPES.ARCHANGEL)) punchLight(e.x, e.y, ANGEL_HEAL_RADIUS); });
 
-                if (sel && sel.type === ITEM_TYPES.FLASHLIGHT && gameState === 'playing') {
-                    const angle = getFlashlightAngle();
-                    const lx = pX * s, ly = pY * s, fr = FLASHLIGHT_RANGE * s;
+                if (hasFlashlight) {
+                    const lx = pX * s, ly = pY * s, fr = flashRange * s;
                     const g = lightCtx.createRadialGradient(lx, ly, 4, lx, ly, fr);
-                    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-                    lightCtx.fillStyle = g; lightCtx.beginPath(); lightCtx.moveTo(lx, ly);
-                    lightCtx.arc(lx, ly, fr, angle - FLASHLIGHT_CONE_ANGLE / 2, angle + FLASHLIGHT_CONE_ANGLE / 2);
-                    lightCtx.closePath(); lightCtx.fill();
+                    g.addColorStop(0, 'rgba(0,0,0,1)');
+                    g.addColorStop(0.72, 'rgba(0,0,0,0.88)');
+                    g.addColorStop(1, 'rgba(0,0,0,0)');
+                    lightCtx.fillStyle = g;
+                    lightCtx.beginPath();
+                    lightCtx.moveTo(lx, ly);
+                    if (rtFlashlightPts) {
+                        for (let i = 0; i < rtFlashlightPts.length; i++) lightCtx.lineTo((rtFlashlightPts[i][0] - camX) * s, (rtFlashlightPts[i][1] - camY) * s);
+                    } else {
+                        lightCtx.arc(lx, ly, fr, flashAngle - FLASHLIGHT_CONE_ANGLE / 2, flashAngle + FLASHLIGHT_CONE_ANGLE / 2);
+                    }
+                    lightCtx.closePath();
+                    lightCtx.fill();
                 }
                 ctx.drawImage(lightCanvas, 0, 0, canvas.width, canvas.height);
+            }
+
+            // Warm additive volumetric campfire glow & fire-tool radiance (clipped to raytraced shadow polygon!)
+            if (rtCampfirePolys.length > 0 || holdingFireTool) {
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                rtCampfirePolys.forEach(cf => {
+                    const sx = cf.x - camX, sy = cf.y - camY;
+                    const rg = ctx.createRadialGradient(sx, sy, 4, sx, sy, cf.rad * 0.92);
+                    rg.addColorStop(0, `rgba(255, 165, 65, ${(0.20 + darkness * 0.16).toFixed(3)})`);
+                    rg.addColorStop(0.5, `rgba(251, 113, 36, ${(0.08 + darkness * 0.08).toFixed(3)})`);
+                    rg.addColorStop(1, 'rgba(251, 113, 36, 0)');
+                    ctx.fillStyle = rg;
+                    ctx.beginPath();
+                    if (cf.pts) {
+                        ctx.moveTo(cf.pts[0][0] - camX, cf.pts[0][1] - camY);
+                        for (let i = 1; i < cf.pts.length; i++) ctx.lineTo(cf.pts[i][0] - camX, cf.pts[i][1] - camY);
+                    } else {
+                        ctx.arc(sx, sy, cf.rad * 0.92, 0, Math.PI * 2);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                });
+                if (holdingFireTool) {
+                    const fg = ctx.createRadialGradient(pX, pY, 4, pX, pY, TILE_SIZE * 3.8 * fireFlicker);
+                    fg.addColorStop(0, 'rgba(255, 140, 50, 0.16)');
+                    fg.addColorStop(1, 'rgba(255, 140, 50, 0)');
+                    ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(pX, pY, TILE_SIZE * 3.8 * fireFlicker, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.restore();
             }
             // Golden-rose Dawn (05:00-07:30) & Sunset (18:00-20:15) atmospheric glow!
             let twilightAlpha = 0, twilightColor = '255, 165, 95';
@@ -6110,28 +6604,36 @@
                 ctx.restore();
             }
 
-            // Visible flashlight beam tint
-            if (sel && sel.type === ITEM_TYPES.FLASHLIGHT && gameState === 'playing') {
-                ctx.fillStyle = 'rgba(255,255,220,0.12)'; ctx.save(); ctx.translate(pX, pY); ctx.rotate(getFlashlightAngle());
-                ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, FLASHLIGHT_RANGE, -FLASHLIGHT_CONE_ANGLE / 2, FLASHLIGHT_CONE_ANGLE / 2); ctx.lineTo(0, 0); ctx.fill(); ctx.restore();
+            // Volumetric raytraced flashlight beam (multi-stop warm-white falloff + real wall/tree shadows!)
+            if (hasFlashlight) {
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                const bg = ctx.createRadialGradient(pX, pY, 8, pX, pY, flashRange);
+                bg.addColorStop(0, 'rgba(255, 250, 215, 0.24)');
+                bg.addColorStop(0.45, 'rgba(255, 245, 200, 0.12)');
+                bg.addColorStop(1, 'rgba(255, 245, 200, 0)');
+                ctx.fillStyle = bg;
+                ctx.beginPath();
+                ctx.moveTo(pX, pY);
+                if (rtFlashlightPts) {
+                    for (let i = 0; i < rtFlashlightPts.length; i++) ctx.lineTo(rtFlashlightPts[i][0] - camX, rtFlashlightPts[i][1] - camY);
+                } else {
+                    ctx.arc(pX, pY, flashRange, flashAngle - FLASHLIGHT_CONE_ANGLE / 2, flashAngle + FLASHLIGHT_CONE_ANGLE / 2);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
             }
             if (sel && sel.type === ITEM_TYPES.VOID_ARTIFACT) { ctx.fillStyle = 'rgba(40,0,60,0.32)'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
 
-            // Compass pointer
-            if (sel && sel.type === ITEM_TYPES.COMPASS && gameState === 'playing') {
-                let nearest = null, best = Infinity;
-                const pgx = Math.floor(player.x / TILE_SIZE), pgy = Math.floor(player.y / TILE_SIZE);
-                for (let x = Math.max(0, pgx - 50); x < Math.min(WORLD_WIDTH, pgx + 50); x++) for (let y = Math.max(0, pgy - 50); y < Math.min(WORLD_HEIGHT, pgy + 50); y++) {
-                    const ct = getTile(x, y); if (ct === TILE_TYPES.RUINS_WALL || ct === TILE_TYPES.ARTIFACT_BOX) {
-                        const d = Math.hypot(x * TILE_SIZE - player.x, y * TILE_SIZE - player.y);
-                        if (d < best) { best = d; nearest = { x: x * TILE_SIZE + 16, y: y * TILE_SIZE + 16 }; }
-                    }
-                }
-                placedObjects.forEach(o => { if (o.type === 'CHEST') { const d = Math.hypot(o.x - player.x, o.y - player.y); if (d < best) { best = d; nearest = o; } } });
-                if (nearest) {
-                    ctx.save(); ctx.translate(pX, pY); ctx.rotate(Math.atan2(nearest.y - player.y, nearest.x - player.x));
-                    ctx.fillStyle = '#ff6b6b'; ctx.beginPath(); ctx.moveTo(32, 0); ctx.lineTo(20, 6); ctx.lineTo(20, -6); ctx.fill(); ctx.restore();
-                }
+            // Configurable Compass pointer (tracks ANY chosen block, object, entity, boss, or player!)
+            const holdingCompass = Boolean(sel && sel.type === ITEM_TYPES.COMPASS && gameState === 'playing');
+            if (typeof updateCompassHudAndPointer === 'function') {
+                updateCompassHudAndPointer(holdingCompass, pX, pY, dt);
+            }
+            const holdingMap = Boolean(sel && sel.type === ITEM_TYPES.MAP && gameState === 'playing');
+            if (typeof updatePaperMap === 'function') {
+                updatePaperMap(holdingMap);
             }
 
             // Reach-aware cursor highlight on PC
@@ -6169,9 +6671,52 @@
             ctx.globalAlpha = 1;
 
             particles.forEach(p => {
-                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-                ctx.fillStyle = p.color;
-                ctx.fillRect(p.x - camX - p.size / 2, p.y - camY - p.size / 2, p.size, p.size);
+                const t = Math.max(0, p.life / p.maxLife);
+                const sx = p.x - camX, sy = p.y - camY;
+                if (p.kind === 'ring') {
+                    const rad = (1 - t) * (p.maxRadius || 38) + 4;
+                    ctx.save();
+                    ctx.globalAlpha = t * 0.78;
+                    ctx.strokeStyle = p.color;
+                    ctx.lineWidth = Math.max(1.2, 3.2 * t);
+                    ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.stroke();
+                    ctx.restore();
+                } else if (p.kind === 'smoke') {
+                    const rad = p.size * (1.8 - t * 0.8);
+                    ctx.globalAlpha = t * 0.28;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.fill();
+                } else if (p.kind === 'ember') {
+                    ctx.globalAlpha = Math.min(1, t * 1.4);
+                    ctx.fillStyle = p.color;
+                    const sz = p.size * (0.45 + t * 0.55);
+                    ctx.beginPath(); ctx.arc(sx, sy, sz * 0.55, 0, Math.PI * 2); ctx.fill();
+                } else if (p.kind === 'spark') {
+                    ctx.save();
+                    ctx.globalAlpha = t;
+                    ctx.strokeStyle = p.color;
+                    ctx.lineWidth = Math.max(1.4, p.size * 0.55 * t);
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(sx, sy);
+                    ctx.lineTo(sx - p.vx * 0.032, sy - p.vy * 0.032);
+                    ctx.stroke();
+                    ctx.restore();
+                } else if (p.kind === 'shard') {
+                    ctx.save();
+                    ctx.globalAlpha = t;
+                    ctx.translate(sx, sy);
+                    ctx.rotate((p.rot || 0) + (1 - t) * (p.vrot || 4));
+                    ctx.fillStyle = p.color;
+                    const sz = p.size * (0.55 + t * 0.45);
+                    ctx.fillRect(-sz / 2, -sz / 2, sz, sz * 0.82);
+                    ctx.restore();
+                } else {
+                    ctx.globalAlpha = t * 0.55;
+                    ctx.fillStyle = p.color;
+                    const sz = p.size * (1.3 - t * 0.4);
+                    ctx.beginPath(); ctx.arc(sx, sy, sz * 0.5, 0, Math.PI * 2); ctx.fill();
+                }
             });
             ctx.globalAlpha = 1;
 
@@ -7031,7 +7576,7 @@
             const maxHp = TILE_MAX_HP[t] || 1;
             const k = `${gx},${gy}`;
             const cur = (tileDamageMap.get(k) || 0) + power;
-            spawnParticles(gx * TILE_SIZE + 16, gy * TILE_SIZE + 16, particleColor, 4, 65);
+            spawnParticles(gx * TILE_SIZE + 16, gy * TILE_SIZE + 16, particleColor, 5, 78, 'shard'); Haptics.trigger('mineHit');
             if (cur >= maxHp) {
                 tileDamageMap.delete(k);
                 return true;
@@ -7081,7 +7626,7 @@
             // Right-click (single OR hold): Fast block building & object placement
             if (isRightClick) {
                 if (tile === TILE_TYPES.EMPTY && sel) {
-                    const placeables = [ITEM_TYPES.WOOD, ITEM_TYPES.STONE, ITEM_TYPES.DOOR, ITEM_TYPES.CHEST, ITEM_TYPES.BED, ITEM_TYPES.CAMPFIRE];
+                    const placeables = [ITEM_TYPES.WOOD, ITEM_TYPES.STONE, ITEM_TYPES.DOOR, ITEM_TYPES.CHEST, ITEM_TYPES.BED, ITEM_TYPES.CAMPFIRE, ITEM_TYPES.TORCH];
                     if (placeables.some(it => it.id === sel.type.id)) {
                         const occupiedByPlayer = Math.floor(player.x / TILE_SIZE) === gx && Math.floor(player.y / TILE_SIZE) === gy;
                         const occupiedByEntity = entities.some(e => Math.floor(e.x / TILE_SIZE) === gx && Math.floor(e.y / TILE_SIZE) === gy);
@@ -7095,6 +7640,7 @@
                         } else if (!isContinuous && sel.type === ITEM_TYPES.DOOR && countItems(ITEM_TYPES.DOOR) > 0) { const doo = { id: `DOOR_${gx}_${gy}`, type: 'DOOR', x: ox, y: oy, isOpen: false }; placedObjects.push(doo); Online.syncObject(doo); removeItemFromInventory(player.inventory, ITEM_TYPES.DOOR, 1); }
                         else if (!isContinuous && sel.type === ITEM_TYPES.CHEST && countItems(ITEM_TYPES.CHEST) > 0) { const cho = { id: `${currentRoom.id === 'public' ? '' : currentRoom.id + '_'}CHEST_${gx}_${gy}`, type: 'CHEST', x: ox, y: oy, inventory: Array(15).fill(null) }; placedObjects.push(cho); Online.syncObject(cho); removeItemFromInventory(player.inventory, ITEM_TYPES.CHEST, 1); }
                         else if (!isContinuous && sel.type === ITEM_TYPES.BED && countItems(ITEM_TYPES.BED) > 0) { const bdo = { id: `BED_${gx}_${gy}`, type: 'BED', x: ox, y: oy, uses: 3 }; placedObjects.push(bdo); Online.syncObject(bdo); removeItemFromInventory(player.inventory, ITEM_TYPES.BED, 1); }
+                        else if (!isContinuous && sel.type === ITEM_TYPES.TORCH && countItems(ITEM_TYPES.TORCH) > 0) { const tco = { id: `TORCH_${gx}_${gy}`, type: 'TORCH', x: ox, y: oy }; placedObjects.push(tco); Online.syncObject(tco); removeItemFromInventory(player.inventory, ITEM_TYPES.TORCH, 1); SFX.place(); Haptics.trigger('useItem'); }
                     }
                 }
                 return;
@@ -7107,6 +7653,7 @@
                         if (o.type === 'DOOR') { o.isOpen = !o.isOpen; Online.syncObject(o); player.attackCooldown = 0.2; SFX.door(o.isOpen); Haptics.trigger('light'); return; }
                         if (o.type === 'CHEST') { SFX.chest(true); Haptics.trigger('light'); toggleChestScreen(o); return; }
                         if (o.type === 'BED') { useBed(o); return; }
+                        if (o.type === 'TORCH') { const idx = placedObjects.indexOf(o); if (idx >= 0) placedObjects.splice(idx, 1); Online.removeObject(o.id); addItemToInventory(ITEM_TYPES.TORCH, 1); updateHotbar(); SFX.pickup(); Haptics.trigger('pickup'); player.attackCooldown = 0.2; return; }
                         if (o.type === 'CAMPFIRE' && sel && sel.type === ITEM_TYPES.WOOD) {
                             if (o.fuel < MAX_CAMPFIRE_FUEL) { o.fuel = Math.min(MAX_CAMPFIRE_FUEL, o.fuel + CAMPFIRE_FUEL_PER_WOOD); Online.syncObject(o); removeItemFromInventory(player.inventory, ITEM_TYPES.WOOD, 1); SFX.fireFuel(); Haptics.trigger('light'); showNotification("Дрова подброшены.", "local_fire_department"); player.attackCooldown = 0.3; }
                             else showNotification("В костре достаточно топлива.", "local_fire_department");
@@ -7144,7 +7691,7 @@
                 const aimAngle = Math.atan2(mouseY - player.y, mouseX - player.x);
                 player.facingAngle = aimAngle;
                 entities.forEach(e => {
-                    if (!e || Math.hypot(e.x - mouseX, e.y - mouseY) >= range) return;
+                    if (!e || Math.hypot(e.x - mouseX, e.y - mouseY) >= range || !hasLineOfSight(player.x, player.y, e.x, e.y)) return;
                     let dmg = dmgB, isCrit = false;
                     if (selectedCharacterId === 'killer' && player.killerPoints > 0) dmg = Math.round((dmg + player.killerPoints * 0.35) * (1 + Math.min(1.5, player.killerPoints * 0.025)));
                     if (cc > 0 && Math.random() < cc) { dmg *= cm; isCrit = true; anyCrit = true; cameraShake = Math.max(cameraShake, 4.5); }
@@ -7160,7 +7707,7 @@
                         e.knockback.x = Math.cos(a) * kb; e.knockback.y = Math.sin(a) * kb;
                     }
                     spawnFloatingText(e.x, e.y - 18, isCrit ? `КРИТ -${dmg}!` : `-${dmg}`, isCrit ? '#fde047' : '#ffffff');
-                    spawnParticles(e.x, e.y, isCrit ? '#fde047' : '#f87171', isCrit ? 10 : 5, 98);
+                    spawnParticles(e.x, e.y, isCrit ? '#fde047' : '#f87171', isCrit ? 12 : 6, isCrit ? 125 : 95, isCrit ? 'spark' : 'shard'); if (isCrit) spawnRing(e.x, e.y, '#fde047', 42); Haptics.trigger(isCrit ? 'crit' : 'attack', true);
                     hitMobType = e.type;
                     didAttack = true;
                     if (e.health > 0) {
@@ -7176,7 +7723,7 @@
                 if (gameMode === 'online' && Online.isConnected()) {
                     remotePlayers.forEach((rp, rpUid) => {
                         if (!rp || rp.item === 'VOID_ARTIFACT') return;
-                        if (Math.hypot(rp.x - mouseX, rp.y - mouseY) >= range) return;
+                        if (Math.hypot(rp.x - mouseX, rp.y - mouseY) >= range || !hasLineOfSight(player.x, player.y, rp.x, rp.y)) return;
                         let pvpDmg = Math.max(4, Math.round(dmgB * 2.5)), isCrit = false;
                         if (cc > 0 && Math.random() < cc) { pvpDmg = Math.round(pvpDmg * Math.min(2, cm)); isCrit = true; anyCrit = true; cameraShake = Math.max(cameraShake, 4.5); }
                         const a = Math.atan2(rp.y - player.y, rp.x - player.x);
@@ -7423,6 +7970,11 @@
             }
             const scale = totalRaw > 0 ? Math.max(120, charCarousel.containerWidth - Math.max(0, visCount - 1) * charCarousel.gap) / totalRaw : 1;
             const activeIdx = Math.max(0, Math.min(count - 1, Math.round(charCarousel.progress)));
+            if (charCarousel.lastHapticIdx !== undefined && charCarousel.lastHapticIdx !== activeIdx) {
+                Haptics.trigger('carouselTick', true);
+                SFX.uiTap();
+            }
+            charCarousel.lastHapticIdx = activeIdx;
             let seen = 0;
             for (let i = 0; i < count; i++) {
                 const card = cards[i]; if (!card) continue;
@@ -8303,6 +8855,7 @@
             const h = Math.max(0, Math.min(23.9, parseFloat(e.target.value) || 0));
             const dayIdx = Math.floor(gameTime / DAY_DURATION_SECONDS);
             gameTime = dayIdx * DAY_DURATION_SECONDS + (h / 24) * DAY_DURATION_SECONDS;
+            if (gameMode === 'online') Online.syncWorldTime(true);
             const txt = formatHoursClock(h);
             document.getElementById('dev-time-val').textContent = txt;
             syncM3SliderVisual(e.target, txt);
@@ -8430,6 +8983,530 @@
                 renderDevItemsList();
                 SFX.uiTap();
             });
+        });
+
+        // =========================================================================
+        // CONFIGURABLE COMPASS ENGINE (BLOCKS / OBJECTS / ENTITIES / PLAYERS)
+        // =========================================================================
+        const COMPASS_BLOCKS = [
+            { kind: 'preset', id: 'RUINS_CHESTS', name: 'Руины и сундуки', sub: 'Древние руины и лут', icon: 'account_balance', color: '#f59e0b' },
+            { kind: 'obj',    id: 'CHEST',        name: 'Сундук',          sub: 'Установленные и руинные', artKey: 'chest', color: '#f59e0b' },
+            { kind: 'tile',   id: 'PLATINUM_NODE',name: 'Платиновая руда', sub: 'Редкая руда', artKey: 'platinum_node', color: '#38bdf8' },
+            { kind: 'tile',   id: 'GOLD_NODE',    name: 'Золотая руда',    sub: 'Драгоценная руда', artKey: 'gold_node', color: '#facc15' },
+            { kind: 'tile',   id: 'SILVER_NODE',  name: 'Серебряная руда', sub: 'Руда против нечисти', artKey: 'silver_node', color: '#cbd5e1' },
+            { kind: 'tile',   id: 'ICE_NODE',     name: 'Ледяная руда',    sub: 'Снежная Пустошь', artKey: 'ice_node', color: '#7dd3fc' },
+            { kind: 'tile',   id: 'ROCK',         name: 'Камень',          sub: 'Каменная жила', artKey: 'rock', color: '#94a3b8' },
+            { kind: 'tile',   id: 'VOID_TREE',    name: 'Дерево Бездны',   sub: 'Странная Долина', artKey: 'void_tree', color: '#c084fc' },
+            { kind: 'tile',   id: 'SAKURA',       name: 'Сакура',          sub: 'Роща сакуры', artKey: 'sakura', color: '#f472b6' },
+            { kind: 'tile',   id: 'BIRCH',        name: 'Берёза',          sub: 'Берёзовый лес', artKey: 'birch', color: '#e2e8f0' },
+            { kind: 'tile',   id: 'OAK',          name: 'Дуб',             sub: 'Дубовый лес', artKey: 'oak', color: '#86efac' },
+            { kind: 'tile',   id: 'PINE_TREE',    name: 'Сосна',           sub: 'Снежная Пустошь', artKey: 'pine_tree', color: '#6ee7b7' },
+            { kind: 'tile',   id: 'TREE',         name: 'Дерево',          sub: 'Обычный лес', artKey: 'tree', color: '#4ade80' },
+            { kind: 'tile',   id: 'BERRY_BUSH',   name: 'Ягодный куст',    sub: 'Еда и восстановление', artKey: 'berry_bush_full', color: '#fb7185' },
+            { kind: 'tile',   id: 'RUINS_WALL',   name: 'Стена руин',      sub: 'Постройки Странной Долины', artKey: 'ruins_wall', color: '#a78bfa' },
+            { kind: 'obj',    id: 'CAMPFIRE',     name: 'Костёр',          sub: 'Свет и тепло', artKey: 'campfire_lit', color: '#fb923c' },
+            { kind: 'obj',    id: 'TORCH',        name: 'Факел',           sub: 'Установленный факел', artKey: 'torch', color: '#facc15' },
+            { kind: 'obj',    id: 'BED',          name: 'Кровать',         sub: 'Сон и пропуск ночи', artKey: 'bed', color: '#f87171' },
+            { kind: 'obj',    id: 'DOOR',         name: 'Дверь',           sub: 'Постройка игрока', artKey: 'door_closed', color: '#d97706' },
+            { kind: 'tile',   id: 'WOOD_BLOCK',   name: 'Деревянная стена',sub: 'Блок игрока', artKey: 'wood_block', color: '#b45309' },
+            { kind: 'tile',   id: 'STONE_BLOCK',  name: 'Каменная стена',  sub: 'Блок игрока', artKey: 'stone_block', color: '#94a3b8' }
+        ];
+
+        const COMPASS_ENTITIES = [
+            { kind: 'entity_group', id: 'ANY_BOSS',  name: 'Любой босс',     sub: 'Ближайший активный босс', icon: 'skull', color: '#f43f5e' },
+            { kind: 'entity_group', id: 'ANY_ENEMY', name: 'Любой враг',     sub: 'Ближайшее опасное существо', icon: 'warning', color: '#fb7185' },
+            { kind: 'entity', id: 'SHADOW',       name: 'Тень',           sub: 'Ночной враг', artKey: 'shadow', color: '#a855f7' },
+            { kind: 'entity', id: 'HUMAN',        name: 'Человек',        sub: 'Нейтральный / агрессивный', artKey: 'human', color: '#93c5fd' },
+            { kind: 'entity', id: 'ANGEL',        name: 'Ангел',          sub: 'Восстанавливает рассудок', artKey: 'angel', color: '#fef08a' },
+            { kind: 'entity', id: 'FALSE_ANGEL',  name: 'Лжеангел',       sub: 'Опасный двойник', artKey: 'false_angel', color: '#cbd5e1' },
+            { kind: 'entity', id: 'STATUE',       name: 'Статуя',         sub: 'Страж Странной Долины', artKey: 'statue', color: '#94a3b8' },
+            { kind: 'entity', id: 'MIMIC',        name: 'Мимик',          sub: 'Лже-сундук', artKey: 'mimic', color: '#fb923c' },
+            { kind: 'entity', id: 'MUTANT_HUMAN', name: 'Босс: Мутант',   sub: 'Босс ближнего боя', artKey: 'mutant_human', color: '#ef4444' },
+            { kind: 'entity', id: 'ARCHANGEL',    name: 'Босс: Архангел', sub: 'Дальние сферы света', artKey: 'archangel', color: '#fde047' },
+            { kind: 'entity', id: 'DEMON',        name: 'Босс: Демон',    sub: 'Призывает тени', artKey: 'demon', color: '#dc2626' },
+            { kind: 'entity', id: 'VOID',         name: 'Босс: VOID',     sub: 'Финальный босс Бездны', artKey: 'void_boss', color: '#c084fc' }
+        ];
+
+        const compassState = (() => {
+            let saved = null;
+            try { saved = JSON.parse(safeGetItem('limbo_compass_target') || 'null'); } catch (e) {}
+            return {
+                target: (saved && saved.kind && saved.id) ? saved : { kind: 'preset', id: 'RUINS_CHESTS', name: 'Руины и сундуки', color: '#f59e0b' },
+                activeTab: 'blocks',
+                lastScanAt: 0,
+                cachedPos: null,
+                visualAngle: 0,
+                hasAngle: false,
+                stateBeforeModal: 'playing'
+            };
+        })();
+
+        function saveCompassTarget() {
+            safeSetItem('limbo_compass_target', JSON.stringify(compassState.target));
+            compassState.lastScanAt = 0;
+            compassState.cachedPos = null;
+            const lbl = document.getElementById('compass-target-label');
+            if (lbl) lbl.textContent = compassState.target.name || 'Компас';
+        }
+
+        function resolveCompassTargetPos(now) {
+            const t = compassState.target;
+            if (!t || !player) return null;
+
+            // Live tracking for players & entities (instant every frame)
+            if (t.kind === 'player_any') {
+                let best = Infinity, found = null, foundName = null;
+                remotePlayers.forEach((rp) => {
+                    if (!rp) return;
+                    const d = Math.hypot(rp.x - player.x, rp.y - player.y);
+                    if (d < best) { best = d; found = { x: rp.x, y: rp.y }; foundName = rp.name || 'Игрок'; }
+                });
+                if (found) found.liveLabel = foundName;
+                return found;
+            }
+            if (t.kind === 'player_uid') {
+                const rp = remotePlayers.get(t.id);
+                return rp ? { x: rp.x, y: rp.y } : null;
+            }
+            if (t.kind === 'entity' || t.kind === 'entity_group') {
+                let best = Infinity, found = null;
+                for (let i = 0; i < entities.length; i++) {
+                    const e = entities[i];
+                    if (!e) continue;
+                    const match = t.kind === 'entity'
+                        ? (e.type === t.id)
+                        : (t.id === 'ANY_BOSS' ? Boolean(e.isBoss) : (e.isBoss || e.type === ENTITY_TYPES.SHADOW || e.type === ENTITY_TYPES.FALSE_ANGEL || e.type === ENTITY_TYPES.STATUE || e.type === ENTITY_TYPES.MIMIC || (e.type === ENTITY_TYPES.HUMAN && e.aggressive)));
+                    if (!match) continue;
+                    const d = Math.hypot(e.x - player.x, e.y - player.y);
+                    if (d < best) { best = d; found = { x: e.x, y: e.y }; }
+                }
+                return found;
+            }
+
+            // Throttled scan for tiles & placed objects (every 220ms for silky 60fps on mobile)
+            if (now - compassState.lastScanAt < 220) return compassState.cachedPos;
+            compassState.lastScanAt = now;
+            let best = Infinity, found = null;
+            const pgx = Math.floor(player.x / TILE_SIZE), pgy = Math.floor(player.y / TILE_SIZE);
+            const scanR = 60;
+
+            if (t.kind === 'preset' && t.id === 'RUINS_CHESTS') {
+                for (let x = Math.max(0, pgx - scanR); x < Math.min(WORLD_WIDTH, pgx + scanR); x++) {
+                    for (let y = Math.max(0, pgy - scanR); y < Math.min(WORLD_HEIGHT, pgy + scanR); y++) {
+                        const ct = getTile(x, y);
+                        if (ct === TILE_TYPES.RUINS_WALL || ct === TILE_TYPES.ARTIFACT_BOX) {
+                            const d = Math.hypot(x * TILE_SIZE + 16 - player.x, y * TILE_SIZE + 16 - player.y);
+                            if (d < best) { best = d; found = { x: x * TILE_SIZE + 16, y: y * TILE_SIZE + 16 }; }
+                        }
+                    }
+                }
+                placedObjects.forEach(o => {
+                    if (o && o.type === 'CHEST') {
+                        const d = Math.hypot(o.x - player.x, o.y - player.y);
+                        if (d < best) { best = d; found = { x: o.x, y: o.y }; }
+                    }
+                });
+            } else if (t.kind === 'obj') {
+                placedObjects.forEach(o => {
+                    if (o && o.type === t.id) {
+                        const d = Math.hypot(o.x - player.x, o.y - player.y);
+                        if (d < best) { best = d; found = { x: o.x, y: o.y }; }
+                    }
+                });
+                if (t.id === 'CHEST') {
+                    for (let x = Math.max(0, pgx - scanR); x < Math.min(WORLD_WIDTH, pgx + scanR); x++) {
+                        for (let y = Math.max(0, pgy - scanR); y < Math.min(WORLD_HEIGHT, pgy + scanR); y++) {
+                            if (getTile(x, y) === TILE_TYPES.ARTIFACT_BOX) {
+                                const d = Math.hypot(x * TILE_SIZE + 16 - player.x, y * TILE_SIZE + 16 - player.y);
+                                if (d < best) { best = d; found = { x: x * TILE_SIZE + 16, y: y * TILE_SIZE + 16 }; }
+                            }
+                        }
+                    }
+                }
+            } else if (t.kind === 'tile') {
+                const targetTile = TILE_TYPES[t.id];
+                if (targetTile !== undefined) {
+                    for (let x = Math.max(0, pgx - scanR); x < Math.min(WORLD_WIDTH, pgx + scanR); x++) {
+                        for (let y = Math.max(0, pgy - scanR); y < Math.min(WORLD_HEIGHT, pgy + scanR); y++) {
+                            if (getTile(x, y) === targetTile) {
+                                const d = Math.hypot(x * TILE_SIZE + 16 - player.x, y * TILE_SIZE + 16 - player.y);
+                                if (d < best) { best = d; found = { x: x * TILE_SIZE + 16, y: y * TILE_SIZE + 16 }; }
+                            }
+                        }
+                    }
+                }
+            }
+            compassState.cachedPos = found;
+            return found;
+        }
+
+        function updateCompassHudAndPointer(holdingCompass, pX, pY, dt) {
+            const pill = document.getElementById('compass-hud-pill');
+            if (!holdingCompass) {
+                if (pill && pill.classList.contains('visible')) pill.classList.remove('visible');
+                compassState.hasAngle = false;
+                return;
+            }
+            if (pill && !pill.classList.contains('visible')) pill.classList.add('visible');
+
+            const now = performance.now();
+            const pos = resolveCompassTargetPos(now);
+            const lblEl = document.getElementById('compass-target-label');
+            const distEl = document.getElementById('compass-target-dist');
+            const displayName = (pos && pos.liveLabel) ? pos.liveLabel : (compassState.target.name || 'Компас');
+            if (lblEl && lblEl.textContent !== displayName) lblEl.textContent = displayName;
+
+            if (pos) {
+                const distTiles = Math.round(Math.hypot(pos.x - player.x, pos.y - player.y) / TILE_SIZE);
+                if (distEl) distEl.textContent = `${distTiles} м`;
+
+                const targetAngle = Math.atan2(pos.y - player.y, pos.x - player.x);
+                if (!compassState.hasAngle) {
+                    compassState.visualAngle = targetAngle;
+                    compassState.hasAngle = true;
+                } else {
+                    let diff = targetAngle - compassState.visualAngle;
+                    while (diff > Math.PI) diff -= Math.PI * 2;
+                    while (diff < -Math.PI) diff += Math.PI * 2;
+                    compassState.visualAngle += diff * Math.min(1, dt * 12);
+                }
+
+                const col = compassState.target.color || '#f59e0b';
+                ctx.save();
+                ctx.translate(pX, pY);
+                ctx.rotate(compassState.visualAngle);
+                // Clean matte MD3 Expressive rounded navigation dart (zero neon glow)
+                ctx.lineJoin = 'round';
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(36, 0);
+                ctx.lineTo(22, 7.5);
+                ctx.lineTo(25.5, 0);
+                ctx.lineTo(22, -7.5);
+                ctx.closePath();
+                ctx.lineWidth = 3.2;
+                ctx.strokeStyle = 'rgba(14, 16, 20, 0.82)';
+                ctx.stroke();
+                ctx.fillStyle = col;
+                ctx.fill();
+                ctx.restore();
+            } else {
+                if (distEl) distEl.textContent = 'нет рядом';
+            }
+        }
+
+        function renderCompassPickerList() {
+            const box = document.getElementById('compass-options-list');
+            if (!box) return;
+            box.innerHTML = '';
+
+            let items = [];
+            if (compassState.activeTab === 'blocks') items = COMPASS_BLOCKS;
+            else if (compassState.activeTab === 'entities') items = COMPASS_ENTITIES;
+            else {
+                items = [{ kind: 'player_any', id: 'NEAREST', name: 'Ближайший игрок', sub: gameMode === 'online' ? 'Автопоиск в комнате' : 'Только в онлайне', icon: 'person_search', color: '#4ade80' }];
+                if (gameMode === 'online') {
+                    remotePlayers.forEach((rp, rUid) => {
+                        if (!rp) return;
+                        const d = player ? Math.round(Math.hypot(rp.x - player.x, rp.y - player.y) / TILE_SIZE) : 0;
+                        items.push({ kind: 'player_uid', id: rUid, name: rp.name || rUid.slice(0, 8), sub: `Игрок • ${d} м`, icon: 'person_pin_circle', color: '#4ade80' });
+                    });
+                }
+            }
+
+            items.forEach((opt) => {
+                const isSel = compassState.target.kind === opt.kind && compassState.target.id === opt.id;
+                const row = document.createElement('button');
+                row.type = 'button';
+                row.className = 'm3-group-item m3-btn-spring compass-option-row' + (isSel ? ' is-selected' : '');
+
+                const left = document.createElement('div');
+                left.className = 'compass-option-left';
+
+                const iconBox = document.createElement('div');
+                iconBox.className = 'compass-option-icon-box';
+
+                const spriteRaw = opt.artKey ? art[opt.artKey] : null;
+                const sprite = typeof spriteRaw === 'function' ? spriteRaw(false) : spriteRaw;
+                if (sprite && Array.isArray(sprite)) {
+                    const c = document.createElement('canvas');
+                    c.width = c.height = 36;
+                    c.className = 'compass-option-canvas';
+                    const ic = c.getContext('2d');
+                    ic.imageSmoothingEnabled = false;
+                    drawPixelArtOnCtx(ic, 0, 0, 36, sprite);
+                    iconBox.appendChild(c);
+                } else {
+                    const sp = document.createElement('span');
+                    sp.className = 'material-symbols-rounded icon-filled';
+                    sp.style.fontSize = '19px';
+                    sp.style.color = opt.color || 'var(--md-primary)';
+                    sp.textContent = opt.icon || 'explore';
+                    iconBox.appendChild(sp);
+                }
+
+                const textWrap = document.createElement('div');
+                textWrap.style.minWidth = '0';
+                textWrap.style.textAlign = 'left';
+                const titleEl = document.createElement('div');
+                titleEl.className = 'compass-option-title';
+                titleEl.textContent = opt.name;
+                const subEl = document.createElement('div');
+                subEl.className = 'compass-option-sub';
+                subEl.textContent = opt.sub || '';
+                textWrap.appendChild(titleEl);
+                textWrap.appendChild(subEl);
+
+                left.appendChild(iconBox);
+                left.appendChild(textWrap);
+                row.appendChild(left);
+
+                if (isSel) {
+                    const chk = document.createElement('span');
+                    chk.className = 'material-symbols-rounded icon-filled';
+                    chk.style.fontSize = '20px';
+                    chk.textContent = 'check_circle';
+                    row.appendChild(chk);
+                }
+
+                row.addEventListener('click', () => {
+                    compassState.target = { kind: opt.kind, id: opt.id, name: opt.name, color: opt.color || '#f59e0b' };
+                    saveCompassTarget();
+                    SFX.compassPing();
+                    Haptics.trigger('light', true);
+                    showNotification(`Компас: ${opt.name}`, 'explore');
+                    closeCompassPicker();
+                });
+
+                box.appendChild(row);
+            });
+        }
+
+        function openCompassPicker() {
+            if (gameState !== 'playing') return;
+            compassState.stateBeforeModal = gameState;
+            if (gameMode === 'solo') gameState = 'paused';
+            renderCompassPickerList();
+            document.getElementById('compass-picker-screen').style.display = 'flex';
+            SFX.uiOpen(); Haptics.trigger('light', true);
+        }
+
+        function closeCompassPicker() {
+            const scr = document.getElementById('compass-picker-screen');
+            if (!scr || scr.style.display !== 'flex') return;
+            scr.style.display = 'none';
+            if (gameMode === 'solo' && gameState === 'paused') gameState = compassState.stateBeforeModal || 'playing';
+            SFX.uiClose();
+        }
+
+        document.getElementById('compass-hud-pill')?.addEventListener('click', openCompassPicker);
+        document.getElementById('compass-close-button')?.addEventListener('click', closeCompassPicker);
+        document.getElementById('compass-picker-screen')?.addEventListener('click', (e) => {
+            if (e.target.id === 'compass-picker-screen') closeCompassPicker();
+        });
+        document.querySelectorAll('.compass-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                compassState.activeTab = btn.dataset.ctab;
+                const idx = parseInt(btn.dataset.ctabIdx, 10) || 0;
+                const ind = document.getElementById('compass-tab-indicator');
+                if (ind) ind.style.transform = `translateX(${idx * 100}%)`;
+                document.querySelectorAll('.compass-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+                renderCompassPickerList();
+                SFX.uiTap(); Haptics.trigger('light', true);
+            });
+        });
+
+        // =========================================================================
+        // MINECRAFT-STYLE PAPER MAP ENGINE (FOG-OF-WAR EXPLORATION, ZERO LOCATOR)
+        // =========================================================================
+        const PaperMap = (() => {
+            const CELL_TILES = 2; // Fine 2x2 tile fog-of-war resolution
+            const REVEAL_RADIUS_CELLS = 11; // ~22 tiles radius revealed around player
+            let explored = new Set();
+            let loadedKey = '';
+            let lastRevealAt = 0, lastRenderAt = 0, dirtySave = false, lastSaveAt = 0;
+
+            function getStorageKey() {
+                return gameMode === 'online' ? `limbo_map_room_${currentRoom.id}_v2` : 'limbo_map_solo_v2';
+            }
+
+            function ensureLoaded() {
+                const k = getStorageKey();
+                if (loadedKey === k) return;
+                loadedKey = k;
+                explored = new Set();
+                try {
+                    const arr = JSON.parse(safeGetItem(k) || '[]');
+                    if (Array.isArray(arr)) arr.forEach(c => explored.add(c));
+                } catch (e) {}
+            }
+
+            function revealAroundPlayer(now, force = false) {
+                if (!player || (!force && now - lastRevealAt < 180)) return;
+                lastRevealAt = now;
+                ensureLoaded();
+                const cx0 = Math.floor(Math.floor(player.x / TILE_SIZE) / CELL_TILES);
+                const cy0 = Math.floor(Math.floor(player.y / TILE_SIZE) / CELL_TILES);
+                const r2 = REVEAL_RADIUS_CELLS * REVEAL_RADIUS_CELLS;
+                for (let dx = -REVEAL_RADIUS_CELLS; dx <= REVEAL_RADIUS_CELLS; dx++) {
+                    for (let dy = -REVEAL_RADIUS_CELLS; dy <= REVEAL_RADIUS_CELLS; dy++) {
+                        if (dx * dx + dy * dy > r2) continue;
+                        const cellKey = `${cx0 + dx},${cy0 + dy}`;
+                        if (!explored.has(cellKey)) {
+                            explored.add(cellKey);
+                            dirtySave = true;
+                        }
+                    }
+                }
+                if (explored.size > 9000) {
+                    explored = new Set(Array.from(explored).slice(-8000));
+                }
+                if (dirtySave && now - lastSaveAt > 3000) {
+                    lastSaveAt = now;
+                    dirtySave = false;
+                    safeSetItem(getStorageKey(), JSON.stringify(Array.from(explored)));
+                }
+            }
+
+            // Crisp Minecraft-style cartography RGB lookup (every single tile rendered 1:1!)
+            function getTileMapRGB(wx, wy) {
+                const t = getTile(wx, wy);
+                const chk = ((wx + wy) & 1) ? 6 : -6;
+                if (t === TILE_TYPES.WOOD_BLOCK)   return [168, 108, 42];
+                if (t === TILE_TYPES.STONE_BLOCK)  return [148, 163, 184];
+                if (t === TILE_TYPES.RUINS_WALL)   return [120, 128, 148];
+                if (t === TILE_TYPES.ARTIFACT_BOX) return [192, 132, 252];
+                if (t === TILE_TYPES.GOLD_NODE)    return [250, 204, 21];
+                if (t === TILE_TYPES.PLATINUM_NODE)return [56, 189, 248];
+                if (t === TILE_TYPES.SILVER_NODE)  return [226, 232, 240];
+                if (t === TILE_TYPES.ICE_NODE)     return [125, 211, 252];
+                if (t === TILE_TYPES.ROCK)         return [108, 114, 124];
+                if (t === TILE_TYPES.TREE || t === TILE_TYPES.OAK) return [38, 92, 46];
+                if (t === TILE_TYPES.BIRCH)        return [168, 198, 142];
+                if (t === TILE_TYPES.SAKURA)       return [244, 114, 182];
+                if (t === TILE_TYPES.PINE_TREE)    return [22, 82, 74];
+                if (t === TILE_TYPES.VOID_TREE)    return [147, 51, 234];
+                if (t === TILE_TYPES.BERRY_BUSH)   return [205, 48, 62];
+                if (t === TILE_TYPES.GRASS_TUFT)   return [110, 152, 74];
+
+                const b = getBiomeAt(wx, wy);
+                if (b === BIOME_TYPES.SNOW_WASTE)     return [214 + chk, 232 + chk, 246];
+                if (b === BIOME_TYPES.MINE)           return [76 + chk, 80 + chk, 92 + chk];
+                if (b === BIOME_TYPES.STRANGE_VALLEY) return [64 + chk, 36 + chk, 108 + chk];
+                if (b === BIOME_TYPES.SAKURA_GROVE)   return [126 + chk, 148 + chk, 96 + chk];
+                if (b === BIOME_TYPES.PLAINS)         return [130 + chk, 168 + chk, 88 + chk];
+                return [92 + chk, 134 + chk, 72 + chk];
+            }
+
+            let mapImgData = null;
+            function render(now, force = false) {
+                if (!player || (!force && now - lastRenderAt < 140)) return;
+                lastRenderAt = now;
+                const cvs = document.getElementById('mc-map-canvas');
+                if (!cvs) return;
+                const g = cvs.getContext('2d');
+                g.imageSmoothingEnabled = false;
+                const size = cvs.width; // 192px = 96x96 exact 1:1 tiles (2x2 px per tile!)
+                const tilesView = 96;
+                const half = tilesView >> 1;
+                if (!mapImgData || mapImgData.width !== size) mapImgData = g.createImageData(size, size);
+                const d = mapImgData.data;
+
+                const pgx = Math.floor(player.x / TILE_SIZE);
+                const pgy = Math.floor(player.y / TILE_SIZE);
+
+                for (let ty = 0; ty < tilesView; ty++) {
+                    const wy = pgy - half + ty;
+                    const cy = Math.floor(wy / CELL_TILES);
+                    for (let tx = 0; tx < tilesView; tx++) {
+                        const wx = pgx - half + tx;
+                        const cx = Math.floor(wx / CELL_TILES);
+                        let r, gr, bl;
+                        if (!explored.has(`${cx},${cy}`)) {
+                            const grain = (((wx * 17 + wy * 31) ^ (wx >> 1)) & 7) === 0 ? -10 : 0;
+                            r = 216 + grain; gr = 199 + grain; bl = 158 + grain;
+                        } else {
+                            const rgb = getTileMapRGB(wx, wy);
+                            r = rgb[0]; gr = rgb[1]; bl = rgb[2];
+                        }
+                        // Write crisp 2x2 pixel block directly into ImageData (blazing fast & razor-sharp!)
+                        const py0 = ty * 2, px0 = tx * 2;
+                        for (let oy = 0; oy < 2; oy++) {
+                            const rowOff = ((py0 + oy) * size + px0) * 4;
+                            const shade = oy === 1 ? -7 : 0; // Subtle top-lit Minecraft map relief
+                            const rr = Math.max(0, Math.min(255, r + shade));
+                            const gg = Math.max(0, Math.min(255, gr + shade));
+                            const bb = Math.max(0, Math.min(255, bl + shade));
+                            d[rowOff] = rr; d[rowOff + 1] = gg; d[rowOff + 2] = bb; d[rowOff + 3] = 255;
+                            d[rowOff + 4] = rr; d[rowOff + 5] = gg; d[rowOff + 6] = bb; d[rowOff + 7] = 255;
+                        }
+                    }
+                }
+                g.putImageData(mapImgData, 0, 0);
+
+                // Crisp explored structures: doors, chests, campfires, torches (NO player/mob locator!)
+                placedObjects.forEach(o => {
+                    if (!o) return;
+                    const ox = Math.floor(o.x / TILE_SIZE), oy = Math.floor(o.y / TILE_SIZE);
+                    if (!explored.has(`${Math.floor(ox / CELL_TILES)},${Math.floor(oy / CELL_TILES)}`)) return;
+                    const mx = (ox - (pgx - half)) * 2;
+                    const my = (oy - (pgy - half)) * 2;
+                    if (mx < 0 || my < 0 || mx >= size - 2 || my >= size - 2) return;
+                    if (o.type === 'CAMPFIRE') { g.fillStyle = '#fb923c'; g.fillRect(mx - 1, my - 1, 4, 4); }
+                    else if (o.type === 'TORCH') { g.fillStyle = '#fde047'; g.fillRect(mx, my, 2, 2); }
+                    else if (o.type === 'CHEST') { g.fillStyle = '#b45309'; g.fillRect(mx, my, 3, 3); g.fillStyle = '#facc15'; g.fillRect(mx + 1, my + 1, 1, 1); }
+                    else if (o.type === 'DOOR') { g.fillStyle = '#d97706'; g.fillRect(mx, my, 2, 2); }
+                    else if (o.type === 'BED') { g.fillStyle = '#ef4444'; g.fillRect(mx, my, 3, 2); }
+                });
+
+                // Subtle N north mark in top-right parchment corner
+                g.fillStyle = 'rgba(42, 32, 18, 0.72)';
+                g.font = 'bold 10px sans-serif';
+                g.fillText('N', size - 13, 13);
+
+                // Crisp self-arrow at center (pure vanilla paper map, zero remote player/mob locator!)
+                const mid = size / 2;
+                g.save();
+                g.translate(mid, mid);
+                g.rotate(player.facingAngle || 0);
+                g.fillStyle = '#ffffff';
+                g.strokeStyle = '#18181b';
+                g.lineWidth = 2;
+                g.lineJoin = 'round';
+                g.beginPath();
+                g.moveTo(7, 0);
+                g.lineTo(-5, 4.8);
+                g.lineTo(-2.6, 0);
+                g.lineTo(-5, -4.8);
+                g.closePath();
+                g.stroke();
+                g.fill();
+                g.restore();
+            }
+
+            return { revealAroundPlayer, render };
+        })();
+
+        function updatePaperMap(holdingMap) {
+            const wrap = document.getElementById('mc-map-wrap');
+            if (!wrap) return;
+            if (!holdingMap) {
+                if (wrap.classList.contains('visible')) wrap.classList.remove('visible', 'expanded');
+                return;
+            }
+            const justOpened = !wrap.classList.contains('visible');
+            if (justOpened) wrap.classList.add('visible');
+            const now = performance.now();
+            PaperMap.revealAroundPlayer(now, justOpened);
+            PaperMap.render(now, justOpened);
+        }
+
+        document.getElementById('mc-map-wrap')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const wrap = document.getElementById('mc-map-wrap');
+            if (!wrap) return;
+            wrap.classList.toggle('expanded');
+            SFX.uiTap(); Haptics.trigger('light', true);
         });
 
         window.addEventListener('load', () => {
