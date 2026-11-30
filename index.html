@@ -1300,47 +1300,207 @@
         #dev-console-screen { z-index: 420; }
         #dev-console-panel {
             border-radius: 32px;
-            width: min(470px, 94vw);
-            max-height: 84dvh;
-            padding: 18px 20px 20px;
+            width: min(460px, 94vw);
+            height: min(640px, 84dvh);
+            padding: 16px 18px 18px;
             display: flex;
             flex-direction: column;
             gap: 12px;
             text-align: left;
-            overflow-y: auto;
+            overflow: hidden;
         }
-        .dev-slider-row {
-            padding: 12px 16px;
+        /* MD3 Expressive 3-tab segmented switcher with sliding pill */
+        .dev-tabs-bar {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            padding: 4px;
+            border-radius: 999px;
+            background: var(--md-surface-container);
+            flex-shrink: 0;
+        }
+        #dev-tab-indicator {
+            position: absolute;
+            top: 4px;
+            bottom: 4px;
+            left: 4px;
+            width: calc(33.333% - 2.67px);
+            border-radius: 999px;
+            background: var(--md-secondary-container);
+            pointer-events: none;
+            transition: transform 0.36s var(--md-spring);
+            will-change: transform;
+        }
+        .dev-tab-btn {
+            position: relative;
+            z-index: 1;
+            height: 36px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--md-on-surface-variant);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            background: transparent;
+            cursor: pointer;
+        }
+        .dev-tab-btn.active { color: var(--md-on-secondary-container); }
+        .dev-tab-btn .material-symbols-rounded { font-size: 17px; }
+
+        .dev-tab-scroll {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 12px;
+            padding-right: 2px;
+            overscroll-behavior: contain;
         }
-        .dev-slider-head {
+        .dev-tab-pane {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .dev-tab-pane.active {
             display: flex;
-            align-items: center;
+            animation: m3DetailsSwap 0.24s var(--md-ease-decelerate);
+        }
+
+        /* === ANDROID 16 / MATERIAL DESIGN 3 EXPRESSIVE SPLIT-TRACK SLIDERS (from Nimbus) === */
+        .m3-slider-row {
+            padding: 11px 16px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .m3-slider-head {
+            display: flex;
             justify-content: space-between;
-            font-size: 13.5px;
+            align-items: center;
+            font-size: 13px;
             font-weight: 600;
             color: var(--md-on-surface);
         }
-        .dev-speed-pill {
-            padding: 2px 10px;
+        .m3-slider-val-badge {
+            padding: 2px 9px;
             border-radius: 999px;
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 700;
+            font-variant-numeric: tabular-nums;
             background: var(--md-primary-container);
             color: var(--md-on-primary-container);
         }
-        .dev-range {
+        .m3-slider-wrapper {
+            position: relative;
+            height: 34px;
+            display: flex;
+            align-items: center;
             width: 100%;
-            accent-color: var(--md-primary);
-            height: 6px;
-            cursor: pointer;
+            touch-action: pan-x;
+            --pct: 0%;
+            --bubble-pct: 8%;
         }
+        .m3-slider-bubble {
+            position: absolute;
+            bottom: 36px;
+            left: var(--bubble-pct);
+            transform: translateX(-50%) translateY(8px) scale(0.72);
+            opacity: 0;
+            pointer-events: none;
+            padding: 3px 9px;
+            border-radius: 9999px;
+            font-variant-numeric: tabular-nums;
+            font-size: 11px;
+            font-weight: 700;
+            background-color: var(--md-primary);
+            color: var(--md-on-primary);
+            box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45);
+            transition: opacity 0.16s ease, transform 0.24s var(--md-spring);
+            z-index: 20;
+            white-space: nowrap;
+        }
+        .m3-slider-wrapper.is-sliding .m3-slider-bubble {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0) scale(1);
+        }
+        .m3-slider-visual {
+            position: relative;
+            width: 100%;
+            height: 14px;
+            display: flex;
+            align-items: center;
+            pointer-events: none;
+        }
+        .m3-slider-active {
+            height: 14px;
+            width: calc(var(--pct) - 7px);
+            background-color: var(--md-primary);
+            border-radius: 999px 4px 4px 999px;
+            transition: background-color 0.25s ease;
+            min-width: 0;
+        }
+        .m3-slider-thumb-gap {
+            width: 14px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .m3-slider-thumb {
+            width: 4px;
+            height: 28px;
+            background-color: var(--md-primary);
+            border-radius: 999px;
+            transition: width 0.18s var(--md-spring), height 0.18s var(--md-spring), background-color 0.25s ease;
+        }
+        .m3-slider-wrapper:active .m3-slider-thumb,
+        .m3-slider-wrapper.is-sliding .m3-slider-thumb {
+            width: 6px;
+            height: 33px;
+        }
+        .m3-slider-inactive {
+            height: 14px;
+            background-color: var(--md-surface-container-low);
+            border-radius: 4px 999px 999px 4px;
+            flex: 1;
+            min-width: 0;
+            transition: background-color 0.25s ease;
+        }
+        .m3-slider-ticks {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 9px;
+            pointer-events: none;
+        }
+        .m3-tick-dot {
+            width: 3.5px;
+            height: 3.5px;
+            border-radius: 50%;
+            transition: background-color 0.2s ease, opacity 0.2s ease;
+        }
+        .m3-slider-input {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            margin: 0;
+            z-index: 10;
+        }
+
         .dev-quick-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 8px;
+            flex-shrink: 0;
         }
         .dev-quick-btn {
             height: 40px;
@@ -1354,8 +1514,28 @@
             align-items: center;
             justify-content: center;
             gap: 6px;
+            cursor: pointer;
         }
         .dev-quick-btn .material-symbols-rounded { font-size: 18px; color: var(--md-primary); }
+        .dev-quick-btn.danger { background: var(--md-error-container); color: var(--md-on-error-container); }
+        .dev-quick-btn.danger .material-symbols-rounded { color: var(--md-on-error-container); }
+
+        .dev-chips-row { display: flex; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
+        .dev-chip {
+            padding: 6px 11px;
+            border-radius: 14px;
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--md-surface-container);
+            color: var(--md-on-surface-variant);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+        .dev-chip .material-symbols-rounded { font-size: 15px; }
+        .dev-chip.active { background: var(--md-primary); color: var(--md-on-primary); }
+
         .dev-player-row {
             padding: 10px 14px;
             display: flex;
@@ -1378,17 +1558,16 @@
             display: inline-flex;
             align-items: center;
             gap: 4px;
+            cursor: pointer;
         }
-        .dev-tp-btn.primary {
-            background: var(--md-primary-container);
-            color: var(--md-on-primary-container);
-        }
-        .dev-form-row { display: flex; gap: 8px; align-items: center; }
-        .dev-select {
+        .dev-tp-btn.primary { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+
+        .dev-form-row { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+        .dev-select, .dev-search-input {
             flex: 1;
             min-width: 0;
-            height: 42px;
-            padding: 0 12px;
+            height: 40px;
+            padding: 0 14px;
             border-radius: 16px;
             background: var(--md-surface-container);
             color: var(--md-on-surface);
@@ -1397,10 +1576,11 @@
             outline: none;
             border: none;
         }
+        .dev-search-input::placeholder { color: var(--md-on-surface-variant); opacity: 0.7; }
         .dev-num-input {
-            width: 72px;
-            height: 42px;
-            padding: 0 10px;
+            width: 68px;
+            height: 40px;
+            padding: 0 8px;
             border-radius: 16px;
             background: var(--md-surface-container);
             color: var(--md-on-surface);
@@ -1410,37 +1590,26 @@
             outline: none;
             border: none;
         }
-        .dev-qty-chips { display: flex; gap: 6px; flex-wrap: wrap; }
-        .dev-qty-chip {
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 11.5px;
-            font-weight: 700;
-            background: var(--md-surface-container);
-            color: var(--md-on-surface-variant);
-            cursor: pointer;
-        }
-        .dev-qty-chip:hover { background: var(--md-surface-container-high); color: var(--md-on-surface); }
-        #settings-uid-bar {
-            margin-top: 6px;
+        .dev-item-row {
             padding: 8px 12px;
-            border-radius: 14px;
-            background: var(--md-surface-container);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
-            font-size: 11px;
-            color: var(--md-on-surface-variant);
-            cursor: pointer;
+            gap: 10px;
         }
-        #settings-uid-value {
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            font-size: 11px;
-            color: var(--md-on-surface);
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
+        .dev-item-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+        .dev-item-icon { width: 30px; height: 30px; image-rendering: pixelated; flex-shrink: 0; }
+        .dev-item-name { font-size: 13px; font-weight: 600; color: var(--md-on-surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .dev-give-row-btn {
+            height: 32px;
+            padding: 0 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            background: var(--md-primary);
+            color: var(--md-on-primary);
+            flex-shrink: 0;
+            cursor: pointer;
         }
     </style>
 </head>
@@ -1626,12 +1795,6 @@
                 </div>
             </div>
 
-            <div id="settings-uid-bar" title="Нажмите, чтобы скопировать ID">
-                <span>Ваш ID:</span>
-                <span id="settings-uid-value">подключение...</span>
-                <span class="material-symbols-rounded" style="font-size: 15px;">content_copy</span>
-            </div>
-
             <div id="settings-ingame-actions" style="display: none; margin-top: 4px;">
                 <button id="save-and-exit-button" type="button" class="m3-btn-spring m3-btn-danger" style="width: 100%;">
                     <span class="material-symbols-rounded">logout</span>
@@ -1646,9 +1809,9 @@
         <span class="material-symbols-rounded">terminal</span>
     </button>
 
-    <!-- ADMIN-ONLY MD3 EXPRESSIVE DEV CONSOLE -->
+    <!-- ADMIN-ONLY MD3 EXPRESSIVE DEV CONSOLE (3 TABS + ANDROID 16 SPLIT-TRACK SLIDERS) -->
     <div id="dev-console-screen" class="screen-overlay modal-scrim" style="display: none;">
-        <div id="dev-console-panel" class="m3-surface-tonal m3-modal-anim m3-scroll">
+        <div id="dev-console-panel" class="m3-surface-tonal m3-modal-anim">
             <div class="panel-header">
                 <div class="panel-title-group">
                     <div class="panel-icon-box"><span class="material-symbols-rounded icon-filled">terminal</span></div>
@@ -1659,79 +1822,216 @@
                 </button>
             </div>
 
-            <div class="settings-section-label" style="margin-top: 0;">Физика и состояние</div>
-            <div class="m3-group">
-                <div class="m3-group-item settings-row">
-                    <div class="settings-row-left">
-                        <div class="settings-row-icon"><span class="material-symbols-rounded">blur_on</span></div>
-                        <div>
-                            <div class="settings-row-title">Ноуклип (Noclip)</div>
-                            <div class="settings-row-sub">Прохождение сквозь стены и объекты</div>
+            <!-- MD3 3-Tab Sliding Switcher -->
+            <div class="dev-tabs-bar" role="tablist">
+                <div id="dev-tab-indicator"></div>
+                <button type="button" class="dev-tab-btn m3-btn-spring active" data-dev-tab="player" data-tab-idx="0">
+                    <span class="material-symbols-rounded">person</span><span>Игрок</span>
+                </button>
+                <button type="button" class="dev-tab-btn m3-btn-spring" data-dev-tab="world" data-tab-idx="1">
+                    <span class="material-symbols-rounded">public</span><span>Мир</span>
+                </button>
+                <button type="button" class="dev-tab-btn m3-btn-spring" data-dev-tab="items" data-tab-idx="2">
+                    <span class="material-symbols-rounded">inventory_2</span><span>Предметы</span>
+                </button>
+            </div>
+
+            <div class="dev-tab-scroll m3-scroll">
+                <!-- TAB 1: ИГРОК -->
+                <div id="dev-pane-player" class="dev-tab-pane active">
+                    <div class="m3-group">
+                        <div class="m3-group-item settings-row">
+                            <div class="settings-row-left">
+                                <div class="settings-row-icon"><span class="material-symbols-rounded">blur_on</span></div>
+                                <div>
+                                    <div class="settings-row-title">Ноуклип (Noclip)</div>
+                                    <div class="settings-row-sub">Ходьба сквозь стены и объекты</div>
+                                </div>
+                            </div>
+                            <button id="switch-dev-noclip" type="button" role="switch" aria-checked="false" class="m3-switch"><span class="m3-switch-thumb"></span></button>
+                        </div>
+                        <div class="m3-group-item settings-row">
+                            <div class="settings-row-left">
+                                <div class="settings-row-icon"><span class="material-symbols-rounded">shield</span></div>
+                                <div>
+                                    <div class="settings-row-title">Бессмертие (God Mode)</div>
+                                    <div class="settings-row-sub">Иммунитет к урону, холоду и тьме</div>
+                                </div>
+                            </div>
+                            <button id="switch-dev-god" type="button" role="switch" aria-checked="false" class="m3-switch"><span class="m3-switch-thumb"></span></button>
+                        </div>
+                        <div class="m3-group-item settings-row">
+                            <div class="settings-row-left">
+                                <div class="settings-row-icon"><span class="material-symbols-rounded">swords</span></div>
+                                <div>
+                                    <div class="settings-row-title">Урон ×20 (One-Shot)</div>
+                                    <div class="settings-row-sub">Мгновенная расправа с мобами и боссами</div>
+                                </div>
+                            </div>
+                            <button id="switch-dev-oneshot" type="button" role="switch" aria-checked="false" class="m3-switch"><span class="m3-switch-thumb"></span></button>
+                        </div>
+                        <div class="m3-group-item settings-row">
+                            <div class="settings-row-left">
+                                <div class="settings-row-icon"><span class="material-symbols-rounded">hardware</span></div>
+                                <div>
+                                    <div class="settings-row-title">Вечная прочность</div>
+                                    <div class="settings-row-sub">Инструменты и щиты не ломаются</div>
+                                </div>
+                            </div>
+                            <button id="switch-dev-unbreak" type="button" role="switch" aria-checked="false" class="m3-switch"><span class="m3-switch-thumb"></span></button>
                         </div>
                     </div>
-                    <button id="switch-dev-noclip" type="button" role="switch" aria-checked="false" class="m3-switch"><span class="m3-switch-thumb"></span></button>
-                </div>
-                <div class="m3-group-item settings-row">
-                    <div class="settings-row-left">
-                        <div class="settings-row-icon"><span class="material-symbols-rounded">shield</span></div>
-                        <div>
-                            <div class="settings-row-title">Бессмертие (God Mode)</div>
-                            <div class="settings-row-sub">Иммунитет к урону, холоду и тьме</div>
+
+                    <div class="m3-group">
+                        <div class="m3-group-item m3-slider-row">
+                            <div class="m3-slider-head">
+                                <span>Скорость передвижения</span>
+                                <span id="dev-speed-val" class="m3-slider-val-badge">1.0×</span>
+                            </div>
+                            <div class="m3-slider-wrapper" data-ticks="5">
+                                <div class="m3-slider-bubble">1.0×</div>
+                                <div class="m3-slider-visual">
+                                    <div class="m3-slider-active"></div>
+                                    <div class="m3-slider-thumb-gap"><div class="m3-slider-thumb"></div></div>
+                                    <div class="m3-slider-inactive"></div>
+                                    <div class="m3-slider-ticks"></div>
+                                </div>
+                                <input id="dev-speed-slider" class="m3-slider-input" type="range" min="1" max="5" step="0.25" value="1">
+                            </div>
+                        </div>
+                        <div class="m3-group-item m3-slider-row">
+                            <div class="m3-slider-head">
+                                <span>Рассудок / HP</span>
+                                <span id="dev-hp-val" class="m3-slider-val-badge">100%</span>
+                            </div>
+                            <div class="m3-slider-wrapper" data-ticks="5">
+                                <div class="m3-slider-bubble">100%</div>
+                                <div class="m3-slider-visual">
+                                    <div class="m3-slider-active"></div>
+                                    <div class="m3-slider-thumb-gap"><div class="m3-slider-thumb"></div></div>
+                                    <div class="m3-slider-inactive"></div>
+                                    <div class="m3-slider-ticks"></div>
+                                </div>
+                                <input id="dev-hp-slider" class="m3-slider-input" type="range" min="5" max="100" step="1" value="100">
+                            </div>
                         </div>
                     </div>
-                    <button id="switch-dev-god" type="button" role="switch" aria-checked="false" class="m3-switch"><span class="m3-switch-thumb"></span></button>
-                </div>
-                <div class="m3-group-item dev-slider-row">
-                    <div class="dev-slider-head">
-                        <span>Скорость передвижения</span>
-                        <span id="dev-speed-val" class="dev-speed-pill">1.0×</span>
+
+                    <div class="dev-quick-grid">
+                        <button id="dev-btn-fullhp" type="button" class="m3-btn-spring dev-quick-btn">
+                            <span class="material-symbols-rounded">favorite</span><span>Полное HP</span>
+                        </button>
+                        <button id="dev-btn-shield" type="button" class="m3-btn-spring dev-quick-btn">
+                            <span class="material-symbols-rounded">verified_user</span><span>Щит +200</span>
+                        </button>
+                        <button id="dev-btn-warm" type="button" class="m3-btn-spring dev-quick-btn">
+                            <span class="material-symbols-rounded">local_fire_department</span><span>Снять холод</span>
+                        </button>
+                        <button id="dev-btn-killerpts" type="button" class="m3-btn-spring dev-quick-btn">
+                            <span class="material-symbols-rounded">skull</span><span>+10 Килл-очков</span>
+                        </button>
+                        <button id="dev-btn-firekit" type="button" class="m3-btn-spring dev-quick-btn">
+                            <span class="material-symbols-rounded">whatshot</span><span>Набор Огня</span>
+                        </button>
+                        <button id="dev-btn-clearinv" type="button" class="m3-btn-spring dev-quick-btn danger">
+                            <span class="material-symbols-rounded">delete_sweep</span><span>Очистить сумку</span>
+                        </button>
                     </div>
-                    <input id="dev-speed-slider" class="dev-range" type="range" min="1" max="5" step="0.25" value="1">
+                </div>
+
+                <!-- TAB 2: МИР И МОБЫ -->
+                <div id="dev-pane-world" class="dev-tab-pane">
+                    <div class="m3-group">
+                        <div class="m3-group-item m3-slider-row">
+                            <div class="m3-slider-head">
+                                <span>Время суток</span>
+                                <span id="dev-time-val" class="m3-slider-val-badge">12:00</span>
+                            </div>
+                            <div class="m3-slider-wrapper" data-ticks="5">
+                                <div class="m3-slider-bubble">12:00</div>
+                                <div class="m3-slider-visual">
+                                    <div class="m3-slider-active"></div>
+                                    <div class="m3-slider-thumb-gap"><div class="m3-slider-thumb"></div></div>
+                                    <div class="m3-slider-inactive"></div>
+                                    <div class="m3-slider-ticks"></div>
+                                </div>
+                                <input id="dev-time-slider" class="m3-slider-input" type="range" min="0" max="23.9" step="0.25" value="12">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-section-label" style="margin: 0;">Погода</div>
+                    <div class="dev-chips-row">
+                        <button type="button" class="m3-btn-spring dev-chip dev-weather-chip" data-weather="CLEAR"><span class="material-symbols-rounded">wb_sunny</span>Ясно</button>
+                        <button type="button" class="m3-btn-spring dev-chip dev-weather-chip" data-weather="RAIN"><span class="material-symbols-rounded">rainy</span>Дождь</button>
+                        <button type="button" class="m3-btn-spring dev-chip dev-weather-chip" data-weather="STORM"><span class="material-symbols-rounded">thunderstorm</span>Гроза</button>
+                        <button type="button" class="m3-btn-spring dev-chip dev-weather-chip" data-weather="FOG"><span class="material-symbols-rounded">foggy</span>Туман</button>
+                        <button type="button" class="m3-btn-spring dev-chip dev-weather-chip" data-weather="SNOWFALL"><span class="material-symbols-rounded">weather_snowy</span>Снег</button>
+                    </div>
+
+                    <div class="settings-section-label" style="margin: 0;">Существа и боссы</div>
+                    <div class="dev-form-row">
+                        <select id="dev-mob-select" class="dev-select">
+                            <option value="SHADOW">Тень</option>
+                            <option value="HUMAN">Человек</option>
+                            <option value="ANGEL">Ангел</option>
+                            <option value="FALSE_ANGEL">Лжеангел</option>
+                            <option value="STATUE">Статуя</option>
+                            <option value="MIMIC">Мимик</option>
+                            <option value="MUTANT_HUMAN">Босс: Мутант</option>
+                            <option value="ARCHANGEL">Босс: Архангел</option>
+                            <option value="DEMON">Босс: Демон</option>
+                            <option value="VOID">Босс: VOID</option>
+                        </select>
+                        <button id="dev-spawn-mob-btn" type="button" class="m3-btn-spring m3-btn-primary" style="height: 40px; padding: 0 14px;">
+                            <span class="material-symbols-rounded" style="font-size: 18px;">add_circle</span><span>Спавн</span>
+                        </button>
+                    </div>
+                    <div class="dev-quick-grid">
+                        <button id="dev-btn-killmobs" type="button" class="m3-btn-spring dev-quick-btn danger">
+                            <span class="material-symbols-rounded">bolt</span><span>Убить мобов</span>
+                        </button>
+                        <button id="dev-btn-cleardrops" type="button" class="m3-btn-spring dev-quick-btn">
+                            <span class="material-symbols-rounded">mop</span><span>Убрать дроп</span>
+                        </button>
+                    </div>
+
+                    <div class="settings-section-label" style="margin: 0;">Телепортация</div>
+                    <div id="dev-players-list" class="m3-group"></div>
+                    <div class="dev-form-row">
+                        <input id="dev-tp-x" type="number" class="dev-num-input" placeholder="X" title="Тайл X">
+                        <input id="dev-tp-y" type="number" class="dev-num-input" placeholder="Y" title="Тайл Y">
+                        <button id="dev-tp-coords-btn" type="button" class="m3-btn-spring m3-btn-tonal" style="flex: 1; height: 40px;">
+                            <span class="material-symbols-rounded" style="font-size: 18px;">my_location</span><span>ТП</span>
+                        </button>
+                        <button id="dev-tp-spawn-btn" type="button" class="m3-btn-spring m3-btn-tonal" style="height: 40px; padding: 0 12px;" title="На спавн">
+                            <span class="material-symbols-rounded" style="font-size: 18px;">home</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAB 3: ПРЕДМЕТЫ -->
+                <div id="dev-pane-items" class="dev-tab-pane">
+                    <div class="dev-form-row">
+                        <input id="dev-item-search" type="text" class="dev-search-input" placeholder="Поиск предмета...">
+                        <input id="dev-item-qty" type="number" class="dev-num-input" min="1" max="999" value="1" title="Количество">
+                    </div>
+                    <div class="dev-chips-row">
+                        <button type="button" class="m3-btn-spring dev-chip dev-qty-chip active" data-qty="1">×1</button>
+                        <button type="button" class="m3-btn-spring dev-chip dev-qty-chip" data-qty="10">×10</button>
+                        <button type="button" class="m3-btn-spring dev-chip dev-qty-chip" data-qty="50">×50</button>
+                        <button type="button" class="m3-btn-spring dev-chip dev-qty-chip" data-qty="99">×99</button>
+                    </div>
+                    <div class="dev-chips-row">
+                        <button type="button" class="m3-btn-spring dev-chip dev-cat-chip active" data-cat="all">Все</button>
+                        <button type="button" class="m3-btn-spring dev-chip dev-cat-chip" data-cat="combat">Бой</button>
+                        <button type="button" class="m3-btn-spring dev-chip dev-cat-chip" data-cat="tools">Инструменты</button>
+                        <button type="button" class="m3-btn-spring dev-chip dev-cat-chip" data-cat="artifacts">Артефакты</button>
+                        <button type="button" class="m3-btn-spring dev-chip dev-cat-chip" data-cat="resources">Ресурсы</button>
+                    </div>
+                    <div id="dev-items-list" class="m3-group"></div>
                 </div>
             </div>
-
-            <div class="dev-quick-grid">
-                <button id="dev-btn-fullhp" type="button" class="m3-btn-spring dev-quick-btn">
-                    <span class="material-symbols-rounded">favorite</span><span>Полное HP</span>
-                </button>
-                <button id="dev-btn-shield" type="button" class="m3-btn-spring dev-quick-btn">
-                    <span class="material-symbols-rounded">verified_user</span><span>Щит +200</span>
-                </button>
-                <button id="dev-btn-killmobs" type="button" class="m3-btn-spring dev-quick-btn">
-                    <span class="material-symbols-rounded">bolt</span><span>Убить мобов</span>
-                </button>
-                <button id="dev-btn-time" type="button" class="m3-btn-spring dev-quick-btn">
-                    <span class="material-symbols-rounded">contrast</span><span>День / Ночь</span>
-                </button>
-            </div>
-
-            <div class="settings-section-label">Телепортация</div>
-            <div id="dev-players-list" class="m3-group"></div>
-            <div class="dev-form-row">
-                <input id="dev-tp-x" type="number" class="dev-num-input" placeholder="X" title="Тайл X">
-                <input id="dev-tp-y" type="number" class="dev-num-input" placeholder="Y" title="Тайл Y">
-                <button id="dev-tp-coords-btn" type="button" class="m3-btn-spring m3-btn-tonal" style="flex: 1; height: 42px;">
-                    <span class="material-symbols-rounded" style="font-size: 18px;">my_location</span><span>ТП</span>
-                </button>
-                <button id="dev-tp-spawn-btn" type="button" class="m3-btn-spring m3-btn-tonal" style="height: 42px; padding: 0 12px;" title="В центр мира">
-                    <span class="material-symbols-rounded" style="font-size: 18px;">home</span>
-                </button>
-            </div>
-
-            <div class="settings-section-label">Выдача предметов</div>
-            <div class="dev-form-row">
-                <select id="dev-item-select" class="dev-select"></select>
-                <input id="dev-item-qty" type="number" class="dev-num-input" min="1" max="999" value="1">
-            </div>
-            <div class="dev-qty-chips">
-                <button type="button" class="m3-btn-spring dev-qty-chip" data-qty="1">×1</button>
-                <button type="button" class="m3-btn-spring dev-qty-chip" data-qty="10">×10</button>
-                <button type="button" class="m3-btn-spring dev-qty-chip" data-qty="50">×50</button>
-                <button type="button" class="m3-btn-spring dev-qty-chip" data-qty="99">×99</button>
-            </div>
-            <button id="dev-give-btn" type="button" class="m3-btn-spring m3-btn-primary" style="width: 100%; height: 44px;">
-                <span class="material-symbols-rounded">inventory_2</span><span>Выдать предмет</span>
-            </button>
         </div>
     </div>
 
@@ -2124,6 +2424,8 @@
             isAdmin: false,
             noclip: false,
             godMode: false,
+            oneShot: false,
+            unbreakable: false,
             speedMult: 1.0
         };
 
@@ -3281,8 +3583,6 @@
                     const cred = await firebase.auth().signInAnonymously();
                     uid = cred.user.uid;
                 }
-                const uidEl = document.getElementById('settings-uid-value');
-                if (uidEl && uid) uidEl.textContent = uid;
                 return uid;
             }
 
@@ -6591,6 +6891,7 @@
             return count <= 0;
         }
         function damageItem(slotIndex, amount = 1) {
+            if (devState.isAdmin && devState.unbreakable) return;
             const it = player.inventory[slotIndex];
             if (it && it.durability !== undefined) {
                 it.durability -= amount;
@@ -6848,6 +7149,7 @@
                     if (selectedCharacterId === 'killer' && player.killerPoints > 0) dmg = Math.round((dmg + player.killerPoints * 0.35) * (1 + Math.min(1.5, player.killerPoints * 0.025)));
                     if (cc > 0 && Math.random() < cc) { dmg *= cm; isCrit = true; anyCrit = true; cameraShake = Math.max(cameraShake, 4.5); }
                     if (tid.startsWith('SILVER_') && isUnholy(e.type)) dmg *= 2;
+                    if (devState.isAdmin && devState.oneShot) dmg *= 20;
                     const a = Math.atan2(e.y - player.y, e.x - player.x);
                     if (gameMode === 'online' && !Online.isWorldHost() && e.netId) {
                         Online.sendMobHit(e.netId, dmg, Math.cos(a) * kb, Math.sin(a) * kb, tid === 'ICE_SWORD', lm);
@@ -7650,6 +7952,7 @@
         const devFabEl = document.getElementById('dev-fab');
         const devConsoleScreen = document.getElementById('dev-console-screen');
         let devStateBeforeModal = 'playing';
+        let devItemCategory = 'all';
 
         function updateDevFabVisibility(forceInGame) {
             if (!devFabEl) return;
@@ -7657,15 +7960,120 @@
             devFabEl.style.display = show ? 'flex' : 'none';
         }
 
-        function populateDevItemSelect() {
-            const sel = document.getElementById('dev-item-select');
-            if (!sel || sel.options.length > 0) return;
-            const entries = Object.entries(ITEM_TYPES).sort((a, b) => (a[1].name || a[0]).localeCompare(b[1].name || b[0], 'ru'));
+        // Android 16 MD3 Expressive Split-Track Slider visual sync (ported from Nimbus)
+        function initDevExpressiveSliders() {
+            document.querySelectorAll('#dev-console-panel .m3-slider-wrapper[data-ticks]').forEach(wrap => {
+                const tickCount = parseInt(wrap.dataset.ticks, 10) || 5;
+                const ticksBox = wrap.querySelector('.m3-slider-ticks');
+                if (!ticksBox || ticksBox.children.length > 0) return;
+                for (let i = 0; i < tickCount; i++) {
+                    const dot = document.createElement('span');
+                    dot.className = 'm3-tick-dot';
+                    ticksBox.appendChild(dot);
+                }
+            });
+            document.querySelectorAll('#dev-console-panel .m3-slider-input').forEach(inp => {
+                const wrap = inp.closest('.m3-slider-wrapper');
+                const onStart = () => wrap && wrap.classList.add('is-sliding');
+                const onEnd = () => wrap && wrap.classList.remove('is-sliding');
+                inp.addEventListener('pointerdown', onStart);
+                inp.addEventListener('pointerup', onEnd);
+                inp.addEventListener('pointercancel', onEnd);
+                inp.addEventListener('blur', onEnd);
+            });
+        }
+
+        function syncM3SliderVisual(input, labelText) {
+            if (!input) return;
+            const wrap = input.closest('.m3-slider-wrapper');
+            if (!wrap) return;
+            const min = parseFloat(input.min), max = parseFloat(input.max), val = parseFloat(input.value);
+            const pct = Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100));
+            const bubblePct = Math.max(9, Math.min(91, pct));
+            wrap.style.setProperty('--pct', `${pct}%`);
+            wrap.style.setProperty('--bubble-pct', `${bubblePct}%`);
+            const bubble = wrap.querySelector('.m3-slider-bubble');
+            if (bubble && labelText !== undefined) bubble.textContent = labelText;
+            const dots = wrap.querySelectorAll('.m3-tick-dot');
+            const n = dots.length;
+            dots.forEach((dot, idx) => {
+                const dotPct = n > 1 ? (idx / (n - 1)) * 100 : 0;
+                if (Math.abs(dotPct - pct) < 6) {
+                    dot.style.opacity = '0';
+                } else {
+                    dot.style.opacity = '0.85';
+                    dot.style.backgroundColor = dotPct < pct ? 'var(--md-on-primary)' : 'var(--md-primary)';
+                }
+            });
+        }
+
+        function getDevItemCategory(key) {
+            if (key.includes('SWORD') || key.includes('SHIELD') || key.includes('TRAP')) return 'combat';
+            if (key.includes('AXE') || key.includes('PICKAXE') || key.includes('SICKLE') || key.includes('FLASHLIGHT') || key.includes('LANTERN')) return 'tools';
+            if (key.includes('ARTIFACT') || key.includes('ORB') || key.includes('SHARD') || key.includes('BREW')) return 'artifacts';
+            return 'resources';
+        }
+
+        function renderDevItemsList() {
+            const box = document.getElementById('dev-items-list');
+            if (!box) return;
+            const q = (document.getElementById('dev-item-search')?.value || '').trim().toLowerCase();
+            box.innerHTML = '';
+            const entries = Object.entries(ITEM_TYPES)
+                .filter(([key, item]) => {
+                    if (devItemCategory !== 'all' && getDevItemCategory(key) !== devItemCategory) return false;
+                    if (q && !(item.name || key).toLowerCase().includes(q) && !key.toLowerCase().includes(q)) return false;
+                    return true;
+                })
+                .sort((a, b) => (a[1].name || a[0]).localeCompare(b[1].name || b[0], 'ru'));
+
+            if (entries.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'm3-group-item dev-item-row';
+                empty.innerHTML = '<div class="dev-item-name" style="opacity:0.65;">Ничего не найдено</div>';
+                box.appendChild(empty);
+                return;
+            }
+
             entries.forEach(([key, item]) => {
-                const opt = document.createElement('option');
-                opt.value = key;
-                opt.textContent = item.name || key;
-                sel.appendChild(opt);
+                const row = document.createElement('div');
+                row.className = 'm3-group-item dev-item-row';
+
+                const left = document.createElement('div');
+                left.className = 'dev-item-left';
+
+                const c = document.createElement('canvas');
+                c.width = c.height = 36;
+                c.className = 'dev-item-icon';
+                const ic = c.getContext('2d');
+                ic.imageSmoothingEnabled = false;
+                const artKey = getArtKeyForItem(item);
+                if (art[artKey]) drawPixelArtOnCtx(ic, 0, 0, 36, art[artKey]);
+
+                const nameEl = document.createElement('div');
+                nameEl.className = 'dev-item-name';
+                nameEl.textContent = item.name || key;
+
+                left.appendChild(c);
+                left.appendChild(nameEl);
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'm3-btn-spring dev-give-row-btn';
+                btn.textContent = 'Выдать';
+                btn.addEventListener('click', () => {
+                    if (!devState.isAdmin || !player) return;
+                    const qty = Math.max(1, Math.min(999, parseInt(document.getElementById('dev-item-qty')?.value, 10) || 1));
+                    addItemToInventory(item, qty);
+                    updateHotbar();
+                    if (inventoryScreen.style.display === 'flex') updateInventoryScreen();
+                    SFX.pickup(); Haptics.trigger('light', true);
+                    showNotification(`Выдано: ${item.name} ×${qty}`, 'inventory_2');
+                });
+
+                row.appendChild(left);
+                row.appendChild(btn);
+                box.appendChild(row);
             });
         }
 
@@ -7714,10 +8122,25 @@
             });
         }
 
+        function syncDevWeatherChips() {
+            document.querySelectorAll('.dev-weather-chip').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.weather === weather.type);
+            });
+        }
+
+        function formatHoursClock(hFloat) {
+            const hh = Math.floor(hFloat) % 24;
+            const mm = Math.floor((hFloat - Math.floor(hFloat)) * 60);
+            return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+        }
+
         function openDevConsole() {
             if (!devState.isAdmin || gameState === 'start' || gameState === 'game_over') return;
-            populateDevItemSelect();
+            initDevExpressiveSliders();
             refreshDevPlayersList();
+            renderDevItemsList();
+            syncDevWeatherChips();
+
             const tx = document.getElementById('dev-tp-x'), ty = document.getElementById('dev-tp-y');
             if (tx && ty && player) {
                 tx.value = Math.floor(player.x / TILE_SIZE);
@@ -7725,8 +8148,28 @@
             }
             document.getElementById('switch-dev-noclip').setAttribute('aria-checked', String(devState.noclip));
             document.getElementById('switch-dev-god').setAttribute('aria-checked', String(devState.godMode));
-            document.getElementById('dev-speed-slider').value = String(devState.speedMult);
-            document.getElementById('dev-speed-val').textContent = `${devState.speedMult.toFixed(2).replace(/\.00$/, '.0')}×`;
+            document.getElementById('switch-dev-oneshot').setAttribute('aria-checked', String(devState.oneShot));
+            document.getElementById('switch-dev-unbreak').setAttribute('aria-checked', String(devState.unbreakable));
+
+            const spdInp = document.getElementById('dev-speed-slider');
+            const spdTxt = `${devState.speedMult.toFixed(2).replace(/\.00$/, '.0')}×`;
+            spdInp.value = String(devState.speedMult);
+            document.getElementById('dev-speed-val').textContent = spdTxt;
+            syncM3SliderVisual(spdInp, spdTxt);
+
+            const hpPct = player ? Math.max(5, Math.min(100, Math.round((player.mentalHealth / player.maxMentalHealth) * 100))) : 100;
+            const hpInp = document.getElementById('dev-hp-slider');
+            hpInp.value = String(hpPct);
+            document.getElementById('dev-hp-val').textContent = `${hpPct}%`;
+            syncM3SliderVisual(hpInp, `${hpPct}%`);
+
+            const hNow = ((gameTime % DAY_DURATION_SECONDS) / DAY_DURATION_SECONDS) * 24;
+            const tInp = document.getElementById('dev-time-slider');
+            const tTxt = formatHoursClock(hNow);
+            tInp.value = String(Math.min(23.9, Math.max(0, hNow)));
+            document.getElementById('dev-time-val').textContent = tTxt;
+            syncM3SliderVisual(tInp, tTxt);
+
             devStateBeforeModal = gameState;
             if (gameMode === 'solo') gameState = 'paused';
             devConsoleScreen.style.display = 'flex';
@@ -7779,13 +8222,9 @@
                 dragging = false;
                 devFabEl.classList.remove('is-dragging');
                 try { devFabEl.releasePointerCapture(e.pointerId); } catch (err) {}
-                if (moved < 7) {
-                    openDevConsole();
-                    return;
-                }
+                if (moved < 7) { openDevConsole(); return; }
                 const r = devFabEl.getBoundingClientRect();
-                const midX = r.left + r.width / 2;
-                const snapLeft = midX < window.innerWidth / 2;
+                const snapLeft = (r.left + r.width / 2) < window.innerWidth / 2;
                 const topPct = Math.max(12, Math.min(82, (r.top / window.innerHeight) * 100));
                 if (snapLeft) { devFabEl.style.left = '12px'; devFabEl.style.right = 'auto'; }
                 else { devFabEl.style.left = `${window.innerWidth - 60}px`; devFabEl.style.right = 'auto'; }
@@ -7797,7 +8236,21 @@
             devFabEl.addEventListener('pointercancel', finishDrag);
         })();
 
-        // Wire Dev Console Controls
+        // Wire Dev Console Tabs & Controls
+        document.querySelectorAll('.dev-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tab = btn.dataset.devTab;
+                const idx = parseInt(btn.dataset.tabIdx, 10) || 0;
+                const ind = document.getElementById('dev-tab-indicator');
+                if (ind) ind.style.transform = `translateX(${idx * 100}%)`;
+                document.querySelectorAll('.dev-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+                document.querySelectorAll('.dev-tab-pane').forEach(p => p.classList.toggle('active', p.id === `dev-pane-${tab}`));
+                if (tab === 'world') refreshDevPlayersList();
+                if (tab === 'items') renderDevItemsList();
+                SFX.uiTap(); Haptics.trigger('light', true);
+            });
+        });
+
         document.getElementById('dev-close-button')?.addEventListener('click', closeDevConsole);
         devConsoleScreen?.addEventListener('click', (e) => { if (e.target === devConsoleScreen) closeDevConsole(); });
         document.getElementById('switch-dev-fab')?.addEventListener('click', () => {
@@ -7805,16 +8258,7 @@
             safeSetItem('limbo_dev_fab', uiSettings.devFabVisible ? 'on' : 'off');
             applyUiSettings(); updateDevFabVisibility(); SFX.uiSwitch(uiSettings.devFabVisible); Haptics.trigger('light', true);
         });
-        document.getElementById('settings-uid-bar')?.addEventListener('click', () => {
-            const val = Online.getUid();
-            if (!val) { showNotification('ID ещё не получен', 'info'); return; }
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(val).then(() => showNotification('ID скопирован!', 'content_copy')).catch(() => showNotification(val, 'info'));
-            } else {
-                showNotification(val, 'info');
-            }
-            SFX.uiTap(); Haptics.trigger('light', true);
-        });
+
         document.getElementById('switch-dev-noclip')?.addEventListener('click', (e) => {
             if (!devState.isAdmin) return;
             devState.noclip = !devState.noclip;
@@ -7827,17 +8271,51 @@
             e.currentTarget.setAttribute('aria-checked', String(devState.godMode));
             SFX.uiSwitch(devState.godMode); Haptics.trigger('light', true);
         });
+        document.getElementById('switch-dev-oneshot')?.addEventListener('click', (e) => {
+            if (!devState.isAdmin) return;
+            devState.oneShot = !devState.oneShot;
+            e.currentTarget.setAttribute('aria-checked', String(devState.oneShot));
+            SFX.uiSwitch(devState.oneShot); Haptics.trigger('light', true);
+        });
+        document.getElementById('switch-dev-unbreak')?.addEventListener('click', (e) => {
+            if (!devState.isAdmin) return;
+            devState.unbreakable = !devState.unbreakable;
+            e.currentTarget.setAttribute('aria-checked', String(devState.unbreakable));
+            SFX.uiSwitch(devState.unbreakable); Haptics.trigger('light', true);
+        });
+
         document.getElementById('dev-speed-slider')?.addEventListener('input', (e) => {
             if (!devState.isAdmin) return;
             devState.speedMult = Math.max(1, Math.min(5, parseFloat(e.target.value) || 1));
-            document.getElementById('dev-speed-val').textContent = `${devState.speedMult.toFixed(2).replace(/\.00$/, '.0')}×`;
+            const txt = `${devState.speedMult.toFixed(2).replace(/\.00$/, '.0')}×`;
+            document.getElementById('dev-speed-val').textContent = txt;
+            syncM3SliderVisual(e.target, txt);
         });
+        document.getElementById('dev-hp-slider')?.addEventListener('input', (e) => {
+            if (!devState.isAdmin || !player) return;
+            const pct = Math.max(5, Math.min(100, parseInt(e.target.value, 10) || 100));
+            player.mentalHealth = (pct / 100) * player.maxMentalHealth;
+            document.getElementById('dev-hp-val').textContent = `${pct}%`;
+            syncM3SliderVisual(e.target, `${pct}%`);
+        });
+        document.getElementById('dev-time-slider')?.addEventListener('input', (e) => {
+            if (!devState.isAdmin) return;
+            const h = Math.max(0, Math.min(23.9, parseFloat(e.target.value) || 0));
+            const dayIdx = Math.floor(gameTime / DAY_DURATION_SECONDS);
+            gameTime = dayIdx * DAY_DURATION_SECONDS + (h / 24) * DAY_DURATION_SECONDS;
+            const txt = formatHoursClock(h);
+            document.getElementById('dev-time-val').textContent = txt;
+            syncM3SliderVisual(e.target, txt);
+        });
+
         document.getElementById('dev-btn-fullhp')?.addEventListener('click', () => {
             if (!devState.isAdmin || !player) return;
             player.mentalHealth = player.maxMentalHealth;
             player.cold = 0;
+            const hpInp = document.getElementById('dev-hp-slider');
+            if (hpInp) { hpInp.value = '100'; document.getElementById('dev-hp-val').textContent = '100%'; syncM3SliderVisual(hpInp, '100%'); }
             SFX.heal(); Haptics.trigger('light', true);
-            showNotification('Рассудок восстановлен на 100%', 'favorite');
+            showNotification('Рассудок 100%', 'favorite');
         });
         document.getElementById('dev-btn-shield')?.addEventListener('click', () => {
             if (!devState.isAdmin || !player) return;
@@ -7846,23 +8324,73 @@
             SFX.shieldBlock(); Haptics.trigger('light', true);
             showNotification('Щит +200', 'verified_user');
         });
+        document.getElementById('dev-btn-warm')?.addEventListener('click', () => {
+            if (!devState.isAdmin || !player) return;
+            player.cold = 0;
+            player.warmTimer = 180;
+            SFX.heal(); Haptics.trigger('light', true);
+            showNotification('Согрет на 3 минуты', 'local_fire_department');
+        });
+        document.getElementById('dev-btn-killerpts')?.addEventListener('click', () => {
+            if (!devState.isAdmin || !player) return;
+            player.killerPoints = (player.killerPoints || 0) + 10;
+            SFX.uiTap(); Haptics.trigger('light', true);
+            showNotification(`Очки Киллера: ${player.killerPoints}`, 'skull');
+        });
+        document.getElementById('dev-btn-firekit')?.addEventListener('click', () => {
+            if (!devState.isAdmin || !player) return;
+            [ITEM_TYPES.FIRE_SWORD, ITEM_TYPES.FIRE_AXE, ITEM_TYPES.FIRE_PICKAXE, ITEM_TYPES.VOID_SHIELD, ITEM_TYPES.ASTRAL_ARTIFACT].forEach(it => { if (it) addItemToInventory(it, 1); });
+            updateHotbar();
+            SFX.craft(); Haptics.trigger('medium', true);
+            showNotification('Выдан набор Огня и Артефакт', 'whatshot');
+        });
+        document.getElementById('dev-btn-clearinv')?.addEventListener('click', () => {
+            if (!devState.isAdmin || !player) return;
+            player.inventory = Array(player.inventory.length).fill(null);
+            updateHotbar();
+            SFX.uiClose(); Haptics.trigger('medium', true);
+            showNotification('Инвентарь очищен', 'delete_sweep');
+        });
+
+        document.querySelectorAll('.dev-weather-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (!devState.isAdmin) return;
+                weather.type = btn.dataset.weather;
+                weather.timer = 180;
+                Online.syncWeather(weather.type);
+                syncDevWeatherChips();
+                SFX.uiTap(); Haptics.trigger('light', true);
+                showNotification(`Погода: ${btn.textContent.trim()}`, 'cloud');
+            });
+        });
+        document.getElementById('dev-spawn-mob-btn')?.addEventListener('click', () => {
+            if (!devState.isAdmin || !player) return;
+            const mType = document.getElementById('dev-mob-select').value;
+            const a = Math.random() * Math.PI * 2;
+            spawnEntity(ENTITY_TYPES[mType] || mType, player.x + Math.cos(a) * TILE_SIZE * 3.5, player.y + Math.sin(a) * TILE_SIZE * 3.5);
+            SFX.boss(); Haptics.trigger('medium', true);
+            showNotification(`Заспавнен: ${document.getElementById('dev-mob-select').selectedOptions[0]?.textContent || mType}`, 'add_circle');
+        });
         document.getElementById('dev-btn-killmobs')?.addEventListener('click', () => {
             if (!devState.isAdmin || !player) return;
             let n = 0;
             entities.forEach(e => {
-                if (e && Math.hypot(e.x - player.x, e.y - player.y) < TILE_SIZE * 16) {
+                if (e && Math.hypot(e.x - player.x, e.y - player.y) < TILE_SIZE * 18) {
                     e.health = 0; e.lastDamageSource = 'player'; n++;
                 }
             });
             SFX.boss(); Haptics.trigger('medium', true);
             showNotification(`Уничтожено существ рядом: ${n}`, 'bolt');
         });
-        document.getElementById('dev-btn-time')?.addEventListener('click', () => {
+        document.getElementById('dev-btn-cleardrops')?.addEventListener('click', () => {
             if (!devState.isAdmin) return;
-            gameTime += DAY_DURATION_SECONDS * 0.5;
+            const cnt = droppedItems.length;
+            droppedItems.forEach(d => { if (d && d.netId) Online.removeDrop(d.netId); });
+            droppedItems.length = 0;
             SFX.uiTap(); Haptics.trigger('light', true);
-            showNotification('Время суток переключено', 'contrast');
+            showNotification(`Удалено предметов на полу: ${cnt}`, 'mop');
         });
+
         document.getElementById('dev-tp-coords-btn')?.addEventListener('click', () => {
             if (!devState.isAdmin || !player) return;
             const tx = parseInt(document.getElementById('dev-tp-x').value, 10);
@@ -7886,23 +8414,22 @@
             showNotification('Телепортация на спавн', 'home');
             closeDevConsole();
         });
+
+        document.getElementById('dev-item-search')?.addEventListener('input', renderDevItemsList);
         document.querySelectorAll('.dev-qty-chip').forEach(btn => {
             btn.addEventListener('click', () => {
                 document.getElementById('dev-item-qty').value = btn.dataset.qty;
+                document.querySelectorAll('.dev-qty-chip').forEach(b => b.classList.toggle('active', b === btn));
                 SFX.uiTap();
             });
         });
-        document.getElementById('dev-give-btn')?.addEventListener('click', () => {
-            if (!devState.isAdmin || !player) return;
-            const key = document.getElementById('dev-item-select').value;
-            const qty = Math.max(1, Math.min(999, parseInt(document.getElementById('dev-item-qty').value, 10) || 1));
-            const it = ITEM_TYPES[key];
-            if (!it) return;
-            addItemToInventory(it, qty);
-            updateHotbar();
-            if (inventoryScreen.style.display === 'flex') updateInventoryScreen();
-            SFX.pickup(); Haptics.trigger('light', true);
-            showNotification(`Выдано: ${it.name} ×${qty}`, 'inventory_2');
+        document.querySelectorAll('.dev-cat-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+                devItemCategory = btn.dataset.cat;
+                document.querySelectorAll('.dev-cat-chip').forEach(b => b.classList.toggle('active', b === btn));
+                renderDevItemsList();
+                SFX.uiTap();
+            });
         });
 
         window.addEventListener('load', () => {
